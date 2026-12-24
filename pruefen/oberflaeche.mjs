@@ -9,7 +9,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const HIER = import.meta.dirname
-const PORT = 9360
+/** "light" oder "dark" als Angabe prüft nur die eine Hälfte, so laufen beide gleichzeitig. */
+const TEILE = ['light', 'dark'].filter((e) => !process.argv[2] || e === process.argv[2])
+const PORT = TEILE[0] === 'light' ? 9360 : 9363
 const DESIGNS = ['vaultwerk', 'control-room', 'newspaper', 'dock', 'terminal']
 const GROESSEN = [[1240, 860], [820, 560]]
 const SEITEN = {
@@ -69,7 +71,7 @@ try {
   }
   await ruf('Runtime.enable')
   await js("await bis(() => document.querySelector('.projektstaende li')); document.documentElement.style.background = 'light-dark(#e1e8ef, #161d26)'")
-  for (const erscheinung of ['light', 'dark']) {
+  for (const erscheinung of TEILE) {
     for (const [width, height] of GROESSEN) {
       await ruf('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
       for (const design of DESIGNS) {

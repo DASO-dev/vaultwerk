@@ -54,6 +54,19 @@ const zeilen = (wert: unknown, anzahl: number, laenge: number, liste = false): s
   ...new Set((Array.isArray(wert) ? wert : typeof wert === 'string' ? wert.split('\n') : []).map((w) => zeile(w, laenge, liste)).filter(Boolean))
 ].slice(0, anzahl)
 
+/**
+ * "Kunde, Budget, Termin" in einer Zeile sind drei Angaben. Ganze Sätze und Fragen mit Komma bleiben zusammen.
+ * @param ab So viele Teile müssen es mindestens sein
+ */
+export const mitKommas = (text: string, ab = 2): string =>
+  text
+    .split('\n')
+    .flatMap((z) => {
+      const teile = z.split(/[,;](?!\d)/).map((x) => x.trim()).filter(Boolean)
+      return !/[?!.]\s*$/.test(z) && teile.length >= ab && teile.every((x) => x.split(/\s+/).length <= 3) ? teile : [z]
+    })
+    .join('\n')
+
 const vorlagenvorsatz = new RegExp(`^${muster('notiz.vorlage')}\\s+`, 'i')
 /** Name einer Datei und Ziel von Links, deshalb strenger */
 export const vorlagenname = (name: string): string =>
@@ -110,8 +123,9 @@ const etappenwort = new RegExp(`^${muster('notiz.etappe')}`, 'i')
 
 /** Ohne Claude: Die Antworten selbst werden zu Etappen und Fragen. */
 export function einfacherEntwurf(antworten: Vorlagenantworten): Vorlagenentwurf {
-  const schritte = zeilen(antworten.schritte, 40, 200, true)
-  const eigene = zeilen(antworten.fragen, 8, 110, true).filter((f) => !doppelt(f))
+  // Schritte enthalten eher einmal ein Komma, deshalb nur, wenn alles in einer Zeile steht.
+  const schritte = zeilen(antworten.schritte.trim().includes('\n') ? antworten.schritte : mitKommas(antworten.schritte, 3), 40, 200, true)
+  const eigene = zeilen(mitKommas(antworten.fragen), 8, 110, true).filter((f) => !doppelt(f))
   const etappen =
     schritte.length > 1 && schritte.length <= 6
       ? schritte.map((s) => ({ titel: s.slice(0, 80), aufgaben: [], fertigWenn: '' }))

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { aufbau } from '../../../shared/aufbau'
 import {
   errateSprache,
@@ -98,6 +98,9 @@ export function Einrichtung({ vault, name, erstesMal, start, schliesse }: Eigens
 
   const neues = [...plan.ordner.map((o) => t('einrichtung.ordner', { name: o })), ...plan.notizen.map((n) => t('einrichtung.notiz', { name: n.pfad }))]
   const letzter = !erstesMal || schritt === 'projekte'
+  const zeile = (r: Rolle): ReactNode => (
+    <Ordnerzeile key={r} rolle={r} vault={vault} sprache={sprache} wert={ordner[r]} setze={(o) => setOrdner({ ...ordner, [r]: o })} />
+  )
   return (
     <dialog
       ref={dialog}
@@ -127,9 +130,12 @@ export function Einrichtung({ vault, name, erstesMal, start, schliesse }: Eigens
                 ))}
               </select>
             </label>
-            {rollen.map((r) => (
-              <Ordnerzeile key={r} rolle={r} vault={vault} sprache={sprache} wert={ordner[r]} setze={(o) => setOrdner({ ...ordner, [r]: o })} />
-            ))}
+            {rollen.filter((r) => !freiwillig.includes(r)).map(zeile)}
+            <div className="ordnerwahl-titel">
+              <strong>{t('einrichtung.freiwillig')}</strong>
+              <p className="leise">{t('einrichtung.freiwilligText')}</p>
+            </div>
+            {freiwillig.map(zeile)}
           </div>
         </>
       ) : (

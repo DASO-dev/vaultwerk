@@ -532,7 +532,7 @@ function Dashboard({ projekt, vault, zeit, oeffne, beiLink, melde, zuReiter, als
               ) : ordner.git ? (
                 <Git stand={ordner.git} />
               ) : (
-                <p className="leise">{t('projekte.keinGit')}</p>
+                <p className="leise">{t(ordner.gitFehlt ? 'projekte.gitFehlt' : 'projekte.keinGit')}</p>
               )}
               {da && (
                 <Skillzeile

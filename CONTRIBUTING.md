@@ -42,7 +42,7 @@ What we look at before something gets in:
 1. Fork the repository and create a branch.
 2. Work with the demo vault only: `npm run dev`.
 3. Anything that writes files needs a test. If you touch how plugins are isolated, run the check in [pruefen/LIESMICH.md](./pruefen/LIESMICH.md).
-4. Run `npm test` and `npm run typecheck`. GitHub runs them again for every pull request. If you changed how something looks, run `npm run oberflaeche` as well. It opens every page in several themes and reports text that overflows or is hard to read.
+4. Run `npm test` and `npm run typecheck`. GitHub runs them again for every pull request. If you changed how something looks, run `npm run oberflaeche` as well. It opens every page in several themes and reports text that overflows or is hard to read. `npm run neuer-mac` sets up a small vault as if on a new Mac, without Git, Claude or a code folder.
 5. Open a pull request with one topic. For visible changes, add a screenshot in light and dark.
 
 Code comments and most names in the code are in German. English is fine for issues and pull requests.

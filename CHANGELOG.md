@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.29.3
+
+Found while testing on a brand new Mac:
+
+- New projects with code work when the folder `~/Developer` does not exist yet, it is created along with the project
+- Without Git, macOS no longer asks to install developer tools. Projects are created without Git, and the preview says so
+- The vocational training plugin only appears in vaults that have its folder, and "undefined" is gone
+- Setting up a vault explains what each folder is for, and which ones are optional
+- Templates from questions accept answers separated by commas, and ask for the goal in plain words
+- Dates with a mistyped year are noticed
+- Today says where to choose a folder if there is none for daily notes
+
 ## 1.29.2
 
 - Mac calendar and Reminders work from macOS 13 on. Before, they needed the macOS version the app was built with

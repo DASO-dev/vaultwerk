@@ -68,7 +68,7 @@ const PARTITION = IST_HAUPT ? '' : `persist:vault-${VAULT_ID}`
 /** Name einer Datei oder eines Ordners, der nur für den offenen Vault gilt */
 const eigen = (name: string, id = VAULT_ID): string => (id === HAUPT ? name : `${name}-${id}`)
 /** Ordner für neue Code-Projekte, ab dem Benutzerordner */
-const CODE = ECHT ? 'Developer' : relative(app.getPath('home'), join(__dirname, '../../demo-code'))
+const CODE = ECHT ? 'Developer' : relative(app.getPath('home'), process.env['CODEORT'] ?? join(__dirname, '../../demo-code'))
 
 const einrichtung = new Einrichtung(join(app.getPath('userData'), `${eigen('vault-aufbau')}.json`))
 setzeAufbau(einrichtung.aufbau)

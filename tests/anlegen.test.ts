@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { legeProjektAn, pruefePlatz } from '../src/main/anlegen'
+import { findeGit } from '../src/main/git'
+import { liesGit } from '../src/main/projekt'
 import type { Projektplan } from '../src/shared/vorlagen'
 
 let basis = ''
@@ -92,8 +94,42 @@ describe('Projekt anlegen', () => {
   })
 
   it('meldet fehlende Ordner', async () => {
-    expect(await pruefePlatz(vault, join(basis, 'fehlt'), 'Neu', 'neu')).toContain('fehlt')
     expect(await pruefePlatz(join(basis, 'fehlt'), code, 'Neu', 'neu')).toContain('02 Projekte')
     expect(await pruefePlatz(vault, code, 'Neu', 'neu')).toBe('')
+  })
+})
+
+describe('Neuer Mac', () => {
+  it('legt den Ordner für Code mit an, wenn es ihn noch nicht gibt', async () => {
+    const neu = join(basis, 'Developer')
+    expect(await pruefePlatz(vault, neu, 'Büro App', 'buero-app')).toBe('')
+    expect(await readdir(basis)).not.toContain('Developer')
+    expect((await legeProjektAn(vault, neu, plan())).art).toBe('angelegt')
+    expect(await readdir(neu)).toEqual(['buero-app'])
+    // Auch das zweite Projekt findet dort Platz.
+    expect((await legeProjektAn(vault, neu, plan('Zweites', 'zweites'))).art).toBe('angelegt')
+  })
+
+  it('ersetzt keine Datei und keinen toten Verweis, die so heißen wie der Ordner', async () => {
+    await writeFile(join(basis, 'datei'), 'x')
+    await symlink(join(basis, 'nirgends'), join(basis, 'verweis'))
+    for (const n of ['datei', 'verweis']) expect(await legeProjektAn(vault, join(basis, n), plan())).toMatchObject({ art: 'fehler', entstanden: [] })
+    expect(await readFile(join(basis, 'datei'), 'utf8')).toBe('x')
+  })
+
+  it('legt das Projekt auch ohne Git oder mit kaputtem Git vollständig an', async () => {
+    expect((await legeProjektAn(vault, code, plan(), () => Promise.resolve(null))).art).toBe('angelegt')
+    expect((await legeProjektAn(vault, code, plan('Zweites', 'zweites'), () => Promise.resolve('/usr/bin/false'))).art).toBe('angelegt')
+    for (const k of ['buero-app', 'zweites']) expect((await readdir(join(code, k))).sort()).toEqual(['.claude', '.gitignore', 'CLAUDE.md'])
+    expect(await readFile(join(vault, '02 Projekte/Zweites/Zweites.md'), 'utf8')).toBe('Notiz\n')
+    expect(await liesGit(join(code, 'zweites'))).toBeNull()
+  })
+
+  it('startet nie den Platzhalter von Apple, der ein Fenster zum Installieren öffnet', async () => {
+    expect(await findeGit(() => Promise.resolve(''), [])).toBeNull()
+    expect(await findeGit(() => Promise.resolve(join(basis, 'leer')), [])).toBeNull()
+    expect(await findeGit()).not.toBe('/usr/bin/git')
+    const quellen = (await readdir('src', { recursive: true })).filter((p) => /\.tsx?$/.test(p) && !p.endsWith('git.ts'))
+    for (const p of quellen) expect(await readFile(join('src', p), 'utf8'), p).not.toContain('/usr/bin/git')
   })
 })

@@ -5,12 +5,14 @@ import { afterEach, describe, expect, it } from 'vitest'
 import '../src/plugins'
 import { pruefung } from '../src/plugins/ausbildung/auftrag'
 import { Pluginablage } from '../src/main/pluginstaende'
-import { aktivePlugins, liesPluginstaende, passtZuFeld, PLUGIN_ID, plugins, pluginwert, registriere, setzePluginstaende } from '../src/shared/plugins'
+import { aktivePlugins, liesPluginstaende, passendePlugins, passtZuFeld, PLUGIN_ID, plugins, pluginwert, registriere, setzePluginstaende } from '../src/shared/plugins'
+import { setzeAufbau, STANDARD } from '../src/shared/aufbau'
 import { eintragName, moeglicheReiter } from '../src/shared/seitenleiste'
 import { setzeSprache } from '../src/shared/sprache'
 
 afterEach(() => {
   setzePluginstaende({})
+  setzeAufbau(STANDARD)
   setzeSprache('de')
 })
 
@@ -29,6 +31,16 @@ describe('Plugins', () => {
     expect([da(), aktivePlugins()]).toEqual([false, []])
   })
 
+  it('erscheinen nur, wenn der Vault ihren Ordner hat', () => {
+    const da = (hat: (o: string) => boolean): string[] => passendePlugins(hat).map((p) => p.id)
+    expect(da(() => true)).toContain('ausbildung')
+    expect(da(() => false)).toEqual([])
+    // Beim Einrichten ohne Ordner für Bereiche. Auch von Hand eingeschaltet bleibt es weg.
+    setzeAufbau({ ...STANDARD, bereiche: '' })
+    setzePluginstaende({ ausbildung: { an: true } })
+    expect(da(() => true)).toEqual([])
+  })
+
   it('kommen ohne Prüfungstermin aus', () => {
     expect(pruefung()).toBeNull()
     expect(pluginwert('ausbildung', 'name')).toBe('Prüfung Teil 1')
@@ -41,6 +53,7 @@ describe('Plugins', () => {
     expect(() => registriere({ id: '../x', name: () => '', beschreibung: () => '', symbol: '' })).toThrow()
     const datum = { id: 'd', art: 'datum', name: 'D' } as const
     expect(['2027-02-28', '2027-02-31', '', 'morgen', 7].map((w) => passtZuFeld(datum, w))).toEqual([true, false, true, false, false])
+    expect(['7288-02-27', '0026-02-27', '1999-12-31'].map((w) => passtZuFeld(datum, w))).toEqual([false, false, true])
     expect(['ja', '', 'nein'].map((w) => passtZuFeld({ ...datum, art: 'schalter' }, w))).toEqual([true, true, false])
   })
 

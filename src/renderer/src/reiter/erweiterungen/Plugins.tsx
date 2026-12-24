@@ -1,8 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import { istNeuer, uebersetzt } from '../../../../shared/fremdplugins'
 import type { Pluginangebot } from '../../../../shared/schnittstelle'
-import { istAn, istVergeben, plugins, pluginstaende, pluginwert, setzePluginstaende, type Plugin, type Pluginfeld } from '../../../../shared/plugins'
-import { pluginreiter, reiterOrdner } from '../../../../shared/seitenleiste'
+import { istAn, istVergeben, passendePlugins, pluginstaende, pluginwert, setzePluginstaende, type Plugin, type Pluginfeld } from '../../../../shared/plugins'
 import { t } from '../../../../shared/sprache'
 import { alsSymbol, Symbol } from '../../bausteine/Symbol'
 import { neuLaden } from '../../zustand/neuladen'
@@ -17,7 +16,7 @@ interface Eigenschaften {
 }
 
 export function Plugins({ vault, melde }: Eigenschaften) {
-  const alle = plugins()
+  const alle = passendePlugins((o) => vault.nachPfad.has(o))
   const bibliothek = useBibliothek()
   const [angebot, setAngebot] = useState<Pluginangebot | null>(null)
   const zeige = (arbeit: Promise<{ angebot: Pluginangebot | null; fehler: string }>): void =>
@@ -29,7 +28,7 @@ export function Plugins({ vault, melde }: Eigenschaften) {
       {alle.length ? (
         <ul className="erweiterungsliste">
           {alle.map((p) => (
-            <Pluginkarte key={p.id} plugin={p} vault={vault} melde={melde} neueste={bibliothek?.plugins.find((x) => x.manifest.id === p.id)?.manifest.version} hole={() => zeige(window.dashboard.holePlugin(p.id))} />
+            <Pluginkarte key={p.id} plugin={p} melde={melde} neueste={bibliothek?.plugins.find((x) => x.manifest.id === p.id)?.manifest.version} hole={() => zeige(window.dashboard.holePlugin(p.id))} />
           ))}
         </ul>
       ) : (
@@ -64,20 +63,18 @@ export function Plugins({ vault, melde }: Eigenschaften) {
   )
 }
 
-interface Karteneigenschaften extends Eigenschaften {
+interface Karteneigenschaften {
+  melde: (hinweis: string) => void
   plugin: Plugin
   /** Version in der Bibliothek */
   neueste: string | undefined
   hole: () => void
 }
 
-function Pluginkarte({ plugin, vault, melde, neueste, hole }: Karteneigenschaften) {
+function Pluginkarte({ plugin, melde, neueste, hole }: Karteneigenschaften) {
   const installiert = window.dashboard.fremdplugins.find((p) => p.manifest.id === plugin.id)
   const [gewaehlt, setGewaehlt] = useState(() => pluginstaende()[plugin.id]?.an)
-  const ordner = reiterOrdner(pluginreiter(plugin.id))
-  const wartet = !vault.laedt && !!ordner && !ordner.some((o) => vault.nachPfad.has(o))
-  // Solange niemand gewählt hat und der Ordner fehlt, tut das Plugin nichts. Dann soll es auch nicht an aussehen.
-  const an = gewaehlt ?? (istAn(plugin) && !wartet)
+  const an = gewaehlt ?? istAn(plugin)
   const schalte = (neu: boolean): void => {
     setGewaehlt(neu)
     neuLaden(() => window.dashboard.schaltePlugin(plugin.id, neu)).catch(() => {
@@ -113,7 +110,6 @@ function Pluginkarte({ plugin, vault, melde, neueste, hole }: Karteneigenschafte
           <Loeschknopf loesche={() => void neuLaden(() => window.dashboard.entfernePlugin(plugin.id)).catch(() => melde(t('fremd.fehler')))} />
         </div>
       )}
-      {an && wartet && <p className="abweichung">{t('erweiterungen.ordnerFehlt', { ordner: ordner[0]! })}</p>}
       {an && !!plugin.felder?.length && (
         <div className="erweiterung-felder">
           {plugin.felder.map((f) => (

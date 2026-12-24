@@ -1,4 +1,5 @@
 import type { Aufgabengruppe, Notiz } from './heute'
+import { jahrPasst } from './jahr'
 import type { Termin } from './termine'
 import { sprache } from './sprache'
 
@@ -69,6 +70,11 @@ export const pluginstaende = (): Pluginstaende => staende
 
 /** Alles, was es in der Sprache der App gibt, auch Ausgeschaltetes */
 export const plugins = (): Plugin[] => [...alle.values()].filter((p) => p.sprachen?.includes(sprache()) ?? true)
+/**
+ * Was auf der Seite der Plugins steht. Mitgelieferte sind auf bestimmte Unterlagen zugeschnitten. Fehlt deren Ordner im
+ * Vault, kann niemand etwas damit anfangen, dann erscheinen sie nicht.
+ */
+export const passendePlugins = (hatOrdner: (pfad: string) => boolean): Plugin[] => plugins().filter((p) => p.fremd || !p.ordner || p.ordner().some(hatOrdner))
 export const findePlugin = (id: string): Plugin | undefined => plugins().find((p) => p.id === id)
 export const istAn = (p: Plugin): boolean => staende[p.id]?.an ?? p.anfangsAn ?? true
 export const aktivePlugins = (): Plugin[] => plugins().filter(istAn)
@@ -84,7 +90,7 @@ export function passtZuFeld(feld: Pluginfeld, wert: unknown): wert is string {
   if (feld.art === 'text' || !wert) return true
   const t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(wert)
   const d = t && new Date(Number(t[1]), Number(t[2]) - 1, Number(t[3]))
-  return !!d && d.getMonth() === Number(t![2]) - 1 && d.getDate() === Number(t![3])
+  return !!d && jahrPasst(wert) && d.getMonth() === Number(t![2]) - 1 && d.getDate() === Number(t![3])
 }
 
 /** Liest gemerkte Zustände. Unbekannte Plugins bleiben stehen, damit nach einem erneuten Installieren alles beim Alten ist. */

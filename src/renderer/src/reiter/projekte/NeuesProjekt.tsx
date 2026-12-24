@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useState, type FormEvent } from 'react'
 import { aufbau } from '../../../../shared/aufbau'
 import { isoTag } from '../../../../shared/heute'
 import { anzeigename } from '../../../../shared/pfad'
-import type { Anlegeergebnis } from '../../../../shared/schnittstelle'
+import type { Anlegeergebnis, Codeort } from '../../../../shared/schnittstelle'
 import {
   antwortAuf,
   brauchtEingebaute,
@@ -12,6 +12,7 @@ import {
   istVorlage,
   liesVorlage,
   planeProjekt,
+  pruefeDatum,
   pruefeName,
   type Antworten,
   type Frage,
@@ -62,13 +63,13 @@ export function NeuesProjekt({ vault, zeit, fertig, abbrechen, baueVorlage }: Ei
   const texte = useTexte(vault, istVorlage)
   const datum = isoTag(useJetzt(zeit))
   const [{ pfad, antworten }, setEntwurf] = useState(entwurf)
-  const [codeOrt, setCodeOrt] = useState('')
+  const [code, setCode] = useState<Codeort | null>(null)
   const [zeigtPlan, setZeigtPlan] = useState(false)
   const [hinweis, setHinweis] = useState('')
   const [laeuft, setLaeuft] = useState(false)
   const [rest, setRest] = useState<string[]>([])
 
-  useEffect(() => void window.dashboard.codeOrt().then(setCodeOrt), [])
+  useEffect(() => void window.dashboard.codeOrt().then(setCode), [])
 
   const vorlagen = useMemo(
     () =>
@@ -83,7 +84,7 @@ export function NeuesProjekt({ vault, zeit, fertig, abbrechen, baueVorlage }: Ei
     setHinweis('')
   }
 
-  if (!vorlagen || !codeOrt) return null
+  if (!vorlagen || !code) return null
 
   if (!vorlage) {
     return (
@@ -137,11 +138,13 @@ export function NeuesProjekt({ vault, zeit, fertig, abbrechen, baueVorlage }: Ei
   const offen = vorlage.fragen.filter((f) => !antwortAuf(f, antworten))
   const name = vorlage.fragen.find((f) => f.name === 'NAME')
   const namensfehler = name && antworten['NAME']?.trim() ? pruefeName(antwortAuf(name, antworten)) : ''
-  const plan = offen.length || namensfehler ? null : planeProjekt(vorlage, antworten, datum, codeOrt)
+  const fehlerVon = (f: Frage): string => (f.name === 'NAME' ? namensfehler : f.art === 'datum' ? pruefeDatum(antworten[f.name] ?? '') : '')
+  const fehler = vorlage.fragen.map(fehlerVon).find(Boolean) ?? ''
+  const plan = offen.length || fehler ? null : planeProjekt(vorlage, antworten, datum, code.ort)
 
   const zurVorschau = async (e: FormEvent): Promise<void> => {
     e.preventDefault()
-    if (namensfehler) return setHinweis(namensfehler)
+    if (fehler) return setHinweis(fehler)
     if (!plan) return setHinweis(t('neu.fehltNoch', { was: offen.map((f) => f.text).join(' ') }))
     const problem = await window.dashboard
       .pruefePlatz(plan.name, plan.kennung)
@@ -173,7 +176,7 @@ export function NeuesProjekt({ vault, zeit, fertig, abbrechen, baueVorlage }: Ei
           <h1>{plan.name}</h1>
           <p className="leise">{t('neu.vorschauText')}</p>
         </header>
-        <Planansicht plan={plan} codeOrt={codeOrt} />
+        <Planansicht plan={plan} code={code} />
         {hinweis && (
           <div role="alert">
             <p className="abweichung">{hinweis}</p>
@@ -225,7 +228,7 @@ export function NeuesProjekt({ vault, zeit, fertig, abbrechen, baueVorlage }: Ei
             frage={f}
             wert={antworten[f.name] ?? ''}
             zuerst={i === 0}
-            fehler={f.name === 'NAME' ? namensfehler : ''}
+            fehler={fehlerVon(f)}
             setze={(wert) => merke({ pfad, antworten: { ...antworten, [f.name]: wert } })}
           />
         ))}
@@ -307,7 +310,7 @@ function Feld({ frage, wert, zuerst, fehler, setze }: FeldEigenschaften) {
   )
 }
 
-function Planansicht({ plan, codeOrt }: { plan: Projektplan; codeOrt: string }) {
+function Planansicht({ plan, code }: { plan: Projektplan; code: Codeort }) {
   const projekt = `${aufbau().projekte}/${plan.name}`
   return (
     <>
@@ -316,11 +319,12 @@ function Planansicht({ plan, codeOrt }: { plan: Projektplan; codeOrt: string }) 
         <p className="leererordner">{wort('notiz.tagebuch')}/ {t('neu.leererOrdner')}</p>
       </Karte>
       {plan.kennung ? (
-        <Karte titel={t('neu.codeOrdner')} zusatz={`${codeOrt}/${plan.kennung}/`}>
+        <Karte titel={t('neu.codeOrdner')} zusatz={`${code.ort}/${plan.kennung}/`}>
           {plan.code.map((d) => (
             <Datei key={d.pfad} pfad={d.pfad} text={d.text} />
           ))}
-          <p className="leererordner">.git/ {t('neu.leeresGit')}</p>
+          {code.git ? <p className="leererordner">.git/ {t('neu.leeresGit')}</p> : <p className="leise">{t('neu.gitFehlt')}</p>}
+          {code.fehlt && <p className="leise">{t('neu.codeOrtNeu', { ordner: code.ort })}</p>}
         </Karte>
       ) : (
         <p className="leise">{t('neu.keinCode')}</p>

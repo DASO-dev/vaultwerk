@@ -7,6 +7,7 @@ import { aufbau } from '../shared/aufbau'
 import { normal } from '../shared/pfad'
 import type { Anlegeergebnis } from '../shared/schnittstelle'
 import { kennungAus, pruefeName, type Projektplan } from '../shared/vorlagen'
+import { findeGit } from './git'
 import { sichererPfad } from './vault/sperre'
 import { t } from '../shared/sprache'
 
@@ -25,6 +26,8 @@ async function gibtEs(pfad: string): Promise<boolean> {
   }
 }
 
+export const fehltNoch = async (pfad: string): Promise<boolean> => !(await gibtEs(pfad))
+
 /** Leer, wenn alles frei ist, sonst ein Satz für die Oberfläche. Verändert nichts. */
 export async function pruefePlatz(wurzel: string, codeOrt: string, name: string, kennung: string): Promise<string> {
   const fehler = pruefeName(name)
@@ -37,7 +40,8 @@ export async function pruefePlatz(wurzel: string, codeOrt: string, name: string,
   }
   if (!kennung) return ''
   if (kennung !== kennungAus(name)) return t('anlegen.codeName')
-  if (!(await stat(codeOrt).catch(() => null))?.isDirectory()) return t('anlegen.codeOrtFehlt', { ordner: codeOrt })
+  // Fehlt der Ordner, entsteht er beim Anlegen. Auf einem neuen Mac gibt es ihn noch nicht.
+  if (!(await fehltNoch(codeOrt)) && !(await stat(codeOrt).catch(() => null))?.isDirectory()) return t('anlegen.codeOrtBelegt', { ordner: codeOrt })
   if (await gibtEs(join(codeOrt, kennung))) return t('anlegen.codeGibtEs', { name: kennung })
   return ''
 }
@@ -45,9 +49,9 @@ export async function pruefePlatz(wurzel: string, codeOrt: string, name: string,
 /**
  * Legt ein Projekt aus einem geprüften Plan an. Überschreibt und löscht nichts.
  * Erst der Code-Ordner, zuletzt die Projektnotiz: Taucht das Projekt im Dashboard auf, ist es vollständig.
- * @param codeOrt Echter Ordner, in dem Code-Projekte liegen
+ * @param codeOrt Echter Ordner, in dem Code-Projekte liegen. Fehlt er, entsteht er mit.
  */
-export async function legeProjektAn(wurzel: string, codeOrt: string, plan: Projektplan): Promise<Anlegeergebnis> {
+export async function legeProjektAn(wurzel: string, codeOrt: string, plan: Projektplan, sucheGit: () => Promise<string | null> = findeGit): Promise<Anlegeergebnis> {
   const problem = await pruefePlatz(wurzel, codeOrt, plan.name, plan.kennung)
   if (problem) return { art: 'fehler', text: problem, entstanden: [] }
   const [datei] = plan.vault
@@ -69,6 +73,7 @@ export async function legeProjektAn(wurzel: string, codeOrt: string, plan: Proje
 
   try {
     if (plan.kennung) {
+      if (await fehltNoch(codeOrt)) await ordner(codeOrt)
       const ziel = join(await realpath(codeOrt), plan.kennung)
       await ordner(ziel)
       for (const { pfad, text } of plan.code) {
@@ -77,8 +82,14 @@ export async function legeProjektAn(wurzel: string, codeOrt: string, plan: Proje
         await schreibe(voll, text)
       }
       // Leere Vorlage, damit keine fremden Git-Skripte in das neue Projekt kommen. Kein Commit.
-      await fuehreAus('/usr/bin/git', ['init', '--quiet', '--template=', '--initial-branch=main', ziel], { timeout: 8000 })
-      entstanden.push(join(ziel, '.git') + sep)
+      // Das Projekt geht auch ohne Git, deshalb bricht hier nichts ab.
+      const git = await sucheGit()
+      if (git) {
+        await fuehreAus(git, ['init', '--quiet', '--template=', '--initial-branch=main', ziel], { timeout: 8000 }).then(
+          () => entstanden.push(join(ziel, '.git') + sep),
+          (fehler: unknown) => console.error('Git nicht eingerichtet', fehler)
+        )
+      }
     }
     const projekt = join(await sichererPfad(wurzel, aufbau().projekte), plan.name)
     await ordner(projekt)

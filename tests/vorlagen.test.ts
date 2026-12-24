@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { brauchtEingebaute, kennungAus, istVorlage, liesVorlage, planeProjekt, pruefeName, type Antworten } from '../src/shared/vorlagen'
+import { brauchtEingebaute, kennungAus, istVorlage, liesVorlage, planeProjekt, pruefeDatum, pruefeName, type Antworten } from '../src/shared/vorlagen'
 
 const PFAD = '04 Ressourcen/Projektvorlagen/Vorlage App.md'
 const VORLAGE = `---
@@ -77,6 +77,11 @@ const plane = (mehr: Antworten = {}) =>
 const etappen = (text: string): string[] => text.split('\n').filter((z) => z.startsWith('### '))
 
 describe('Vorlagen', () => {
+  it('fragt bei einem vertippten Jahr nach', () => {
+    expect(['', '2027-02-27'].map(pruefeDatum)).toEqual(['', ''])
+    expect(pruefeDatum('7288-02-27')).toContain('7288')
+  })
+
   it('liest Fragen und Beschreibung', () => {
     const v = liesVorlage(PFAD, VORLAGE)
     expect(v).toMatchObject({ name: 'App', beschreibung: 'Für Apps.', typ: 'app' })

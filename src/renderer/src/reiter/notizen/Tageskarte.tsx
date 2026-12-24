@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { ordnerVon } from '../../../../shared/pfad'
 import { t } from '../../../../shared/sprache'
 import { Karte } from '../../bausteine/Karte'
 import type { Stand } from '../../zustand/dokument'
@@ -34,7 +35,8 @@ export function Tageskarte({ titel, pfad, vorlage, fehlt, knopf, beiAngelegt, va
       const { art } = await window.dashboard.speichereNotiz(pfad, vorlage(), null)
       if (art === 'gespeichert') beiAngelegt?.()
     } catch {
-      melde(t('heute.anlegenFehler'))
+      const ordner = ordnerVon(pfad)
+      melde(vault.nachPfad.has(ordner) ? t('heute.anlegenFehler') : t('heute.ordnerWeg', { ordner }))
     } finally {
       laeuft.current = false
     }

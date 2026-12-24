@@ -121,7 +121,19 @@ export interface Projektordner {
   code: string
   gefunden: boolean
   git: Gitstand | null
+  /** Der Ordner ist ein Git-Projekt, aber auf diesem Mac ist kein Git installiert */
+  gitFehlt: boolean
   vsCode: boolean
+}
+
+/** Wo neue Code-Projekte liegen */
+export interface Codeort {
+  /** Zum Beispiel "~/Developer" */
+  ort: string
+  /** Den Ordner gibt es noch nicht. Er entsteht mit dem ersten Projekt. */
+  fehlt: boolean
+  /** Ist Git installiert? Ohne entsteht der Code-Ordner ohne Git. */
+  git: boolean
 }
 
 export type Programm = 'finder' | 'vscode' | 'claude'
@@ -304,8 +316,8 @@ export interface AppSchnittstelle {
   waehleSkillordner: () => Promise<{ inhalt: Skillinhalt | null; fehler: string }>
   fuegeSkillHinzu: (projekt: string, inhalt: Skillinhalt) => Promise<Skillergebnis>
   entferneSkill: (projekt: string, name: string) => Promise<Skillergebnis>
-  /** Ordner für neue Code-Projekte, zum Beispiel "~/Developer" */
-  codeOrt: () => Promise<string>
+  /** Ordner für neue Code-Projekte */
+  codeOrt: () => Promise<Codeort>
   /** Ist der Platz für das Projekt frei? Leer oder ein Satz, was im Weg ist */
   pruefePlatz: (name: string, kennung: string) => Promise<string>
   /** Legt genau den gezeigten Plan an. Hat sich die Vorlage seitdem geändert, passiert nichts. */

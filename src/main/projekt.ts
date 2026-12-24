@@ -7,6 +7,7 @@ import { istSitzung } from '../shared/claudelauf'
 import { liesKopf } from '../shared/markdown'
 import type { Gitstand, Programm, Projektordner } from '../shared/schnittstelle'
 import { t } from '../shared/sprache'
+import { findeGit } from './git'
 
 const VSCODE = 'Visual Studio Code'
 
@@ -22,8 +23,8 @@ function fuehreAus(programm: string, argumente: string[], ordner?: string): Prom
 }
 
 /** Nur lesende Befehle. Ohne Sperrdateien und ohne Programme aus der Git-Konfiguration des Ordners. */
-const git = (ordner: string, ...befehl: string[]): Promise<string> =>
-  fuehreAus('/usr/bin/git', ['--no-pager', '-c', 'core.fsmonitor=false', ...befehl], ordner)
+const rufeGit = (programm: string, ordner: string, ...befehl: string[]): Promise<string> =>
+  fuehreAus(programm, ['--no-pager', '-c', 'core.fsmonitor=false', ...befehl], ordner)
 
 /** Wert von code: aus den Eigenschaften, leer wenn er fehlt */
 export function codeAus(text: string): string {
@@ -43,14 +44,17 @@ export async function findeOrdner(code: string, heim = homedir()): Promise<strin
   }
 }
 
-/** null, wenn der Ordner kein Git-Projekt ist */
+/** null, wenn der Ordner kein Git-Projekt ist oder Git auf diesem Mac fehlt */
 export async function liesGit(ordner: string): Promise<Gitstand | null> {
+  const programm = await findeGit()
+  if (!programm) return null
+  const git = (...befehl: string[]): Promise<string> => rufeGit(programm, ordner, ...befehl)
   try {
     const [zweig, status, log] = await Promise.all([
-      git(ordner, 'branch', '--show-current'),
-      git(ordner, 'status', '--porcelain'),
+      git('branch', '--show-current'),
+      git('status', '--porcelain'),
       // Ohne ersten Commit schlägt log fehl.
-      git(ordner, 'log', '-5', '--no-show-signature', '--format=%h%x1f%cI%x1f%s').catch(() => '')
+      git('log', '-5', '--no-show-signature', '--format=%h%x1f%cI%x1f%s').catch(() => '')
     ])
     return {
       zweig: zweig.trim(),
@@ -75,7 +79,9 @@ export async function liesProjektordner(notiz: string): Promise<Projektordner | 
   const code = codeAus(await readFile(notiz, 'utf8'))
   if (!code) return null
   const ordner = await findeOrdner(code)
-  return { code, gefunden: !!ordner, git: ordner ? await liesGit(ordner) : null, vsCode: hatVsCode() }
+  const git = ordner ? await liesGit(ordner) : null
+  const gitFehlt = !!ordner && !git && existsSync(join(ordner, '.git')) && !(await findeGit())
+  return { code, gefunden: !!ordner, git, gitFehlt, vsCode: hatVsCode() }
 }
 
 /** Für die Shell in Anführungszeichen, auch wenn selbst welche vorkommen */

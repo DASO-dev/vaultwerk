@@ -1,4 +1,5 @@
 import { aufbau, inVorlagen } from './aufbau'
+import { jahrPasst } from './jahr'
 import { liesKopf, zerlegeTabellenzeile } from './markdown'
 import { etappennummer, heisst, istEtappe, muster, notizsprache, wort } from './notizwoerter'
 import { anzeigename, dateiname, normal, ordnerVon } from './pfad'
@@ -243,6 +244,9 @@ export function pruefeName(name: string): string {
   if (!kennungAus(name)) return t('name.leer')
   return ''
 }
+
+/** Was am Datum nicht geht, leer wenn alles passt. Ein vertipptes Jahr wie 7288 fällt sonst erst viel später auf. */
+export const pruefeDatum = (iso: string): string => (!iso || jahrPasst(iso) ? '' : t('neu.jahrFalsch', { jahr: iso.split('-')[0]! }))
 
 const einzeilig = (wert: string | undefined): string => (wert ?? '').replace(/\s+/g, ' ').trim().normalize('NFC')
 

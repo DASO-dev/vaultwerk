@@ -9,7 +9,7 @@ import {
   ohneVorsatz,
   type Aufgabengruppe
 } from '../../../../shared/heute'
-import { istTagebuch, tagesdatum, tagesnotizPfad } from '../../../../shared/aufbau'
+import { aufbau, istTagebuch, tagesdatum, tagesnotizPfad } from '../../../../shared/aufbau'
 import { baueProjekte, istAktiv, kurzstand, naechsterSchritt, tagebuchLinks, type Projekt } from '../../../../shared/projekte'
 import { vorTagen } from '../../../../shared/zeit'
 import { datumsformat, t } from '../../../../shared/sprache'
@@ -190,7 +190,7 @@ function Weitermachen({ aufgabe, hatTage, kontext, oeffne, setze }: { aufgabe: A
   if (!aufgabe) {
     return (
       <Karte titel={t('heute.weitermachen')}>
-        <p className="leise">{hatTage ? t('heute.nichtsOffenInNotizen') : t('heute.ohneTagesnotizen')}</p>
+        <p className="leise">{hatTage ? t('heute.nichtsOffenInNotizen') : t(aufbau().tagesnotizen ? 'heute.ohneTagesnotizen' : 'heute.ohneOrdner')}</p>
       </Karte>
     )
   }

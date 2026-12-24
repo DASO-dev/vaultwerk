@@ -5,10 +5,11 @@ import { dateiart, endung } from '../../shared/pfad'
 import { istProjekt } from '../../shared/aufbau'
 import { isoTag } from '../../shared/heute'
 import { baueLeiste, brauchtLeiste } from '../../shared/leiste'
-import { KEIN_ZUGRIFF, type Anlegeergebnis, type Programm, type VaultAenderung, type VaultStand } from '../../shared/schnittstelle'
+import { KEIN_ZUGRIFF, type Anlegeergebnis, type Codeort, type Programm, type VaultAenderung, type VaultStand } from '../../shared/schnittstelle'
 import { baueProjekte, type Projekt } from '../../shared/projekte'
 import { eingebauteVorlage, EINGEBAUT, istVorlage, liesVorlage, planeProjekt, type Antworten } from '../../shared/vorlagen'
-import { legeProjektAn, pruefePlatz } from '../anlegen'
+import { fehltNoch, legeProjektAn, pruefePlatz } from '../anlegen'
+import { findeGit } from '../git'
 import { druckePdf } from '../drucken'
 import { liesProjektordner, starteProgramm } from '../projekt'
 import { Ablage } from './ablage'
@@ -125,7 +126,7 @@ export function starteVault(
 
   // Der Hauptprozess baut den Plan selbst aus der Vorlage. Der Plan der Oberfläche dient nur zum Vergleich.
   const codeOrdner = join(app.getPath('home'), code)
-  ipcMain.handle('projekt:codeort', () => `~/${code}`)
+  ipcMain.handle('projekt:codeort', async (): Promise<Codeort> => ({ ort: `~/${code}`, fehlt: await fehltNoch(codeOrdner), git: !!(await findeGit()) }))
   ipcMain.handle('projekt:platz', (_, name: unknown, kennung: unknown) =>
     pruefePlatz(wurzel, codeOrdner, String(name), String(kennung))
   )

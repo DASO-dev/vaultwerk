@@ -1096,6 +1096,10 @@ form > .push-knoepfe {
   overflow-y: auto;
 }
 
+.ordnerwahl-titel {
+  padding: 20px 0 6px;
+}
+
 .ordnerwahl select {
   flex: none;
   width: 230px;

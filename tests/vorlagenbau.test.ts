@@ -78,6 +78,13 @@ describe('Vorlage aus Fragen', () => {
     const v = liesVorlage('', textAusEntwurf(einfacherEntwurf(A)))
     expect(v.notiz).toContain('### Etappe 2: Design\n- [ ] [Schritte festlegen]')
     expect(v.fragen.map((f) => [f.text, f.art])).toContainEqual(['Abgabetermin?', 'datum'])
+    // Alles in einer Zeile mit Kommas, wie man es ohne Anleitung tippt
+    const zeile = einfacherEntwurf({ ...A, schritte: 'Angebot, Design, Bauen', fragen: 'Kunde, Termin, Budget' })
+    expect(zeile.etappen.map((x) => x.titel)).toEqual(['Angebot', 'Design', 'Bauen'])
+    expect(zeile.fragen.map((f) => [f.text, f.art])).toEqual([['Kunde?', 'text'], ['Termin?', 'datum'], ['Budget?', 'text']])
+    const satz = einfacherEntwurf({ ...A, schritte: 'Design entwerfen, Farben wählen\nBauen', fragen: 'Wer liefert, und bis wann?\nPreis 1,5 oder 2,5' })
+    expect(satz.etappen.map((x) => x.titel)).toEqual(['Design entwerfen, Farben wählen', 'Bauen'])
+    expect(satz.fragen.map((f) => f.text)).toEqual(['Wer liefert, und bis wann?', 'Preis 1,5 oder 2,5?'])
     const viele = einfacherEntwurf({ ...A, schritte: Array.from({ length: 9 }, (_, i) => `Schritt ${i}`).join('\n') })
     expect(viele.etappen.map((e) => e.aufgaben.length)).toEqual([1, 9, 2])
   })
@@ -131,7 +138,7 @@ Mit Dusche.
   it('übernimmt den Aufbau ohne die Geschichte', () => {
     const v = liesVorlage('', vorlageAusProjekt(NOTIZ, 'Umbau Bad', 'Umbau'))
     expect(v.fragen.map((f) => [f.text, f.art, f.sonst])).toEqual([
-      ['Wie heißt das Projekt?', 'text', ''], ['Was soll am Ende erreicht sein?', 'text', ''], ['Bis wann?', 'datum', 'offen'], ['Firma?', 'text', 'offen'], ['Gehört Code dazu?', 'auswahl', '']
+      ['Wie heißt das Projekt?', 'text', ''], ['Was ist das Ziel?', 'text', ''], ['Bis wann?', 'datum', 'offen'], ['Firma?', 'text', 'offen'], ['Gehört Code dazu?', 'auswahl', '']
     ])
     const { vault } = fuelle(v, { NAME: 'Küche', ZIEL: 'Neue Küche', CODE: 'nein' })
     const text = vault[0]!.text
