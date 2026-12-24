@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>Meldungen</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.github.com https://raw.githubusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Meldungen" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="symbol.png" />
+    <link rel="icon" href="symbol.png" />
+    <link rel="stylesheet" href="seite.css" />
+    <script type="module" src="seite.js"></script>
+  </head>
+  <body>
+    <main>
+      <img src="symbol.png" alt="" width="72" height="72" />
+
+      <section data-stand="browser" hidden>
+        <h1 data-text="homeTitel"></h1>
+        <p data-text="homeText"></p>
+        <ol>
+          <li data-text="home1"></li>
+          <li data-text="home2"></li>
+          <li data-text="home3"></li>
+        </ol>
+      </section>
+
+      <section data-stand="link" hidden>
+        <h1 data-text="linkTitel"></h1>
+        <p data-text="linkText"></p>
+        <label for="link" data-text="link"></label>
+        <input id="link" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+        <button id="weiter" data-text="weiter"></button>
+      </section>
+
+      <section data-stand="bereit" hidden>
+        <h1 data-text="bereitTitel"></h1>
+        <p data-text="bereitText"></p>
+        <button id="einschalten" data-text="einschalten"></button>
+      </section>
+
+      <section data-stand="code" hidden>
+        <h1 data-text="codeTitel"></h1>
+        <p data-text="codeText"></p>
+        <button id="kopieren" data-text="codeKopieren"></button>
+      </section>
+
+      <section data-stand="fertig" hidden>
+        <h1>Meldungen</h1>
+        <h2 data-text="mitteilungen"></h2>
+        <p id="leer" hidden data-text="leer"></p>
+        <ol id="verlauf"></ol>
+        <button id="aeltere" class="leise" hidden></button>
+        <div id="stand" hidden>
+          <h2 data-text="stand"></h2>
+          <p id="standzeit" class="zeit"></p>
+          <div id="staende"></div>
+        </div>
+        <div class="fuss">
+          <button id="leeren" class="leise" hidden data-text="leeren"></button>
+          <button id="nochmal" class="leise" data-text="nochmal"></button>
+        </div>
+      </section>
+
+      <section data-stand="gesperrt" hidden>
+        <h1 data-text="gesperrtTitel"></h1>
+        <p data-text="gesperrtText"></p>
+      </section>
+
+      <section data-stand="stumm" hidden>
+        <h1 data-text="stummTitel"></h1>
+        <p data-text="stummText"></p>
+      </section>
+
+      <section data-stand="alt" hidden>
+        <h1 data-text="altTitel"></h1>
+        <p data-text="altText"></p>
+      </section>
+
+      <p id="hinweis" role="status"></p>
+    </main>
+  </body>
+</html>

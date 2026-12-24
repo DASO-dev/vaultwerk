@@ -1,0 +1,1354 @@
+/* Suche, Einstellungen und die kleinen Fenster */
+
+.leiste-unten {
+  display: grid;
+  gap: 2px;
+}
+
+.leiste-unten .vorschau {
+  margin-top: 10px;
+}
+
+.blitzsuche {
+  width: min(620px, 90vw);
+  max-height: 70vh;
+  margin: 12vh auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--glas-rand);
+  border-radius: var(--radius);
+  background: var(--blatt-fest);
+  color: var(--text);
+  box-shadow: 0 24px 70px rgb(0 0 0 / 0.35);
+}
+
+.blitzsuche[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.blitzsuche > :not(ul) {
+  flex: none;
+}
+
+.blitzsuche::backdrop {
+  background: rgb(0 0 0 / 0.25);
+}
+
+.suchzeile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--linie);
+}
+
+.suchzeile svg {
+  flex: none;
+  color: var(--text-leise);
+}
+
+.suchzeile input {
+  width: 100%;
+  height: 52px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+}
+
+.suchkopf {
+  padding: 12px 18px 4px;
+  font-size: 13px;
+}
+
+.blitzsuche ul {
+  min-height: 0;
+  padding: 6px;
+  overflow: hidden auto;
+  list-style: none;
+}
+
+.blitzsuche li {
+  display: flex;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: var(--radius-klein);
+  cursor: default;
+}
+
+.blitzsuche li svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--text-leise);
+}
+
+.blitzsuche li[aria-selected='true'] {
+  background: color-mix(in srgb, var(--akzent) 16%, transparent);
+}
+
+.blitzsuche li > span {
+  min-width: 0;
+}
+
+.blitzsuche li strong {
+  display: block;
+  font-weight: 500;
+}
+
+.blitzsuche li .leise {
+  display: block;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blitzsuche mark {
+  background: none;
+  color: var(--akzent);
+  font-weight: 650;
+}
+
+.suchfuss {
+  padding: 8px 18px;
+  border-top: 1px solid var(--linie);
+  font-size: 12px;
+}
+
+/* Titel, Bereiche und „Fertig“ bleiben stehen, nur die Mitte scrollt. Feste Höhe, damit beim Wechsel nichts springt. */
+.einstellungen {
+  width: min(600px, 92vw);
+  padding: 0;
+}
+
+.einstellungen[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: min(600px, 86vh);
+}
+
+.einstellungen-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 20px 24px 14px;
+  border-bottom: 1px solid var(--linie);
+}
+
+.einstellungen-inhalt {
+  overflow: hidden auto;
+  padding: 4px 24px 18px;
+}
+
+.einstellungen-inhalt > :last-child {
+  border-bottom: 0;
+}
+
+.einstellungen-fuss {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 24px;
+  border-top: 1px solid var(--linie);
+}
+
+.auswahl .einstellungen-fuss .nebenknopf {
+  margin: 0;
+}
+
+.einstellung {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--linie);
+}
+
+.einstellung p,
+.einstellung-block p {
+  font-size: 13px;
+}
+
+.auswahl .einstellung .nebenknopf,
+.auswahl .einstellung-block .nebenknopf {
+  margin: 0;
+}
+
+.einstellung-block {
+  padding: 14px 0 0;
+}
+
+.einstellung-block .kalenderwahl,
+.einstellung-block .kalender-fuss {
+  margin-top: 6px;
+}
+
+.aufnahme {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  gap: 4px;
+  max-width: 220px;
+  text-align: right;
+}
+
+.aufnahme [aria-pressed='true'] {
+  outline: 2px solid var(--akzent);
+}
+
+.schalter {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  border-radius: min(12px, var(--ecke));
+  background: color-mix(in srgb, var(--text) 24%, transparent);
+  transition: background var(--tempo) var(--kurve);
+}
+
+.schalter::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  transition: transform var(--tempo) var(--kurve);
+  content: '';
+}
+
+.schalter:checked {
+  background: var(--akzent);
+}
+
+.schalter:checked::after {
+  transform: translateX(16px);
+}
+
+.pushzeile {
+  border-bottom: 1px solid var(--linie);
+}
+
+.pushzeile .einstellung {
+  border-bottom: 0;
+}
+
+.pushzeile ol {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 1.5em;
+  font-size: 13px;
+}
+
+.pushzeile li > .nebenknopf {
+  display: block;
+  margin: 8px 0 0;
+}
+
+.pushzeile input:not(.schalter) {
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin-top: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--linie);
+  border-radius: min(8px, var(--ecke));
+  background: var(--hebung);
+  color: inherit;
+  font: inherit;
+}
+
+.push-knoepfe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+form > .push-knoepfe {
+  margin-top: 16px;
+}
+
+.auswahl .push-knoepfe .nebenknopf {
+  margin: 0;
+}
+
+.push-hinweis:not(:empty) {
+  padding-bottom: 14px;
+  font-size: 13px;
+}
+
+/* Kleine Fenster: Den Hintergrund liefert macOS. */
+
+.panel {
+  height: 100vh;
+  padding: 14px 16px;
+}
+
+.panel h1 {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.panel footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel kbd {
+  font: inherit;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.schnell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.schnell h1 {
+  -webkit-app-region: drag;
+}
+
+.schnell textarea {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  resize: none;
+}
+
+.schnell footer {
+  justify-content: space-between;
+}
+
+.schnell footer p {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+
+.leistenfenster {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.leistenrolle {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+}
+
+.leistenrolle > div {
+  padding: 14px 16px 12px;
+}
+
+.leistenfenster header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.leistenfenster footer {
+  flex: none;
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--linie);
+}
+
+.leistenfenster .gruppe h3 {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-leise);
+}
+
+.leistenfenster .abhaken-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.leistentermine {
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--linie);
+  list-style: none;
+}
+
+.leistentermine li {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+
+.leistentermine .uhrzeit {
+  padding: 2px 0;
+  white-space: nowrap;
+}
+
+.leistenfenster .platzhalter {
+  height: auto;
+  padding: 20px 0;
+}
+
+/* Brain Dump */
+
+.reiter.hintergrund {
+  height: 30px;
+  color: var(--text-leise);
+  font-size: 13px;
+}
+
+.reiter.hintergrund svg {
+  width: 16px;
+  height: 16px;
+  margin-inline: 1px;
+}
+
+.notizen[data-ohne-baum] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dump {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+.dump-verlauf {
+  overflow: hidden auto;
+  mask-image: linear-gradient(transparent 16px, #000 44px, #000 calc(100% - 20px), transparent);
+}
+
+.dump-spalte {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.dump-verlauf .dump-spalte {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-height: 100%;
+  padding-block: 52px 20px;
+}
+
+.dump-leer {
+  margin: auto 0;
+  text-align: center;
+}
+
+.dump-leer h1 {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.dump-leer p {
+  max-width: 48ch;
+  margin: 8px auto 0;
+  text-wrap: pretty;
+}
+
+.beitrag {
+  display: grid;
+  gap: 12px;
+}
+
+.dump-meins {
+  justify-self: end;
+  max-width: 85%;
+  padding: 10px 15px;
+  border-radius: min(18px, var(--ecke)) min(18px, var(--ecke)) min(5px, var(--ecke)) min(18px, var(--ecke));
+  background: color-mix(in srgb, var(--akzent) 20%, var(--blatt-fest));
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.dump-laeuft {
+  animation: atmen 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes atmen {
+  from {
+    opacity: 0.45;
+  }
+}
+
+.dump-antwort ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  list-style: none;
+}
+
+.dump-antwort li {
+  padding: 10px 14px;
+  border: 1px solid var(--glas-rand);
+  border-radius: min(12px, var(--ecke));
+  background: var(--glas);
+  box-shadow: 0 0 0 1px var(--glas-kante);
+}
+
+.dump-antwort li > p {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.dump-antwort li[data-stand='zurueck'] > p {
+  color: var(--text-leise);
+  text-decoration: line-through;
+}
+
+.eintrag-fuss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.eintrag-fuss select {
+  max-width: 230px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: min(6px, var(--ecke));
+  background: var(--hebung);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+}
+
+.eintrag-knoepfe {
+  display: flex;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.eintrag-fuss .mehr {
+  padding: 2px 0;
+}
+
+.dump-eingabe {
+  padding-block: 8px 18px;
+}
+
+.dump-feld {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 8px 8px 18px;
+  border: 1px solid var(--linie);
+  border-radius: min(24px, var(--ecke));
+  background: var(--blatt);
+  box-shadow: var(--glas-schatten);
+}
+
+.dump-feld:focus-within {
+  border-color: var(--akzent);
+}
+
+.dump-feld textarea {
+  flex: 1;
+  max-height: 220px;
+  padding: 5px 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  resize: none;
+}
+
+.senden {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  transition: transform 100ms ease-out;
+}
+
+.senden:enabled:active {
+  transform: scale(0.94);
+}
+
+.senden:disabled {
+  opacity: 0.4;
+}
+
+.dump-fuss {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 8px 18px 0;
+  font-size: 12px;
+}
+
+.dump-fuss .mehr {
+  flex: none;
+  padding: 0;
+  font-size: 12px;
+}
+
+/* Einträge der Seitenleiste verschieben */
+
+.leiste .reiter {
+  position: relative;
+  touch-action: none;
+  transition: background var(--tempo) var(--kurve), transform 170ms var(--kurve), box-shadow 170ms var(--kurve);
+}
+
+/* Der gezogene Eintrag folgt dem Zeiger ohne Verzögerung. */
+.leiste .reiter[data-gezogen] {
+  z-index: 2;
+  background: color-mix(in srgb, var(--blatt-fest) 82%, var(--akzent) 18%);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.28);
+  cursor: grabbing;
+  transition: background var(--tempo) var(--kurve), box-shadow 170ms var(--kurve);
+}
+
+.leiste:has([data-gezogen]) kbd {
+  opacity: 0;
+}
+
+/* Aufgaben an Claude Code schicken */
+
+.aufgabenwahl {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 4px;
+  padding: 12px;
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-klein);
+  background: var(--hebung);
+}
+
+.aufgabenwahl-knoepfe,
+.lauf-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.aufgabenwahl .knopf,
+.aufgabenwahl .nebenknopf {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  border-radius: min(15px, var(--ecke));
+}
+
+.aufgabenwahl textarea,
+.lauf-antwort input {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-klein);
+  background: var(--blatt);
+  color: inherit;
+  font: inherit;
+  resize: none;
+}
+
+.aufgabenwahl p,
+.laufzeile,
+.lauf-du {
+  font-size: 13px;
+}
+
+.laufzeile {
+  margin: -2px 0 6px 28px;
+  overflow: hidden;
+  color: var(--text-leise);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.laufzeile[data-stand='laeuft'],
+.projektzeile .arbeitet {
+  color: var(--akzent);
+}
+
+.laufzeile[data-stand='frage'],
+.lauf-stand[data-stand='frage'] {
+  color: var(--mittel);
+}
+
+.projektzeile .arbeitet {
+  font-size: 12px;
+}
+
+.lauf-stand {
+  font-variant-numeric: tabular-nums;
+}
+
+.lauf-stand[data-stand='laeuft'] {
+  color: var(--akzent);
+}
+
+.lauf-stand[data-stand='fertig'] {
+  color: var(--sicher);
+}
+
+.lauf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.lauf h3 {
+  margin: 0;
+}
+
+.lauf-du {
+  padding-left: 10px;
+  border-left: 2px solid var(--linie);
+  color: var(--text-leise);
+  white-space: pre-wrap;
+}
+
+.lauf-plan,
+.schrittliste {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lauf-plan li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.lauf-plan li > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border: 1.5px solid var(--text-leise);
+  border-radius: 50%;
+}
+
+.lauf-plan li[data-fertig] {
+  color: var(--text-leise);
+}
+
+.lauf-plan li[data-fertig] > span:first-child {
+  border-color: var(--akzent);
+  background: var(--akzent);
+  color: var(--auf-akzent);
+}
+
+.schrittliste li {
+  overflow-wrap: anywhere;
+}
+
+.schrittliste li[data-art='werkzeug'] {
+  color: var(--text-leise);
+  font-size: 13px;
+}
+
+.schrittliste li[data-art='du'] {
+  padding-left: 10px;
+  border-left: 2px solid var(--akzent);
+}
+
+.lauf-schritte li:last-child {
+  color: var(--text);
+}
+
+.lauf-text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.lauf-text p {
+  margin: 0;
+}
+
+.lauf-punkt {
+  position: relative;
+  padding-left: 16px;
+}
+
+.lauf-punkt::before {
+  content: '';
+  position: absolute;
+  top: 0.62em;
+  left: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--text-leise);
+}
+
+.lauf-titel {
+  font-weight: 600;
+}
+
+.lauf-punkt[data-nummer] {
+  padding-left: 24px;
+}
+
+.lauf-punkt[data-nummer]::before {
+  content: attr(data-nummer);
+  top: 0;
+  left: 0;
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--text-leise);
+  font-variant-numeric: tabular-nums;
+}
+
+.lauf-punkt[data-kasten] {
+  padding-left: 22px;
+}
+
+.lauf-punkt[data-kasten]::before {
+  top: 0.28em;
+  left: 1px;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--text-leise);
+  border-radius: min(4px, var(--ecke));
+  background: none;
+}
+
+.lauf-punkt[data-kasten='fertig']::before {
+  border-color: var(--akzent);
+  background: var(--akzent);
+}
+
+.lauf-zitat {
+  padding-left: 10px;
+  border-left: 2px solid var(--linie);
+  color: var(--text-leise);
+}
+
+.lauf-code {
+  position: relative;
+}
+
+.lauf-code .symbolknopf {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  opacity: 0;
+}
+
+.lauf-code:hover .symbolknopf,
+.lauf-code .symbolknopf:focus-visible {
+  opacity: 1;
+}
+
+.lauf-tabelle {
+  overflow-x: auto;
+}
+
+.lauf-tabelle table {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.lauf-tabelle :is(th, td) {
+  padding: 5px 14px 5px 0;
+  border-bottom: 1px solid var(--linie);
+  text-align: left;
+  vertical-align: top;
+}
+
+.lauf-text pre,
+.lauf-mehr > code {
+  display: block;
+  margin: 0;
+  padding: 8px 10px;
+  overflow-x: auto;
+  border-radius: var(--radius-klein);
+  background: var(--hebung);
+  font-size: 12px;
+}
+
+.lauf-dateien {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.lauf-dateien code {
+  padding: 1px 6px;
+  border-radius: min(5px, var(--ecke));
+  background: var(--hebung);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.lauf-mehr {
+  font-size: 13px;
+}
+
+.lauf-mehr summary,
+.lauf-frueher summary {
+  color: var(--text-leise);
+}
+
+.lauf-mehr[open] {
+  display: grid;
+  gap: 6px;
+}
+
+.lauf-frueher {
+  padding: 6px 0;
+}
+
+.lauf-frueher .lauf {
+  padding: 10px 0 10px 14px;
+}
+
+.lauf-antwort {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.neustart {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 8px;
+  white-space: nowrap;
+}
+
+.neustart button {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: min(14px, var(--ecke));
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  font: inherit;
+  font-weight: 600;
+}
+
+/* Ausgewählt ist noch nicht erledigt: Punkt statt Haken */
+
+.abhaken[data-gewaehlt] .kreis {
+  border-color: var(--akzent);
+  background: radial-gradient(circle, var(--akzent) 0 4.5px, transparent 5px);
+}
+
+.abhaken[data-gewaehlt] .kreis svg {
+  visibility: hidden;
+}
+
+.lauf + .lauf,
+.lauf-schlange,
+.lauf ~ .aeltere,
+.lauf-schlange ~ .aeltere {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linie);
+}
+
+.lauf-schlange ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: platz;
+}
+
+.lauf-schlange li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  counter-increment: platz;
+}
+
+.lauf-schlange li::before {
+  content: counter(platz);
+  width: 16px;
+  color: var(--text-leise);
+  font-size: 13px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.lauf-schlange li > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.aufgabe-neu {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.aufgabe-eingabe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.aufgabe-eingabe input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-klein);
+  background: var(--blatt);
+  color: inherit;
+  font: inherit;
+}
+
+.reiterwahl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 14px 0;
+  border: 0;
+  border-bottom: 1px solid var(--linie);
+}
+
+.reiterwahl legend {
+  float: left;
+  padding: 0;
+  font-weight: 600;
+}
+
+.reiterwahl label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.reiterwahl .leise {
+  font-size: 13px;
+}
+
+.einrichtung {
+  width: min(600px, 92vw);
+  max-height: 86vh;
+}
+
+.einrichtung[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.einrichtung h2,
+.einrichtung p {
+  margin: 0;
+}
+
+.ordnerwahl {
+  /* Platz für den Rahmen beim Auswählen mit der Tastatur */
+  margin: 0 -4px;
+  padding: 0 4px;
+  overflow-y: auto;
+}
+
+.ordnerwahl select {
+  flex: none;
+  width: 230px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--linie);
+  border-radius: min(8px, var(--ecke));
+  background: var(--hebung);
+  color: inherit;
+  font: inherit;
+}
+
+.projektwahlliste {
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+  border-block: 1px solid var(--linie);
+}
+
+.projektwahlliste section,
+.projektwahlliste > p {
+  padding: 10px 0;
+}
+
+.projektwahlliste h3 {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.projektwahl {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: min(8px, var(--ecke));
+}
+
+.projektwahl:hover {
+  background: var(--hebung);
+}
+
+.projektwahl small {
+  display: block;
+  font-size: 12px;
+}
+
+.einrichtung-ende {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.einrichtung-ende span {
+  flex: 1;
+}
+
+.auswahl .einrichtung-ende .nebenknopf {
+  margin: 0;
+}
+
+.einrichtung .suchzeile {
+  padding: 0 8px;
+  border-bottom: 0;
+}
+
+.einrichtung .suchzeile input {
+  height: 32px;
+  font-size: 14px;
+}
+
+.willkommen {
+  width: min(620px, 92vw);
+  max-height: 90vh;
+  padding: 28px;
+}
+
+.willkommen header {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.willkommen header h2 {
+  font-size: 22px;
+}
+
+.willkommen header p {
+  max-width: 460px;
+}
+
+.willkommen-symbol {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #1f4166, #10202c);
+  color: #8cc4ff;
+}
+
+.willkommen-liste {
+  margin: 20px 0 16px;
+  border-block: 1px solid var(--linie);
+  list-style: none;
+}
+
+.willkommen-liste li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+}
+
+.willkommen-liste li + li {
+  border-top: 1px solid var(--linie);
+}
+
+.willkommen-liste p {
+  font-size: 13px;
+}
+
+.willkommen-liste .kreis {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--text-leise);
+  border-radius: 50%;
+}
+
+.willkommen-liste li[data-fertig] .kreis {
+  border-color: var(--akzent);
+  background: var(--akzent);
+  color: var(--auf-akzent);
+}
+
+.willkommen-knoepfe {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.willkommen-knoepfe .knopf {
+  justify-content: center;
+  height: 28px;
+}
+
+.auswahl .willkommen-knoepfe .nebenknopf {
+  margin: 0;
+}
+
+.vorlagen-neu {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.vorlagenaufbau {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.vorlagenaufbau ul {
+  margin-top: 4px;
+  padding-left: 18px;
+  color: var(--text-leise);
+}
+
+/* Das Fenster selbst bekommt beim ersten Start den Fokus, bis die Vaults geladen sind. */
+.willkommen:focus-visible {
+  outline: none;
+}
+
+/* GitHub-Konto und Push sind zwei Einstellungen in einem Block. */
+.pushzeile > .einstellung ~ .einstellung {
+  border-top: 1px solid var(--linie);
+}
+
+.willkommen-symbol svg {
+  width: 46px;
+  height: 46px;
+}
+
+.sprachwahl {
+  flex: none;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--linie);
+  border-radius: min(8px, var(--ecke));
+  background: var(--hebung);
+  color: inherit;
+  font: inherit;
+}
+
+.willkommen header {
+  position: relative;
+}
+
+.willkommen .sprachwahl {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+/* Neue Notiz */
+
+.neue-notiz {
+  width: min(440px, 90vw);
+}
+
+.neue-notiz .fragen {
+  gap: 16px;
+}
+
+.neue-notiz select {
+  width: 100%;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-klein);
+  background: var(--blatt);
+}
+
+.neue-notiz-ende {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Leere Seiten: ein Satz, was hier hinkommt, und der erste Schritt */
+
+.platzhalter-hilfe {
+  max-width: 46ch;
+  text-wrap: balance;
+}
+
+.willkommen-liste li > svg {
+  color: var(--akzent);
+}
+
+.auswahl .neue-notiz-ende .nebenknopf {
+  margin: 0;
+}
+
+.neue-notiz-ende .knopf {
+  height: 28px;
+}
+
+.graph > .platzhalter {
+  grid-column: 1 / -1;
+}

@@ -1,0 +1,1 @@
+{ "id": "neugierig", "name": "Neugierig", "description": "Versucht alles, was ein Plugin nicht darf. Nur für Prüfungen.", "version": "1.0.0", "author": "Vaultwerk", "permissions": ["notes.read"], "settings": [] }

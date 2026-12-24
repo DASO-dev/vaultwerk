@@ -1,0 +1,79 @@
+/* Alle Farben, Flächen und Abstände an einer Stelle. Themes überschreiben einen Teil davon, siehe src/shared/themes.ts. */
+:root {
+  color-scheme: light dark;
+
+  /* Akzentfarbe: nur diese Zeile ändern. Der erste Wert gilt hell, der zweite dunkel. */
+  --akzent: light-dark(#0a66d8, #5aa9ff);
+  --auf-akzent: light-dark(#ffffff, #06182c);
+
+  --text: light-dark(#16202c, #edf2f8);
+  --text-leise: light-dark(#4d5a69, #a9b6c5);
+
+  /* Statusfarben nur für Bedeutung: sicher, mittel, unsicher */
+  --sicher: light-dark(#1f8a4c, #4cc982);
+  --mittel: light-dark(#855200, #f0bb45);
+  --unsicher: light-dark(#c93434, #ff7b74);
+
+  --grund: light-dark(#e9eff5, #10161e);
+  --schein-1: light-dark(#cfe3f6, #1b3350);
+  --schein-2: light-dark(#d5ebe8, #143437);
+
+  --glas: light-dark(rgb(255 255 255 / 0.66), rgb(255 255 255 / 0.065));
+  --glas-rand: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.13));
+  --glas-kante: light-dark(rgb(30 60 95 / 0.09), rgb(0 0 0 / 0.35));
+  --glas-schatten: 0 1px 2px light-dark(rgb(30 60 95 / 0.06), rgb(0 0 0 / 0.2)),
+    0 10px 30px light-dark(rgb(30 60 95 / 0.09), rgb(0 0 0 / 0.24));
+  /* Unterlage für Notizen, deckender als Karten */
+  --blatt: light-dark(rgb(255 255 255 / 0.86), rgb(23 30 39 / 0.86));
+  --blatt-fest: light-dark(#ffffff, #1b232d);
+  --linie: light-dark(rgb(30 60 95 / 0.13), rgb(255 255 255 / 0.12));
+  --hebung: light-dark(rgb(20 50 90 / 0.08), rgb(255 255 255 / 0.1));
+  --rollbalken: light-dark(rgb(30 60 95 / 0.28), rgb(255 255 255 / 0.24));
+  --leiste: transparent;
+
+  /* Themen im Graph. Geprüft auf Unterscheidbarkeit, auch bei Farbsehschwäche, für hellen und dunklen Grund */
+  --thema-projekt: light-dark(#0a66d8, #4a9bf5);
+  --thema-bereich: light-dark(#c04a8a, #d65fa8);
+  --thema-wissen: light-dark(#8a6d00, #b08d1a);
+
+  --radius: 16px;
+  --radius-klein: 9px;
+  /* Größte Rundung für kleine Teile wie Knöpfe. Nur eckige Designs setzen sie herunter. */
+  --ecke: 99px;
+  --abstand: 20px;
+  --tempo: 180ms;
+  --kurve: cubic-bezier(0.22, 0.8, 0.3, 1);
+
+  --schrift: -apple-system, system-ui, sans-serif;
+  font: 14px/1.45 var(--schrift);
+  color: var(--text);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glas: light-dark(#ffffff, #1c242e);
+    --glas-rand: var(--linie);
+    --blatt: var(--blatt-fest);
+    --leiste: light-dark(#e1e8ef, #161d26);
+    --schein-1: var(--grund);
+    --schein-2: var(--grund);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --glas: light-dark(#ffffff, #151b23);
+    --glas-rand: light-dark(#5a6673, #9aa7b5);
+    --linie: light-dark(#5a6673, #9aa7b5);
+    --text-leise: light-dark(#2d3742, #d5dde6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

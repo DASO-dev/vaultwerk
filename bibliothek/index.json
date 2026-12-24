@@ -1,0 +1,396 @@
+{
+  "format": 1,
+  "plugins": [
+    {
+      "manifest": {
+        "id": "flashcards",
+        "name": {
+          "en": "Flashcards",
+          "de": "Karteikarten"
+        },
+        "description": {
+          "en": "Turns lines like “Question :: Answer” in your notes into flashcards and shows the ones you find hard more often.",
+          "de": "Macht aus Zeilen wie „Frage :: Antwort“ in deinen Notizen Karteikarten und zeigt schwere öfter."
+        },
+        "version": "1.0.0",
+        "author": "DASO",
+        "icon": "karten",
+        "minApp": "1.26.0",
+        "permissions": [
+          "notes.read"
+        ],
+        "settings": [
+          {
+            "id": "folder",
+            "type": "text",
+            "name": {
+              "en": "Only from this folder",
+              "de": "Nur aus diesem Ordner"
+            },
+            "hint": {
+              "en": "Leave empty for the whole vault",
+              "de": "Leer lassen für den ganzen Vault"
+            }
+          }
+        ]
+      },
+      "files": {
+        "main.js": "6005e888351fa56691810df1c449669fde917f2ac24feec4b244dcd6c86e2589",
+        "plugin.json": "29a1f61d579504f4a79266b425666b0a2bcabb13e437fcf46b1f639555515d7b",
+        "style.css": "e3cbf5bf4d7655e7fcf0c2b4a87f463dbad3f60f83e5cc7d156b2ed4c08d4d1c"
+      }
+    },
+    {
+      "manifest": {
+        "id": "vault-stats",
+        "name": {
+          "en": "Vault in numbers",
+          "de": "Vault in Zahlen"
+        },
+        "description": {
+          "en": "Counts notes and words, shows which days you wrote on and finds notes nothing links to.",
+          "de": "Zählt Notizen und Wörter, zeigt, an welchen Tagen du geschrieben hast, und findet Notizen, auf die nichts verlinkt."
+        },
+        "version": "1.0.0",
+        "author": "DASO",
+        "icon": "balken",
+        "minApp": "1.26.0",
+        "permissions": [
+          "notes.read"
+        ],
+        "settings": []
+      },
+      "files": {
+        "main.js": "3706c3c0241a322464482e2b882eb5827d8d26b04d04fae93dcbecf9f705e8dd",
+        "plugin.json": "8933a9a830fade74b151497acc581e2999ce4f252a67979bd44052f5bbb09ecc",
+        "style.css": "eb931813299ba13118c6707558c2edc10595c515a1983019b6ee3add4880b932"
+      }
+    }
+  ],
+  "themes": [
+    {
+      "id": "control-room",
+      "name": "Control Room",
+      "author": "DASO",
+      "version": "1.0.0",
+      "light": {
+        "accent": "#8a4b00",
+        "text": "#141d1f",
+        "background": "#dfe5e4",
+        "glow1": "#dfe5e4",
+        "glow2": "#dfe5e4",
+        "card": "#f7f9f8",
+        "project": "#0b6370",
+        "area": "#9a3d1c",
+        "knowledge": "#6b5a00"
+      },
+      "dark": {
+        "accent": "#ffb43c",
+        "text": "#dfe8e6",
+        "background": "#0e1416",
+        "glow1": "#0e1416",
+        "glow2": "#0e1416",
+        "card": "#26343a",
+        "project": "#55c4cf",
+        "area": "#ff9166",
+        "knowledge": "#e6c84f"
+      },
+      "radius": 2,
+      "glass": 100,
+      "layout": {
+        "menu": "top",
+        "page": "tiles",
+        "cards": "flat",
+        "font": "mono",
+        "symbols": "bold"
+      }
+    },
+    {
+      "id": "dock",
+      "name": "Dock",
+      "author": "DASO",
+      "version": "1.0.0",
+      "light": {
+        "accent": "#3b46d6",
+        "text": "#1b2145",
+        "background": "#e2e8fb",
+        "glow1": "#ffe3cc",
+        "glow2": "#d3e0ff",
+        "card": "#ffffff",
+        "project": "#3b46d6",
+        "area": "#b03a78",
+        "knowledge": "#7d6200"
+      },
+      "dark": {
+        "accent": "#a9b2ff",
+        "text": "#eef0ff",
+        "background": "#12152b",
+        "glow1": "#3a2836",
+        "glow2": "#1c2c55",
+        "card": "#323a6b",
+        "project": "#a9b2ff",
+        "area": "#f08fc0",
+        "knowledge": "#dcb95a"
+      },
+      "radius": 26,
+      "glass": 100,
+      "layout": {
+        "menu": "dock",
+        "page": "focus",
+        "cards": "flat",
+        "font": "rounded",
+        "symbols": "objects"
+      }
+    },
+    {
+      "id": "forest",
+      "name": "Forest",
+      "author": "DASO",
+      "version": "1.0.0",
+      "light": {
+        "accent": "#2f6b3c",
+        "text": "#17231a",
+        "background": "#edf1e8",
+        "glow1": "#d3e4cb",
+        "glow2": "#e6e3c8",
+        "card": "#fdfefa",
+        "project": "#2f6b3c",
+        "area": "#8a4f7d",
+        "knowledge": "#7d6414"
+      },
+      "dark": {
+        "accent": "#8fca8c",
+        "text": "#e9f0e6",
+        "background": "#111812",
+        "glow1": "#1f3a24",
+        "glow2": "#2b301a",
+        "card": "#29332a",
+        "project": "#7dbb7c",
+        "area": "#c886ba",
+        "knowledge": "#c0a24a"
+      },
+      "radius": 14,
+      "glass": 70
+    },
+    {
+      "id": "newspaper",
+      "name": "Newspaper",
+      "author": "DASO",
+      "version": "1.0.0",
+      "light": {
+        "accent": "#8c1c13",
+        "text": "#221d16",
+        "background": "#f7f2e7",
+        "glow1": "#f7f2e7",
+        "glow2": "#f3ecdc",
+        "card": "#fffcf5",
+        "project": "#8c1c13",
+        "area": "#3f5378",
+        "knowledge": "#6a5b12"
+      },
+      "dark": {
+        "accent": "#eca28f",
+        "text": "#efe7d8",
+        "background": "#191612",
+        "glow1": "#191612",
+        "glow2": "#211c16",
+        "card": "#332c24",
+        "project": "#eca28f",
+        "area": "#a3b6dc",
+        "knowledge": "#cdbb6a"
+      },
+      "radius": 0,
+      "glass": 100,
+      "layout": {
+        "menu": "top",
+        "page": "newspaper",
+        "cards": "plain",
+        "font": "serif",
+        "symbols": "none"
+      }
+    },
+    {
+      "id": "paper",
+      "name": "Paper",
+      "author": "DASO",
+      "version": "1.0.0",
+      "light": {
+        "accent": "#9a3b1f",
+        "text": "#2a231b",
+        "background": "#f5f0e6",
+        "glow1": "#efe2cb",
+        "glow2": "#f3e8dd",
+        "card": "#fffdf8",
+        "project": "#9a3b1f",
+        "area": "#54618f",
+        "knowledge": "#6b6a1c"
+      },
+      "dark": {
+        "accent": "#eb9a72",
+        "text": "#f1e9dd",
+        "background": "#1a1613",
+        "glow1": "#35261c",
+        "glow2": "#2c2620",
+        "card": "#342d27",
+        "project": "#e08d66",
+        "area": "#9fabdb",
+        "knowledge": "#bdb765"
+      },
+      "radius": 8,
+      "glass": 88
+    },
+    {
+      "id": "plum",
+      "name": "Plum",
+      "author": "DASO",
+      "version": "1.0.0",
+      "light": {
+        "accent": "#8a2f74",
+        "text": "#251824",
+        "background": "#f4ecf3",
+        "glow1": "#ecd3e8",
+        "glow2": "#dfd9f0",
+        "card": "#fffbff",
+        "project": "#8a2f74",
+        "area": "#2f6a8a",
+        "knowledge": "#86621a"
+      },
+      "dark": {
+        "accent": "#ea9bd6",
+        "text": "#f4ebf3",
+        "background": "#191219",
+        "glow1": "#3d1f38",
+        "glow2": "#241f3d",
+        "card": "#352a35",
+        "project": "#dd8bc8",
+        "area": "#83bddb",
+        "knowledge": "#cba75a"
+      },
+      "radius": 20,
+      "glass": 60
+    },
+    {
+      "id": "signal",
+      "name": "Signal",
+      "author": "DASO",
+      "version": "1.0.0",
+      "light": {
+        "accent": "#0b6b75",
+        "text": "#0c1a1c",
+        "background": "#eaf2f2",
+        "glow1": "#c9e6e6",
+        "glow2": "#f4e3c4",
+        "card": "#ffffff",
+        "project": "#0b6b75",
+        "area": "#a8461f",
+        "knowledge": "#7a6300"
+      },
+      "dark": {
+        "accent": "#ffb43c",
+        "text": "#f2f5f5",
+        "background": "#0b1112",
+        "glow1": "#123236",
+        "glow2": "#33270f",
+        "card": "#202a2c",
+        "project": "#55c4cf",
+        "area": "#ff9166",
+        "knowledge": "#ffcb5c"
+      },
+      "radius": 6,
+      "glass": 76
+    },
+    {
+      "id": "slate",
+      "name": "Slate",
+      "author": "DASO",
+      "version": "1.0.0",
+      "light": {
+        "accent": "#3d4f66",
+        "text": "#1a1f26",
+        "background": "#eceef1",
+        "glow1": "#dde2e8",
+        "glow2": "#e4e6ea",
+        "card": "#ffffff",
+        "project": "#3d4f66",
+        "area": "#87506d",
+        "knowledge": "#75661f"
+      },
+      "dark": {
+        "accent": "#a9bdd6",
+        "text": "#eceff3",
+        "background": "#14161a",
+        "glow1": "#242a33",
+        "glow2": "#1e2227",
+        "card": "#2c3037",
+        "project": "#9db3cf",
+        "area": "#cf9ab6",
+        "knowledge": "#c5b065"
+      },
+      "radius": 10,
+      "glass": 80
+    },
+    {
+      "id": "terminal",
+      "name": "Terminal",
+      "author": "DASO",
+      "version": "1.0.0",
+      "light": {
+        "accent": "#1d6b22",
+        "text": "#14301a",
+        "background": "#eef3ea",
+        "glow1": "#eef3ea",
+        "glow2": "#eef3ea",
+        "card": "#ffffff",
+        "project": "#1d6b22",
+        "area": "#7a3d6b",
+        "knowledge": "#6b5a00"
+      },
+      "dark": {
+        "accent": "#7dff6e",
+        "text": "#bdf0b5",
+        "background": "#0a0e0a",
+        "glow1": "#0a0e0a",
+        "glow2": "#0a0e0a",
+        "card": "#1a241a",
+        "project": "#7dff6e",
+        "area": "#f0a3e0",
+        "knowledge": "#e6d76a"
+      },
+      "radius": 0,
+      "glass": 100,
+      "layout": {
+        "menu": "left",
+        "page": "list",
+        "cards": "plain",
+        "font": "mono",
+        "symbols": "letters"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "name": "plain-language",
+      "summary": {
+        "en": "Explains code, errors and decisions so that you can follow without being a programmer.",
+        "de": "Erklärt Code, Fehler und Entscheidungen so, dass man sie ohne Programmierkenntnisse versteht."
+      },
+      "description": "Use when explaining code, errors, tools or decisions to someone who is not a professional programmer, or when the user asks for a simple explanation, says they did not understand, or asks what something means.",
+      "author": "DASO",
+      "files": {
+        "SKILL.md": "8c4bfbee79a3589c40242399246e2993cbb6da049eb52caf88862d17d3d6519e"
+      }
+    },
+    {
+      "name": "small-steps",
+      "summary": {
+        "en": "Splits larger or vague coding tasks into small steps that can each be checked.",
+        "de": "Teilt größere oder unklare Aufgaben im Code in kleine Schritte, die sich einzeln prüfen lassen."
+      },
+      "description": "Use when a coding task touches more than two files, changes behavior that people rely on, or is described only roughly. Breaks the work into small steps that can each be checked.",
+      "author": "DASO",
+      "files": {
+        "SKILL.md": "3109d675d10c2903e2357bcedeae3d1c03d04b703364071b434cad915d3dabae"
+      }
+    }
+  ]
+}

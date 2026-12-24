@@ -1,0 +1,30 @@
+{
+  "id": "paper",
+  "name": "Paper",
+  "author": "DASO",
+  "version": "1.0.0",
+  "light": {
+    "accent": "#9a3b1f",
+    "text": "#2a231b",
+    "background": "#f5f0e6",
+    "glow1": "#efe2cb",
+    "glow2": "#f3e8dd",
+    "card": "#fffdf8",
+    "project": "#9a3b1f",
+    "area": "#54618f",
+    "knowledge": "#6b6a1c"
+  },
+  "dark": {
+    "accent": "#eb9a72",
+    "text": "#f1e9dd",
+    "background": "#1a1613",
+    "glow1": "#35261c",
+    "glow2": "#2c2620",
+    "card": "#342d27",
+    "project": "#e08d66",
+    "area": "#9fabdb",
+    "knowledge": "#bdb765"
+  },
+  "radius": 8,
+  "glass": 88
+}

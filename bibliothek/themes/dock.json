@@ -1,0 +1,37 @@
+{
+  "id": "dock",
+  "name": "Dock",
+  "author": "DASO",
+  "version": "1.0.0",
+  "light": {
+    "accent": "#3b46d6",
+    "text": "#1b2145",
+    "background": "#e2e8fb",
+    "glow1": "#ffe3cc",
+    "glow2": "#d3e0ff",
+    "card": "#ffffff",
+    "project": "#3b46d6",
+    "area": "#b03a78",
+    "knowledge": "#7d6200"
+  },
+  "dark": {
+    "accent": "#a9b2ff",
+    "text": "#eef0ff",
+    "background": "#12152b",
+    "glow1": "#3a2836",
+    "glow2": "#1c2c55",
+    "card": "#323a6b",
+    "project": "#a9b2ff",
+    "area": "#f08fc0",
+    "knowledge": "#dcb95a"
+  },
+  "radius": 26,
+  "glass": 100,
+  "layout": {
+    "menu": "dock",
+    "page": "focus",
+    "cards": "flat",
+    "font": "rounded",
+    "symbols": "objects"
+  }
+}

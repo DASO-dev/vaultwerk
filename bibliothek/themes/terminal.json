@@ -1,0 +1,37 @@
+{
+  "id": "terminal",
+  "name": "Terminal",
+  "author": "DASO",
+  "version": "1.0.0",
+  "light": {
+    "accent": "#1d6b22",
+    "text": "#14301a",
+    "background": "#eef3ea",
+    "glow1": "#eef3ea",
+    "glow2": "#eef3ea",
+    "card": "#ffffff",
+    "project": "#1d6b22",
+    "area": "#7a3d6b",
+    "knowledge": "#6b5a00"
+  },
+  "dark": {
+    "accent": "#7dff6e",
+    "text": "#bdf0b5",
+    "background": "#0a0e0a",
+    "glow1": "#0a0e0a",
+    "glow2": "#0a0e0a",
+    "card": "#1a241a",
+    "project": "#7dff6e",
+    "area": "#f0a3e0",
+    "knowledge": "#e6d76a"
+  },
+  "radius": 0,
+  "glass": 100,
+  "layout": {
+    "menu": "left",
+    "page": "list",
+    "cards": "plain",
+    "font": "mono",
+    "symbols": "letters"
+  }
+}

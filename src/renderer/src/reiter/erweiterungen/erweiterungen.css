@@ -1,0 +1,523 @@
+/* Erweiterungen */
+
+.erweiterungen {
+  max-width: 860px;
+}
+
+.erweiterungsliste {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  list-style: none;
+}
+
+.erweiterung-kopf {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.erweiterung-kopf > svg {
+  color: var(--akzent);
+}
+
+.erweiterung-kopf > span {
+  display: grid;
+  gap: 2px;
+}
+
+.erweiterung > .abweichung {
+  margin: 10px 0 0 36px;
+}
+
+.erweiterung-felder {
+  display: grid;
+  gap: 14px;
+  margin: 14px 0 0 36px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linie);
+}
+
+.erweiterung-feld {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 16px;
+}
+
+.erweiterung-feld > p {
+  grid-column: 1;
+  font-size: 13px;
+}
+
+.erweiterung-feld input:not(.schalter) {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  width: 200px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-klein);
+  background: var(--blatt);
+  color: inherit;
+  font: inherit;
+}
+
+/* Themes */
+
+.themes-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.themes-kopf .umschalter {
+  margin-right: auto;
+}
+
+.themeliste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 18px 16px;
+  list-style: none;
+}
+
+.themekachel > button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.themekachel strong {
+  margin-top: 8px;
+}
+
+.themekachel .leise {
+  font-size: 13px;
+}
+
+.thememuster {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 118px;
+  overflow: hidden;
+  border-radius: min(12px, var(--ecke));
+  outline: 1px solid var(--linie);
+  outline-offset: 0;
+}
+
+.themekachel > button:hover .thememuster {
+  outline: 2px solid color-mix(in srgb, var(--akzent) 45%, transparent);
+}
+
+.themekachel[data-aktiv] .thememuster {
+  outline: 2px solid var(--akzent);
+  outline-offset: 2px;
+}
+
+.muster {
+  display: flex;
+  min-width: 0;
+  gap: 7px;
+  padding: 7px;
+}
+
+.muster[data-menue='top'] {
+  flex-direction: column;
+}
+
+.muster[data-menue='dock'] {
+  position: relative;
+  padding: 9px 11px;
+}
+
+.muster-menue {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 5px;
+  width: 26px;
+  margin: -7px 0 -7px -7px;
+  padding: 11px 6px;
+}
+
+.muster[data-menue='icons'] .muster-menue {
+  width: 14px;
+  padding: 11px 4px;
+}
+
+.muster[data-menue='top'] .muster-menue {
+  flex-direction: row;
+  width: auto;
+  margin: -7px -7px 0;
+  padding: 5px 8px;
+}
+
+.muster[data-menue='dock'] .muster-menue {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  flex-direction: row;
+  width: auto;
+  margin: 0;
+  padding: 4px 6px;
+  translate: -50% 0;
+}
+
+.muster-menue b {
+  height: 4px;
+}
+
+.muster:is([data-menue='top'], [data-menue='dock']) .muster-menue b {
+  width: 9px;
+}
+
+.muster[data-menue='dock'] .muster-menue b,
+.muster[data-menue='icons'] .muster-menue b {
+  width: 6px;
+  height: 6px;
+}
+
+.muster-seite {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1.6fr 1fr;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+}
+
+.muster-seite[data-seite='tiles'] {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.muster-seite[data-seite='newspaper'] {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.muster-seite[data-seite='list'] {
+  grid-template-columns: 1fr;
+}
+
+.muster-seite[data-seite='focus'] {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.muster-seite > span {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  min-height: 24px;
+  padding: 4px 5px;
+  overflow: hidden;
+}
+
+.muster-seite:is([data-seite='tiles'], [data-seite='newspaper'], [data-seite='focus']) > :first-child {
+  grid-column: 1 / -1;
+}
+
+.muster-seite[data-seite='focus'] > :first-child {
+  min-height: 42px;
+}
+
+.muster-seite[data-seite='list'] > span {
+  min-height: 17px;
+  padding: 2px 5px;
+}
+
+.muster-seite[data-seite='columns'] > :last-child {
+  display: none;
+}
+
+.muster-seite[data-seite='columns'] > :nth-child(3) {
+  grid-column: 1;
+}
+
+.muster em {
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 650;
+  line-height: 1;
+}
+
+.muster-seite[data-seite='newspaper'] em,
+.muster-seite[data-seite='focus'] em {
+  font-size: 17px;
+}
+
+.muster-seite i {
+  height: 3px;
+  border-radius: 2px;
+}
+
+.themegruppe + .themegruppe {
+  margin-top: 26px;
+}
+
+.themegruppe h2 {
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.designer-aufbau {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.designer-aufbau .thememuster {
+  height: 128px;
+}
+
+.designer-aufbau > div {
+  display: grid;
+  gap: 10px;
+}
+
+.designer-baustein {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+}
+
+.designer-baustein .umschalter {
+  flex-wrap: wrap;
+  justify-self: start;
+}
+
+.umschalter button:disabled {
+  opacity: 0.4;
+}
+
+@media (max-width: 1080px) {
+  .designer-aufbau {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.themekachel-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+.themekachel-knoepfe .mehr {
+  padding: 4px 0;
+}
+
+.themekachel-knoepfe [data-sicher] {
+  color: var(--unsicher);
+}
+
+.themedesigner {
+  display: grid;
+  gap: 16px;
+}
+
+.themedesigner .karte {
+  display: grid;
+  gap: 18px;
+}
+
+.designer-zeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.designer-zeile input {
+  width: 260px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-klein);
+  background: var(--blatt);
+  color: inherit;
+  font: inherit;
+}
+
+.designer-farben {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.designer-farben label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.designer-farben input {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  appearance: none;
+}
+
+.designer-farben input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.designer-farben input::-webkit-color-swatch {
+  border: 2px solid var(--blatt-fest);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--linie);
+}
+
+.themedesigner .karte > .nebenknopf {
+  justify-self: start;
+  margin: 0;
+}
+
+.designer-regler {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.designer-regler label {
+  display: grid;
+  gap: 6px;
+}
+
+.designer-regler input {
+  accent-color: var(--akzent);
+}
+
+.designer-ende {
+  align-items: center;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Skills */
+
+.skillprojekt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+}
+
+.skillprojekt select {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-klein);
+  background: var(--blatt);
+}
+
+:is(.skillgruppe, .leise) + .skillgruppe {
+  margin-top: 22px;
+}
+
+.skillgruppe h2 {
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.skillliste {
+  list-style: none;
+}
+
+.skillliste li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+}
+
+.skillliste li + li {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linie);
+}
+
+.skillliste p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.skillfenster {
+  width: min(720px, 90vw);
+}
+
+.skillfenster[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 86vh;
+}
+
+.skillfenster-dateien {
+  min-height: 0;
+  overflow: hidden auto;
+}
+
+.auswahl .designer-ende .nebenknopf {
+  margin: 0;
+}
+
+/* Bibliothek */
+
+.bibliothek-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 30px;
+}
+
+.bibliothek-kopf h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.erweiterung-fuss {
+  align-items: center;
+  margin: 8px 0 0 36px;
+  font-size: 13px;
+}
+
+.erweiterung .nebenknopf {
+  margin: 0;
+}
+
+.pluginfenster h3 {
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pluginfenster > p + p {
+  margin-top: 10px;
+}
+
+.pluginfenster ul {
+  margin-top: 4px;
+  padding-left: 18px;
+}
+
+.pluginfenster .designer-ende {
+  margin-top: 20px;
+}

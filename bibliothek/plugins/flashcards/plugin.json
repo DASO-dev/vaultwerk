@@ -1,0 +1,21 @@
+{
+  "id": "flashcards",
+  "name": { "en": "Flashcards", "de": "Karteikarten" },
+  "description": {
+    "en": "Turns lines like “Question :: Answer” in your notes into flashcards and shows the ones you find hard more often.",
+    "de": "Macht aus Zeilen wie „Frage :: Antwort“ in deinen Notizen Karteikarten und zeigt schwere öfter."
+  },
+  "version": "1.0.0",
+  "author": "DASO",
+  "icon": "karten",
+  "minApp": "1.26.0",
+  "permissions": ["notes.read"],
+  "settings": [
+    {
+      "id": "folder",
+      "type": "text",
+      "name": { "en": "Only from this folder", "de": "Nur aus diesem Ordner" },
+      "hint": { "en": "Leave empty for the whole vault", "de": "Leer lassen für den ganzen Vault" }
+    }
+  ]
+}

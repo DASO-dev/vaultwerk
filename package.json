@@ -1,0 +1,48 @@
+{
+  "name": "vaultwerk",
+  "version": "1.29.2",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE.md",
+  "description": "Lokale Mac-App als Übersicht für einen Obsidian-Vault",
+  "main": "out/main/index.js",
+  "engines": {
+    "node": ">=24.2"
+  },
+  "scripts": {
+    "demo": "node demo/baue.mts",
+    "dev": "install-electron && npm run demo && electron-vite dev",
+    "start": "electron-vite build && VAULT_ECHT=1 electron-vite preview",
+    "build": "electron-vite build",
+    "paket": "install-electron && electron-vite build && zsh paket/paket.sh",
+    "release": "npm run paket && zsh paket/release.sh",
+    "seite": "node push-seite/baue.mts",
+    "bibliothek": "node bibliothek/baue.mts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "oberflaeche": "npm run demo && electron-vite build && node pruefen/oberflaeche.mjs"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-markdown": "6.5.3",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.4",
+    "@lezer/common": "1.5.7",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.188.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "electron": "45.8.2",
+    "electron-vite": "6.0.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  }
+}

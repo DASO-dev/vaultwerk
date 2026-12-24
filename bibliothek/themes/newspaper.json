@@ -1,0 +1,37 @@
+{
+  "id": "newspaper",
+  "name": "Newspaper",
+  "author": "DASO",
+  "version": "1.0.0",
+  "light": {
+    "accent": "#8c1c13",
+    "text": "#221d16",
+    "background": "#f7f2e7",
+    "glow1": "#f7f2e7",
+    "glow2": "#f3ecdc",
+    "card": "#fffcf5",
+    "project": "#8c1c13",
+    "area": "#3f5378",
+    "knowledge": "#6a5b12"
+  },
+  "dark": {
+    "accent": "#eca28f",
+    "text": "#efe7d8",
+    "background": "#191612",
+    "glow1": "#191612",
+    "glow2": "#211c16",
+    "card": "#332c24",
+    "project": "#eca28f",
+    "area": "#a3b6dc",
+    "knowledge": "#cdbb6a"
+  },
+  "radius": 0,
+  "glass": 100,
+  "layout": {
+    "menu": "top",
+    "page": "newspaper",
+    "cards": "plain",
+    "font": "serif",
+    "symbols": "none"
+  }
+}

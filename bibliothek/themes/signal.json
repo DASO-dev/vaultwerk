@@ -1,0 +1,30 @@
+{
+  "id": "signal",
+  "name": "Signal",
+  "author": "DASO",
+  "version": "1.0.0",
+  "light": {
+    "accent": "#0b6b75",
+    "text": "#0c1a1c",
+    "background": "#eaf2f2",
+    "glow1": "#c9e6e6",
+    "glow2": "#f4e3c4",
+    "card": "#ffffff",
+    "project": "#0b6b75",
+    "area": "#a8461f",
+    "knowledge": "#7a6300"
+  },
+  "dark": {
+    "accent": "#ffb43c",
+    "text": "#f2f5f5",
+    "background": "#0b1112",
+    "glow1": "#123236",
+    "glow2": "#33270f",
+    "card": "#202a2c",
+    "project": "#55c4cf",
+    "area": "#ff9166",
+    "knowledge": "#ffcb5c"
+  },
+  "radius": 6,
+  "glass": 76
+}

@@ -1,0 +1,1309 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  scrollbar-color: var(--rollbalken) transparent;
+}
+
+html,
+body,
+#wurzel {
+  height: 100%;
+  margin: 0;
+  background: transparent;
+}
+
+body {
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--akzent);
+  outline-offset: 2px;
+}
+
+.leise {
+  color: var(--text-leise);
+}
+
+/* Fenster */
+
+.fenster {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  height: 100%;
+}
+
+.buehne {
+  position: relative;
+  min-width: 0;
+  height: 100vh;
+  background:
+    radial-gradient(75% 60% at 88% 0%, var(--schein-1), transparent),
+    radial-gradient(65% 60% at 10% 100%, var(--schein-2), transparent),
+    var(--grund);
+  box-shadow: -1px 0 0 var(--linie);
+}
+
+.ziehflaeche {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 36px;
+  z-index: 1;
+  -webkit-app-region: drag;
+}
+
+.inhalt {
+  height: 100%;
+  overflow: hidden auto;
+  padding: 40px 32px 32px;
+  /* Inhalt läuft oben weich aus statt an einer Linie zu enden. */
+  mask-image: linear-gradient(transparent 8px, #000 40px);
+  animation: erscheinen var(--tempo) var(--kurve);
+}
+
+@keyframes erscheinen {
+  from {
+    opacity: 0;
+  }
+}
+
+.inhalt.voll {
+  padding: 0;
+  overflow: hidden;
+  mask-image: none;
+}
+
+/* Seitenleiste */
+
+.leiste {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 56px 12px 14px;
+  background: var(--leiste);
+  -webkit-app-region: drag;
+}
+
+/* Im kleinen Fenster reichen Dialoge über die Leiste. Ihre Knöpfe sollen dort nicht das Fenster ziehen. */
+dialog {
+  -webkit-app-region: no-drag;
+}
+
+/* Die Leiste verschiebt sonst das Fenster und schluckt die Klicks, auch in der aufgeklappten Liste. */
+.vaultwahl,
+.vaultliste {
+  -webkit-app-region: no-drag;
+}
+
+.vaultwahl {
+  position: relative;
+}
+
+.vault {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: min(8px, var(--ecke));
+  background: none;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  anchor-name: --vault;
+}
+
+.vault > span:first-of-type {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.vault:hover,
+.vaulteintrag:hover:not(:disabled) {
+  background: var(--hebung);
+}
+
+.vaultpfeil {
+  display: grid;
+  margin-left: auto;
+  color: var(--text-leise);
+  transform: rotate(90deg);
+}
+
+.vaultliste {
+  position: absolute;
+  position-anchor: --vault;
+  inset: auto;
+  top: calc(anchor(bottom) + 6px);
+  left: anchor(left);
+  width: 280px;
+  max-height: 60vh;
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--glas-rand);
+  border-radius: min(12px, var(--ecke));
+  background: var(--blatt-fest);
+  color: inherit;
+  box-shadow: 0 0 0 1px var(--glas-kante), 0 12px 32px rgb(0 0 0 / 0.3);
+}
+
+.vaultliste ul {
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--linie);
+  list-style: none;
+}
+
+.vaultliste h3 {
+  padding: 4px 8px 2px 30px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.vaultliste li {
+  display: flex;
+  align-items: center;
+}
+
+.vaulteintrag {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: min(8px, var(--ecke));
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.vaulteintrag:disabled {
+  opacity: 0.5;
+}
+
+.vaulteintrag small {
+  display: block;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+}
+
+.vaulthaken {
+  display: grid;
+  flex: none;
+  width: 14px;
+  color: var(--akzent);
+}
+
+.leiste nav {
+  display: grid;
+  gap: 2px;
+}
+
+.reiter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-klein);
+  background: transparent;
+  text-align: left;
+  transition: background var(--tempo) var(--kurve);
+  -webkit-app-region: no-drag;
+}
+
+.reiter span {
+  flex: 1;
+}
+
+.reiter kbd {
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-leise);
+  opacity: 0;
+  transition: opacity var(--tempo) var(--kurve);
+}
+
+.reiter:hover kbd,
+.reiter:focus-visible kbd {
+  opacity: 1;
+}
+
+.reiter:hover,
+.reiter:active {
+  background: var(--hebung);
+}
+
+.reiter[aria-current] {
+  background: var(--hebung);
+  font-weight: 600;
+}
+
+.reiter[aria-current] svg {
+  color: var(--akzent);
+}
+
+.leiste-unten {
+  margin-top: auto;
+}
+
+.vorschau {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px dashed var(--linie);
+  border-radius: var(--radius-klein);
+  font-size: 12px;
+  -webkit-app-region: no-drag;
+}
+
+.vorschau select {
+  width: 100%;
+}
+
+/* Karten */
+
+.karte {
+  padding: 18px 20px 20px;
+  border: 1px solid var(--glas-rand);
+  border-radius: var(--radius);
+  background: var(--glas);
+  box-shadow: 0 0 0 1px var(--glas-kante), var(--glas-schatten);
+}
+
+.karte-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin-bottom: 12px;
+}
+
+.karte-kopf h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.karte-kopf span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.karte h3 {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-leise);
+}
+
+.knopf {
+  display: inline-flex;
+  flex: none;
+  white-space: nowrap;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: min(16px, var(--ecke));
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  font-weight: 600;
+  transition: transform 100ms ease-out, filter var(--tempo) var(--kurve);
+}
+
+.knopf:hover {
+  filter: brightness(1.08);
+}
+
+.knopf:active {
+  transform: scale(0.97);
+}
+
+/* Abhaken */
+
+.abhaken {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.abhaken input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+}
+
+.kreis {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border: 1.5px solid var(--text-leise);
+  border-radius: 50%;
+  color: transparent;
+  transition: background var(--tempo) var(--kurve), border-color var(--tempo) var(--kurve);
+}
+
+.abhaken:active .kreis {
+  background: var(--hebung);
+}
+
+.abhaken input:checked + .kreis {
+  border-color: var(--akzent);
+  background: var(--akzent);
+  color: var(--auf-akzent);
+}
+
+.abhaken input:focus-visible + .kreis {
+  outline: 2px solid var(--akzent);
+  outline-offset: 2px;
+}
+
+.abhaken input:checked ~ .abhaken-text {
+  color: var(--text-leise);
+}
+
+/* Heute */
+
+.heute {
+  display: grid;
+  /* Ohne feste Grenze machen lange Zeilen die Spalte breiter als das Fenster. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--abstand);
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+.seitenkopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.seitenkopf h1,
+.platzhalter h1 {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.spalten {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: var(--abstand);
+}
+
+.spalte {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--abstand);
+}
+
+.weiter-text {
+  margin-bottom: 6px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+/* Der Kreis sitzt auf der ersten Zeile, egal wie groß die Schrift im Design ist. */
+.weiter-text .abhaken {
+  gap: 12px;
+  padding: 0;
+}
+
+.weiter-text .kreis {
+  margin-top: calc(0.5lh - 9px);
+}
+
+.weiter-text ~ .knopf {
+  margin-top: 16px;
+}
+
+.startkopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 28px;
+}
+
+.startkopf h1 {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.wetter {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 2px 26px;
+}
+
+.wetter svg {
+  flex: none;
+  color: var(--akzent);
+}
+
+.wetter-jetzt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wetter-jetzt strong {
+  font-size: 32px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+.wetter-jetzt .leise {
+  display: block;
+  font-size: 13px;
+}
+
+.wetter-tage {
+  display: flex;
+  gap: 18px;
+  list-style: none;
+}
+
+.wetter-tage li {
+  display: grid;
+  justify-items: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wetter-ort {
+  grid-column: 1 / -1;
+  font-size: 12px;
+}
+
+.nur-vorlesen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.ortsuche {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ortsuche .suchfeld {
+  height: 32px;
+  margin: 0;
+}
+
+.ortsuche + .abweichung {
+  margin-top: 10px;
+}
+
+.ortsuche-ende {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.auswahl .ortsuche-ende .nebenknopf {
+  margin-left: 0;
+}
+
+.projektstaende {
+  margin: -4px -10px;
+  list-style: none;
+}
+
+.projektstaende li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  padding: 8px 10px;
+  border-radius: var(--radius-klein);
+}
+
+.projektstaende li:hover {
+  background: var(--hebung);
+}
+
+.projektlink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-align: left;
+}
+
+/* Die ganze Zeile ist anklickbar, Links im Text liegen darüber. */
+.projektlink::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
+}
+
+.projektschritt {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.projektschritt .nl-link {
+  position: relative;
+  z-index: 1;
+}
+
+.projektzahl {
+  display: grid;
+  align-content: start;
+  justify-items: end;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.projektstaende ~ .mehr {
+  margin-top: 8px;
+  padding-left: 0;
+}
+
+.termintag ul {
+  list-style: none;
+}
+
+.termintag li {
+  display: grid;
+  grid-template-columns: 98px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.termintag li > span {
+  padding: 2px 0;
+  overflow-wrap: break-word;
+}
+
+.termintag .uhrzeit {
+  white-space: nowrap;
+}
+
+.termintag li .leise {
+  font-size: 13px;
+}
+
+.termintag .vorbei {
+  opacity: 0.55;
+}
+
+.termin-danach {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linie);
+  font-size: 13px;
+}
+
+.kalender-fuss {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.kalenderwahl {
+  margin-top: 12px;
+}
+
+.kalenderwahl label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.kalenderwahl input {
+  accent-color: var(--akzent);
+}
+
+.ausbildung-block {
+  margin-top: 4px;
+}
+
+.karte > .nebenknopf {
+  margin-top: 14px;
+}
+
+.gruppe + .gruppe {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linie);
+}
+
+.auftrag-titel {
+  margin-bottom: 10px;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.ablauf {
+  list-style: none;
+  margin: 0 -10px;
+}
+
+.ablauf li {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 3px 10px;
+  border-radius: var(--radius-klein);
+}
+
+.uhrzeit,
+.rest {
+  padding: 4px 0;
+  line-height: 20px;
+}
+
+.uhrzeit {
+  color: var(--text-leise);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.block-text {
+  padding: 4px 0;
+}
+
+.pause .block-text {
+  color: var(--text-leise);
+}
+
+.abhakbar .pause .block-text {
+  padding-left: 28px;
+}
+
+.ablauf li[aria-current] {
+  margin: 4px 0;
+  background: color-mix(in srgb, var(--akzent) 14%, transparent);
+  font-weight: 600;
+}
+
+.ablauf li[aria-current] .uhrzeit {
+  color: var(--text);
+}
+
+.rest {
+  color: var(--akzent);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.quelle,
+.mehr {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+}
+
+.quelle:hover,
+.mehr:hover {
+  color: var(--akzent);
+}
+
+.mehr {
+  padding: 4px 0 4px 28px;
+  color: var(--text-leise);
+  font-size: 13px;
+}
+
+.heute:not(.ausbildung) .gruppe .abhaken-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.abhaken-text {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* Links liegen über der Klickfläche zum Abhaken. */
+.abhaken-text .nl-link {
+  position: relative;
+  z-index: 1;
+}
+
+.aeltere summary {
+  color: var(--text-leise);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.aeltere .gruppe {
+  margin-top: 10px;
+}
+
+.notiz-eingebettet .notizblatt {
+  max-width: none;
+  padding: 0;
+}
+
+.notiz-eingebettet .ansicht .cm-content {
+  min-height: 120px;
+}
+
+/* Das Datum steht schon oben auf der Seite, die Überschrift darf kleiner sein. */
+.notiz-eingebettet .ansicht .nl-h1 {
+  font-size: 18px;
+}
+
+.karte .konflikt {
+  height: 440px;
+  padding-inline: 0;
+}
+
+.notiz-fehlt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Wahl zwischen zwei oder drei Möglichkeiten */
+.umschalter {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: min(9px, var(--ecke));
+  background: var(--hebung);
+}
+
+.umschalter button {
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: min(7px, var(--ecke));
+  background: none;
+  color: var(--text-leise);
+  font-size: 13px;
+}
+
+.umschalter [aria-checked='true'],
+.umschalter [aria-pressed='true'] {
+  background: var(--blatt-fest);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+}
+
+.projektkopf-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+/* Hinweis, dass etwas nicht stimmt */
+.abweichung {
+  color: var(--mittel);
+  font-size: 13px;
+}
+
+/* Projekte */
+
+.projekte {
+  transition: grid-template-columns var(--tempo) var(--kurve);
+}
+
+.projekte .baumleiste {
+  padding-right: 12px;
+}
+
+.listenkopf {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.listenkopf .symbolknopf {
+  height: 32px;
+  color: var(--text-leise);
+}
+
+/* Eingeklappt bleibt ein schmaler Streifen mit beiden Knöpfen. */
+.projekte[data-zu] {
+  grid-template-columns: 56px minmax(0, 1fr);
+}
+
+.projekte[data-zu] .listenkopf {
+  flex-direction: column-reverse;
+}
+
+.projekte[data-zu] .listenkopf button {
+  justify-content: center;
+  width: 32px;
+  padding: 0;
+}
+
+.projektliste {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+}
+
+.projektzeile {
+  display: grid;
+  gap: 1px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-klein);
+  background: none;
+  text-align: left;
+}
+
+.projektzeile:hover,
+.projektzeile[aria-current] {
+  background: var(--hebung);
+}
+
+.projektzeile .leise {
+  font-size: 12px;
+}
+
+.projektname {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.projektzeile[aria-current] .projektname {
+  font-weight: 650;
+}
+
+.projekte .baumleiste > .leise {
+  padding: 0 10px;
+}
+
+.projekte .aeltere {
+  margin-top: 14px;
+}
+
+.projekte .aeltere summary {
+  padding: 4px 10px;
+}
+
+.suchfeld {
+  width: 100%;
+  height: 28px;
+  margin-bottom: 10px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: min(8px, var(--ecke));
+  background: var(--hebung);
+  color: inherit;
+  font: inherit;
+}
+
+.neuknopf {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-klein);
+  background: none;
+  color: var(--akzent);
+  font-weight: 600;
+}
+
+.neuknopf:hover,
+.neuknopf[aria-current] {
+  background: var(--hebung);
+}
+
+.projekt.neu {
+  max-width: 760px;
+  margin: 0;
+}
+
+.vorlagen {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+}
+
+.vorlagen button {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  transition: transform 100ms ease-out;
+}
+
+.vorlagen button:enabled:hover {
+  border-color: var(--akzent);
+}
+
+.vorlagen button:enabled:active {
+  transform: scale(0.99);
+}
+
+.vorlagen strong {
+  font-size: 15px;
+}
+
+.fragen {
+  display: grid;
+  gap: 20px;
+}
+
+.fragen fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fragen legend,
+.fragen div > label[for] {
+  display: block;
+  margin-bottom: 7px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.fragen input:not([type='radio']),
+.fragen textarea {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-klein);
+  background: var(--blatt);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.fragen input[type='date'] {
+  width: 180px;
+}
+
+.fragen div > p {
+  margin-top: 5px;
+  font-size: 13px;
+}
+
+.wahl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wahl label {
+  position: relative;
+}
+
+.wahl input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+}
+
+.wahl span {
+  display: block;
+  padding: 5px 13px;
+  border-radius: min(15px, var(--ecke));
+  background: var(--hebung);
+}
+
+.wahl input:checked + span {
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  font-weight: 600;
+}
+
+.wahl input:focus-visible + span {
+  outline: 2px solid var(--akzent);
+  outline-offset: 2px;
+}
+
+.knopf:disabled,
+.nebenknopf:disabled {
+  opacity: 0.45;
+}
+
+.plandatei summary {
+  padding: 4px 0;
+  font-weight: 500;
+}
+
+.plandatei pre {
+  max-height: 420px;
+  margin: 4px 0 10px;
+  padding: 12px 14px;
+  overflow: auto;
+  border-radius: var(--radius-klein);
+  background: var(--blatt);
+  font: 12px/1.5 ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.leererordner {
+  padding: 4px 0;
+  color: var(--text-leise);
+}
+
+.pfadliste {
+  margin-top: 6px;
+  padding-left: 18px;
+  font: 12px/1.6 ui-monospace, monospace;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.projektflaeche {
+  container-type: inline-size;
+  overflow: hidden auto;
+  padding: 44px 28px 32px;
+  mask-image: linear-gradient(transparent 16px, #000 44px);
+}
+
+.projektziel {
+  max-width: 68ch;
+  margin-top: 8px;
+  text-wrap: pretty;
+}
+
+.schnellstart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.fortschritt {
+  display: flex;
+  gap: 4px;
+}
+
+.fortschritt span {
+  flex: 1;
+  height: 8px;
+  border-radius: min(4px, var(--ecke));
+  background: var(--hebung);
+}
+
+.fortschritt [data-stand='fertig'] {
+  background: var(--akzent);
+}
+
+.fortschritt [data-stand='aktuell'] {
+  background: color-mix(in srgb, var(--akzent) 40%, var(--hebung));
+}
+
+.alle-etappen {
+  margin-top: 12px;
+}
+
+.alle-etappen summary {
+  color: var(--text-leise);
+  font-size: 13px;
+}
+
+.alle-etappen ol {
+  margin-top: 6px;
+  list-style: none;
+}
+
+.alle-etappen li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 3px 0;
+}
+
+.fertig-wenn {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linie);
+}
+
+.punkte-liste {
+  display: grid;
+  gap: 9px;
+  list-style: none;
+}
+
+.punkte-liste li {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.punkte-liste.alles li {
+  display: block;
+}
+
+.punkte-liste .mehr {
+  padding: 0;
+}
+
+@container (max-width: 640px) {
+  .projekt .spalten {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.commits {
+  list-style: none;
+}
+
+.commits li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 3px 0;
+}
+
+.commits li > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.commits .leise {
+  flex: none;
+  font-size: 13px;
+}
+
+.verlauf-tag {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.verlauf-tag p {
+  display: -webkit-box;
+  overflow: hidden;
+  padding: 4px 0;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.verlauf-tag .alles p {
+  display: block;
+}
+
+.verlauf-tag .mehr {
+  padding-left: 0;
+}
+
+.platzhalter {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  height: 100%;
+  text-align: center;
+}
+
+.platzhalter svg {
+  margin-bottom: 8px;
+  color: var(--akzent);
+}
+
+@media (max-width: 960px) {
+  .spalten {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .inhalt {
+    padding-inline: 24px;
+  }
+}
+
+/* Fläche für installierte Plugins */
+.fremdplugin {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.fremdplugin[data-bereit] {
+  opacity: 1;
+  transition: opacity var(--tempo) var(--kurve);
+}

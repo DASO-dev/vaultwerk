@@ -1,0 +1,10 @@
+{
+  "plain-language": {
+    "en": "Explains code, errors and decisions so that you can follow without being a programmer.",
+    "de": "Erklärt Code, Fehler und Entscheidungen so, dass man sie ohne Programmierkenntnisse versteht."
+  },
+  "small-steps": {
+    "en": "Splits larger or vague coding tasks into small steps that can each be checked.",
+    "de": "Teilt größere oder unklare Aufgaben im Code in kleine Schritte, die sich einzeln prüfen lassen."
+  }
+}

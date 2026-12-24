@@ -1,0 +1,10 @@
+/* Alle Vaults */
+
+.alle-oeffnen {
+  padding: 0;
+  color: var(--akzent);
+}
+
+.weiter-text + .gruppe {
+  margin-top: 12px;
+}

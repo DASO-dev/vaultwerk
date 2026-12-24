@@ -1,0 +1,281 @@
+/* Ausbildung */
+
+.zeitstrahl {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+}
+
+.zeitstrahl li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.abschnitt {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 2px;
+  width: 100%;
+  height: 72px;
+  padding: 9px 11px;
+  border: 1px solid var(--glas-rand);
+  border-radius: min(12px, var(--ecke));
+  background: var(--glas);
+  box-shadow: 0 0 0 1px var(--glas-kante);
+  font-size: 12px;
+  text-align: left;
+  transition: background var(--tempo) var(--kurve);
+}
+
+.abschnitt-nr {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+button.abschnitt:hover {
+  background: var(--hebung);
+}
+
+.abschnitt[aria-pressed='true'] {
+  border-color: var(--akzent);
+  box-shadow: 0 0 0 1px var(--akzent);
+}
+
+.abschnitt[data-zustand='laeuft'] .abschnitt-nr {
+  color: var(--akzent);
+  font-weight: 650;
+}
+
+.abschnitt[data-zustand='vorbei'] .abschnitt-nr {
+  color: var(--text-leise);
+}
+
+.abschnitt.fremd {
+  overflow: hidden;
+  border-style: dashed;
+  border-color: var(--linie);
+  background: none;
+  box-shadow: none;
+  color: var(--text-leise);
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.abschnitt.fremd .abschnitt-nr {
+  font-size: 13px;
+}
+
+.tage {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+  margin: 0 -10px;
+}
+
+.tage li {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 12px;
+  padding: 6px 10px;
+  border-radius: var(--radius-klein);
+}
+
+.tage li[aria-current] {
+  background: color-mix(in srgb, var(--akzent) 14%, transparent);
+}
+
+.tage .uhrzeit {
+  padding: 0;
+}
+
+.tag-titel {
+  font-weight: 600;
+}
+
+.wichtig {
+  margin: 2px -10px;
+  padding: 2px 10px;
+  border-radius: var(--radius-klein);
+  background: color-mix(in srgb, var(--mittel) 18%, transparent);
+  font-weight: 600;
+}
+
+.bewertungen,
+.pdfs {
+  list-style: none;
+}
+
+.bewertungen li,
+.pdfs li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 5px 0;
+}
+
+.bewertungen li > div:first-child {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.pdfs .quelle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pdfs .quelle svg {
+  flex: none;
+}
+
+.stufenwahl {
+  flex: none;
+  display: flex;
+  gap: 4px;
+}
+
+.stufenwahl button {
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: min(8px, var(--ecke));
+  background: var(--hebung);
+  font-variant-numeric: tabular-nums;
+}
+
+.sicher {
+  --stufe: var(--sicher);
+}
+
+.mittel {
+  --stufe: var(--mittel);
+}
+
+.unsicher {
+  --stufe: var(--unsicher);
+}
+
+.stufenwahl button:hover {
+  background: color-mix(in srgb, var(--stufe) 26%, transparent);
+}
+
+.stufenwahl button[aria-pressed='true'] {
+  background: var(--stufe);
+  color: light-dark(#ffffff, #10161e);
+  font-weight: 700;
+}
+
+.punkte {
+  flex: none;
+  width: 98px;
+  height: 26px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: min(8px, var(--ecke));
+  background: var(--hebung);
+  color: inherit;
+  font: inherit;
+  text-align: right;
+}
+
+.themen {
+  display: grid;
+  gap: 2px;
+}
+
+.thema summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 -10px;
+  padding: 7px 10px;
+  border-radius: var(--radius-klein);
+  list-style: none;
+}
+
+.thema summary:hover {
+  background: var(--hebung);
+}
+
+.thema-name {
+  flex: 1;
+  font-weight: 500;
+}
+
+.thema .bewertungen {
+  padding: 2px 0 10px 22px;
+}
+
+.ampel {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--stufe);
+}
+
+.ampel.offen {
+  border: 1.5px solid var(--text-leise);
+  background: none;
+}
+
+.themenblock {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linie);
+}
+
+.themenblock > summary {
+  color: var(--text-leise);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pdf-vorschau {
+  width: min(920px, 92vw);
+  height: 90vh;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+  background: var(--blatt-fest);
+  color: var(--text);
+}
+
+.pdf-vorschau[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.pdf-vorschau::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.pdf-vorschau header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 10px 18px;
+}
+
+.pdf-vorschau h2 {
+  flex: 1;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdf-vorschau iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+

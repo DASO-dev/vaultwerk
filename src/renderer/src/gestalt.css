@@ -1,0 +1,484 @@
+/*
+ * Bausteine für ganz andere Designs. Welche gelten, steht als data-Angabe am Dokument, siehe zustand/theme.ts.
+ * Jeder Baustein ändert nur seinen Teil, damit sich alle mischen lassen.
+ */
+
+/* Schrift */
+
+/* Beide liegen auf dem Mac und werden erst geladen, wenn ein Design sie braucht. */
+@font-face {
+  font-family: 'Mac Rund';
+  src: url('schrift://mac/rund');
+  font-weight: 100 900;
+}
+
+@font-face {
+  font-family: 'Mac Serifen';
+  src: url('schrift://mac/serifen');
+  font-weight: 400 900;
+}
+
+[data-schrift='rounded'] {
+  --schrift: 'Mac Rund', system-ui, sans-serif;
+  /* Vom System geladen fehlt ihr die Laufweite, die macOS sonst selbst dazugibt. */
+  letter-spacing: 0.012em;
+}
+
+[data-schrift='serif'] {
+  --schrift: 'Mac Serifen', Georgia, serif;
+  --notizgroesse: 16px;
+  font-size: 15px;
+}
+
+[data-schrift='mono'] {
+  --schrift: ui-monospace, 'SF Mono', Menlo, monospace;
+  --notizgroesse: 13.5px;
+  font-size: 13px;
+}
+
+[data-schrift='mono'] :is(h1, h2, h3, .weiter-text) {
+  letter-spacing: 0;
+}
+
+/* Gleich breite Zeichen brauchen mehr Platz für Uhrzeiten und Tage. */
+[data-schrift='mono'] :is(.termintag li, .ablauf li) {
+  grid-template-columns: 124px minmax(0, 1fr) auto;
+}
+
+[data-schrift='mono'] :is(.tage li, .verlauf-tag) {
+  grid-template-columns: 92px minmax(0, 1fr);
+}
+
+/* Menü */
+
+.leiste nav,
+.leiste-unten {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-schrift='mono'] .leiste .hintergrund {
+  font-size: 12px;
+}
+
+[data-schrift='mono'] .leiste .hintergrund kbd {
+  display: none;
+}
+
+.reiter > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Der Name bleibt für Vorleseprogramme da, auch wenn man ihn nicht sieht. */
+:is([data-menue='icons'], [data-menue='dock']) .reiter > span,
+:is([data-menue='icons'], [data-menue='dock']) .vault > span:first-of-type,
+[data-menue='top']:not([data-symbole='none']) .leiste-unten .reiter > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+:is([data-menue='icons'], [data-menue='dock'], [data-menue='top']) .reiter kbd,
+:is([data-menue='icons'], [data-menue='dock']) .vaultpfeil,
+:is([data-menue='icons'], [data-menue='dock'], [data-menue='top']) .leiste .vorschau {
+  display: none;
+}
+
+:is([data-menue='icons'], [data-menue='dock']) .reiter,
+:is([data-menue='icons'], [data-menue='dock']) .vault {
+  justify-content: center;
+  padding: 0;
+}
+
+/* Ohne Namen im Menü erscheint er sofort, wenn man auf ein Symbol zeigt. fixed, weil die Reihe der Reiter sonst alles abschneidet. */
+.reiter {
+  anchor-name: --gezeigt;
+  anchor-scope: --gezeigt;
+}
+
+:is([data-menue='icons'], [data-menue='dock']) .reiter:is(:hover, :focus-visible) > span {
+  position: fixed;
+  position-anchor: --gezeigt;
+  z-index: 5;
+  width: max-content;
+  height: auto;
+  padding: 4px 9px;
+  border-radius: min(7px, var(--ecke));
+  background: var(--text);
+  color: var(--grund);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.4;
+  clip-path: none;
+  pointer-events: none;
+}
+
+[data-menue='icons'] .reiter:is(:hover, :focus-visible) > span {
+  left: calc(anchor(right) + 8px);
+  align-self: anchor-center;
+}
+
+[data-menue='dock'] .reiter:is(:hover, :focus-visible) > span {
+  bottom: calc(anchor(top) + 12px);
+  justify-self: anchor-center;
+}
+
+/* Die Ampelknöpfe von macOS brauchen diese Breite. */
+[data-menue='icons'] .fenster {
+  grid-template-columns: 80px minmax(0, 1fr);
+}
+
+[data-menue='icons'] .reiter {
+  height: 42px;
+}
+
+:is([data-menue='icons'], [data-menue='dock']) .reiter svg {
+  width: 21px;
+  height: 21px;
+}
+
+[data-menue='top'] .fenster {
+  grid-template-rows: 52px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-menue='top'] .leiste {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 14px 0 88px;
+}
+
+[data-menue='top'] .leiste nav,
+[data-menue='top'] .leiste-unten,
+[data-menue='dock'] .leiste nav,
+[data-menue='dock'] .leiste-unten {
+  display: flex;
+  gap: 2px;
+  margin-top: 0;
+}
+
+[data-menue='top'] .leiste-unten {
+  margin-left: auto;
+}
+
+[data-menue='top'] .reiter {
+  width: auto;
+  padding: 0 11px;
+  white-space: nowrap;
+}
+
+[data-menue='top'] .vault {
+  max-width: 170px;
+}
+
+[data-menue='top'] .inhalt:not(.voll) {
+  padding-top: 28px;
+}
+
+[data-menue='top'] .buehne {
+  height: auto;
+  min-height: 0;
+  box-shadow: 0 -1px 0 var(--linie);
+}
+
+:is([data-menue='top'], [data-menue='dock']) .buehne {
+  border-radius: 0;
+}
+
+[data-menue='top'] .ziehflaeche {
+  display: none;
+}
+
+/* Wer sehr viele Reiter hat, schiebt sie seitlich. Suche und Einstellungen bleiben immer zu sehen. */
+:is([data-menue='top'], [data-menue='dock']) .leiste nav {
+  min-width: 0;
+  padding: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+:is([data-menue='top'], [data-menue='dock']) .leiste :is(.reiter, .leiste-unten) {
+  flex: none;
+}
+
+:is([data-menue='top'], [data-menue='dock']) .leiste-unten {
+  align-items: center;
+}
+
+[data-menue='top'] .ersatz {
+  display: none;
+}
+
+/* Im schmalen Fenster steht oben nur der Name des offenen Reiters. */
+@media (max-width: 1180px) {
+  [data-menue='top'] .ersatz {
+    display: block;
+  }
+
+  [data-menue='top'] .leiste nav .reiter:not([aria-current]) > span,
+  [data-menue='top'] .leiste .leiste-unten .reiter > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+[data-menue='dock'] .fenster {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-menue='dock'] .leiste {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 4;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 7px 9px;
+  border: 1px solid var(--linie);
+  border-radius: calc(var(--radius) * 0.9);
+  background: var(--blatt-fest);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 0.26);
+  translate: -50% 0;
+  -webkit-app-region: no-drag;
+}
+
+[data-menue='dock'] .leiste-unten {
+  padding-left: 8px;
+  border-left: 1px solid var(--linie);
+}
+
+[data-menue='dock'] .reiter,
+[data-menue='dock'] .vault {
+  width: 44px;
+  height: 44px;
+}
+
+[data-menue='dock'] .reiter[aria-current] {
+  background: var(--akzent);
+  color: var(--auf-akzent);
+}
+
+[data-menue='dock'] .reiter[aria-current] svg {
+  color: inherit;
+}
+
+[data-menue='dock'] .vaultliste {
+  top: auto;
+  bottom: calc(anchor(top) + 12px);
+}
+
+/* Unter dem Dock soll nichts verschwinden. */
+[data-menue='dock'] .inhalt {
+  padding-bottom: 112px;
+}
+
+[data-menue='dock'] .inhalt.voll {
+  padding-bottom: 84px;
+}
+
+[data-menue='dock'] .inhalt.voll:has(.projekte) {
+  padding-bottom: 0;
+}
+
+[data-menue='dock'] .projekte :is(.baumleiste, .projektflaeche:not(.mit-chat)) {
+  padding-bottom: 112px;
+}
+
+[data-menue='dock'] .projektflaeche.mit-chat {
+  padding-bottom: 84px;
+}
+
+[data-menue='dock'] .hinweis {
+  bottom: 96px;
+}
+
+/* Symbole */
+
+[data-symbole='bold'] .symbol {
+  stroke-width: 2.5;
+}
+
+[data-symbole='duotone'] :is(.leiste, .erweiterung-kopf) .symbol {
+  fill: color-mix(in srgb, currentColor 26%, transparent);
+}
+
+.buchstaben {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 20px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: min(5px, var(--radius));
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+[data-menue='dock'] .buchstaben,
+[data-menue='icons'] .buchstaben {
+  width: 30px;
+  height: 26px;
+  font-size: 12px;
+}
+
+.reiter[aria-current] .buchstaben {
+  color: var(--akzent);
+}
+
+[data-menue='dock'] .reiter[aria-current] .buchstaben {
+  color: inherit;
+}
+
+/* Karten */
+
+[data-karten='flat'] :is(.karte, .graph-seite) {
+  border-color: transparent;
+  background: var(--blatt-fest);
+  box-shadow: none;
+}
+
+[data-karten='lines'] :is(.karte, .graph-seite) {
+  border-color: color-mix(in srgb, var(--text) 26%, transparent);
+  background: none;
+  box-shadow: none;
+}
+
+[data-karten='plain'] .karte {
+  padding: 12px 0 14px;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--text) 45%, transparent);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+[data-karten='plain'] .graph-seite {
+  border: 0;
+  border-left: 1px solid var(--linie);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Seiten */
+
+/* Für alle anderen Anordnungen zählen nur die Karten, nicht die zwei Spalten. */
+:is([data-seite='tiles'], [data-seite='newspaper'], [data-seite='focus'], [data-seite='list']) .spalte {
+  display: contents;
+}
+
+:is([data-seite='tiles'], [data-seite='newspaper']) .heute {
+  max-width: 1500px;
+}
+
+:is([data-seite='tiles'], [data-seite='newspaper']) .spalten {
+  display: block;
+  columns: 290px 3;
+  column-gap: 14px;
+}
+
+:is([data-seite='tiles'], [data-seite='newspaper']) .spalten .karte {
+  margin-bottom: 14px;
+  break-inside: avoid;
+}
+
+:is([data-seite='tiles'], [data-seite='newspaper']) .startseite .spalte:first-child > .karte:first-child {
+  column-span: all;
+}
+
+/* Neben Menü und Projektliste ist weniger Platz, dort sind die Spalten breiter und es werden weniger. */
+:is([data-seite='tiles'], [data-seite='newspaper']) .projektflaeche .spalten {
+  columns: 350px 3;
+}
+
+[data-seite='newspaper'] .spalten {
+  column-gap: 40px;
+  column-rule: 1px solid var(--linie);
+}
+
+/* Nur die Startseiten haben einen Zeitungskopf. Sonst spränge die Überschrift beim Wechsel zum Gespräch. */
+[data-seite='newspaper'] .startkopf {
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0 14px;
+  border-top: 3px solid var(--text);
+  border-bottom: 1px solid var(--text);
+  text-align: center;
+}
+
+[data-seite='newspaper'] .startkopf h1 {
+  font-size: 46px;
+}
+
+[data-seite='newspaper'] .startseite .weiter-text {
+  font-size: 32px;
+  line-height: 1.16;
+}
+
+[data-seite='focus'] .heute {
+  max-width: 940px;
+}
+
+[data-seite='focus'] .spalten {
+  display: block;
+  columns: 330px 2;
+  column-gap: 18px;
+}
+
+[data-seite='focus'] .spalten .karte {
+  margin-bottom: 18px;
+  break-inside: avoid;
+}
+
+[data-seite='focus'] .startseite .spalte:first-child > .karte:first-child {
+  column-span: all;
+  padding: 40px 44px 44px;
+}
+
+[data-seite='focus'] .startseite .weiter-text {
+  font-size: 36px;
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+[data-seite='list'] .heute {
+  max-width: 760px;
+  gap: 14px;
+}
+
+[data-seite='list'] .spalten {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+[data-seite='list'] .karte:not([data-karten='plain'] *) {
+  padding: 14px 18px 15px;
+}
+
+/* Ecken: Bei fast keiner Rundung sind auch kleine Teile eckig. Runde Punkte in Bildern und Listen bleiben rund. */
+
+[data-ecken='eckig'] {
+  --ecke: var(--radius);
+}
+
+[data-ecken='eckig'] :is(button, input:not([type='color']), select, textarea, .kreis, .nl-aufgabe, .senden, .willkommen-liste .kreis) {
+  border-radius: var(--radius);
+}
+
+[data-ecken='eckig'] .schalter::after {
+  border-radius: var(--radius);
+}

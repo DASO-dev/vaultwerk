@@ -1,0 +1,69 @@
+#app {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+header {
+  justify-self: stretch;
+}
+
+.flash {
+  display: grid;
+  align-content: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 260px;
+  padding: 32px;
+  text-align: center;
+}
+
+.question {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.answer {
+  padding-top: 18px;
+  border-top: 1px solid var(--vw-line);
+  font-size: 18px;
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.actions button {
+  height: 34px;
+  padding: 0 20px;
+  border-radius: 17px;
+}
+
+.link {
+  background: none;
+  color: var(--vw-text-muted);
+  font-weight: 400;
+}
+
+.link:hover {
+  color: var(--vw-accent);
+}
+
+.empty {
+  width: 100%;
+  padding: 32px;
+}
+
+.empty code {
+  display: block;
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--vw-hover);
+}

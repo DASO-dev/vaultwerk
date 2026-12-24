@@ -1,0 +1,12 @@
+node_modules/
+out/
+dist/
+demo-vault/
+demo-vault-en/
+demo-code/
+test-vault/
+test-vault-frisch/
+test-code/
+screenshots/
+.DS_Store
+*.log

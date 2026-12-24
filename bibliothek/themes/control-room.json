@@ -1,0 +1,37 @@
+{
+  "id": "control-room",
+  "name": "Control Room",
+  "author": "DASO",
+  "version": "1.0.0",
+  "light": {
+    "accent": "#8a4b00",
+    "text": "#141d1f",
+    "background": "#dfe5e4",
+    "glow1": "#dfe5e4",
+    "glow2": "#dfe5e4",
+    "card": "#f7f9f8",
+    "project": "#0b6370",
+    "area": "#9a3d1c",
+    "knowledge": "#6b5a00"
+  },
+  "dark": {
+    "accent": "#ffb43c",
+    "text": "#dfe8e6",
+    "background": "#0e1416",
+    "glow1": "#0e1416",
+    "glow2": "#0e1416",
+    "card": "#26343a",
+    "project": "#55c4cf",
+    "area": "#ff9166",
+    "knowledge": "#e6c84f"
+  },
+  "radius": 2,
+  "glass": 100,
+  "layout": {
+    "menu": "top",
+    "page": "tiles",
+    "cards": "flat",
+    "font": "mono",
+    "symbols": "bold"
+  }
+}
