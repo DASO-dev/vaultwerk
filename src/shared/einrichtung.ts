@@ -3,6 +3,7 @@ import { heisst, muster as notizmuster, notizsprache, wort } from './notizwoerte
 import { anzeigename, dateiname, normal, ordnerVon } from './pfad'
 import type { Eintrag } from './schnittstelle'
 import { kenntSprache, satzIn, sprachen, t } from './sprache'
+import { tagesangaben, tagesformat } from './tagesformat'
 
 /**
  * Passt das Dashboard an einen Vault an, den es noch nicht kennt. Hier wird nur geplant. Angelegt wird im Hauptprozess,
@@ -49,6 +50,14 @@ export function errateSprache(eintraege: readonly Eintrag[], sonst: string): str
   return beste && beste.punkte > (zweite?.punkte ?? 0) ? beste.code : sonst
 }
 
+const monat = new RegExp(`^(?:\\d{4}|\\d{1,2})?[-_. ]*(?:\\d{1,2}[-_. ]*)?(?:${['de', 'en'].flatMap((s) => (['long', 'short'] as const).flatMap((l) => Array.from({ length: 12 }, (_, m) => new Intl.DateTimeFormat(s, { month: l }).format(new Date(2026, m, 1)).replace('.', '')))).join('|')})?\\.?(?:[-_. ]*\\d{4})?$`, 'i')
+/** "Daily/2026/12" gehört zu "Daily". Liegen die Jahre ganz oben im Vault, bleibt der Ordner, wie er ist. */
+function ohneZeitordner(ordner: string): string {
+  const teile = ordner.split('/')
+  while (teile.length > 1 && monat.test(teile.at(-1)!)) teile.pop()
+  return teile.join('/')
+}
+
 /** Findet vorhandene Ordner für jede Aufgabe. Für die nötigen steht sonst der Name da, unter dem sie neu entstehen. */
 export function schlageVor(eintraege: readonly Eintrag[], sprache = notizsprache()): Ordnerwahl {
   const ordner = ordnerAus(eintraege)
@@ -61,10 +70,18 @@ export function schlageVor(eintraege: readonly Eintrag[], sprache = notizsprache
     vergeben.add(treffer)
   }
   // Tagesnotizen verraten sich auch durch ihre Namen, egal wie der Ordner heißt.
+  const eigenes = tagesformat()
+  const istTag = (name: string): boolean => /^\d{4}-\d{2}-\d{2}\.md$/.test(name) || (eigenes?.teile === 1 && !!eigenes.lies(name.replace(/\.md$/i, '')))
   const tage = new Map<string, number>()
-  for (const { pfad } of eintraege) if (/^\d{4}-\d{2}-\d{2}\.md$/.test(dateiname(pfad)) && ordnerVon(pfad)) tage.set(ordnerVon(pfad), (tage.get(ordnerVon(pfad)) ?? 0) + 1)
+  for (const { pfad } of eintraege) {
+    const ort = istTag(dateiname(pfad)) ? ohneZeitordner(ordnerVon(pfad)) : ''
+    if (ort) tage.set(ort, (tage.get(ort) ?? 0) + 1)
+  }
   const [meiste] = [...tage].sort((a, b) => b[1] - a[1])
   if (meiste && meiste[1] >= 3 && !tage.has(wahl.tagesnotizen) && !vergeben.has(meiste[0])) wahl.tagesnotizen = meiste[0]
+  // Am sichersten ist der Ordner, den Obsidian selbst nimmt.
+  const inObsidian = tagesangaben().ordner
+  if (inObsidian && ordner.includes(inObsidian) && !rollen.some((r) => r !== 'tagesnotizen' && wahl[r] === inObsidian)) wahl.tagesnotizen = inObsidian
   return wahl
 }
 

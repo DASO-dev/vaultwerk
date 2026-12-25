@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { ausIso, isoTag } from '../../../../shared/heute'
-import { ausKalender, planeTermine, vaultTermine, type Termin } from '../../../../shared/termine'
+import { ausKalender, planeTermine, unklareTermine, vaultTermine, type Termin } from '../../../../shared/termine'
 import { minuten, tageBis } from '../../../../shared/zeit'
 import { datumsformat, t } from '../../../../shared/sprache'
 import { Inline } from '../../bausteine/Inline'
@@ -29,6 +29,7 @@ export function Termine({ texte, jetzt, kontext, oeffne, melde }: Eigenschaften)
     [texte, stand, heute]
   )
   const { danach } = plan
+  const unklar = useMemo(() => unklareTermine(texte), [texte])
 
   const tagesname = (tag: string): string => {
     const abstand = tageBis(jetzt, ausIso(tag))
@@ -65,6 +66,11 @@ export function Termine({ texte, jetzt, kontext, oeffne, melde }: Eigenschaften)
           />
         </p>
       )}
+      {unklar.length > 0 && (
+        <p className="leise">
+          {t('termine.unklar', { n: unklar.length })} <Quelle name={unklar[0]!.zeile} pfad={unklar[0]!.pfad} oeffne={oeffne} />
+        </p>
+      )}
 
       <Kalenderfuss stand={stand} lies={lies} melde={melde} />
     </Karte>
@@ -72,7 +78,7 @@ export function Termine({ texte, jetzt, kontext, oeffne, melde }: Eigenschaften)
 }
 
 /** tag ist der Tag, unter dem der Termin steht. Bei Laufendem zählt nur das Ende. */
-function zeitspanne({ tag: erster, bisTag, von, bis }: Termin, tag: string): string {
+export function zeitspanne({ tag: erster, bisTag, von, bis }: Termin, tag: string): string {
   if (bisTag > tag) return t('zeit.bis', { bis: kurzTag.format(ausIso(bisTag)) })
   if (erster < tag) return bis ? t('zeit.bis', { bis }) : t('termine.letzterTag')
   if (!von) return t('termine.ganztaegig')

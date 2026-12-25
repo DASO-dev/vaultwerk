@@ -2,8 +2,8 @@ import { inInbox, unter, aufbau } from './aufbau'
 import { textzeilen } from './aufgaben'
 import { kleinhirn, rinde, streue, type Vektor } from './gehirn'
 import { themaVon, type Themenart } from './graph'
-import { wikilinkMuster, zerlegeWikilink, type Aufloesung } from './links'
-import { anzeigename, dateiname, ordnerVon } from './pfad'
+import { verweise, type Aufloesung } from './links'
+import { anzeigename, dateiname, ordnerVon, normal } from './pfad'
 import { lesbar } from './suche'
 import { t } from './sprache'
 
@@ -51,8 +51,10 @@ export function baueHirn(
   geaendert: (pfad: string) => number,
   aufloesen: (ziel: string) => Aufloesung
 ): Hirn {
+  const alleNamen = new Set([...texte.keys()].map(normal))
+  const gibt = (notiz: string): boolean => alleNamen.has(normal(notiz))
   const roh = [...texte.keys()].flatMap((pfad) => {
-    const t = themaVon(pfad)
+    const t = themaVon(pfad, gibt)
     const a = alltag.find(([passt]) => passt(pfad))
     if (!t && !a) return []
     return [{ pfad, name: anzeigename(dateiname(pfad)), thema: t?.name ?? a![1](), art: (t?.art ?? 'alltag') as Zellart, gegend: t ? `${t.id}\n${ordnerVon(pfad)}` : a![1]() }]
@@ -93,9 +95,8 @@ export function baueHirn(
   const gesehen = new Set<string>()
   zellen.forEach(({ pfad }, von) => {
     for (const zeile of textzeilen(texte.get(pfad)!)) {
-      for (const [, , inhalt = ''] of zeile.matchAll(wikilinkMuster)) {
-        const z = aufloesen(zerlegeWikilink(inhalt).ziel)
-        const nach = z.art === 'gefunden' ? nummer.get(z.pfad) : undefined
+      for (const ziel of verweise(zeile, pfad, aufloesen)) {
+        const nach = nummer.get(ziel)
         if (nach === undefined || nach === von || gesehen.has(`${von} ${nach}`)) continue
         gesehen.add(`${von} ${nach}`)
         bahnen.push({ von, nach, zeile: lesbar(zeile) })

@@ -521,3 +521,217 @@
 .pluginfenster .designer-ende {
   margin-top: 20px;
 }
+
+/* Bibliothek */
+
+.erweiterungsliste + .bibliothek-titel,
+.leise + .bibliothek-titel {
+  margin-top: 30px;
+}
+
+.bibliothek-titel {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.bibliothek-kopf .nebenknopf {
+  flex: none;
+}
+
+section > .bibliothek-kopf:first-child {
+  margin-top: 0;
+}
+
+.bibliothek-filter {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 14px;
+}
+
+.bibliothek-filter input {
+  width: 100%;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-klein);
+  background: var(--blatt);
+  color: inherit;
+  font: inherit;
+}
+
+.bibliothek-gruppen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bibliothek-gruppen button {
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: min(13px, var(--ecke));
+  background: var(--hebung);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+}
+
+.bibliothek-gruppen button[aria-pressed='true'] {
+  background: var(--akzent);
+  color: var(--auf-akzent);
+}
+
+.bibliothek-karten {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  list-style: none;
+}
+
+.bibliothek-karten li {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+}
+
+.bibliothek-karten strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.bibliothek-karten strong svg {
+  flex: none;
+  color: var(--akzent);
+}
+
+.bibliothek-karten p {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.bibliothek-fuss {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 28px;
+  font-size: 13px;
+}
+
+.skillfremde-liste {
+  display: grid;
+  gap: 10px;
+}
+
+.skillfremde {
+  padding: 12px 16px;
+}
+
+.skillfremde summary {
+  cursor: default;
+}
+
+.skillfremde summary .leise {
+  margin-left: 8px;
+  font-size: 13px;
+}
+
+.skillfremde > p {
+  margin: 8px 0 4px;
+  font-size: 13px;
+}
+
+/* Beschreibungen fremder Skills sind für Claude geschrieben und oft sehr lang. */
+.skillkurz {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Eigenes hinzufügen */
+
+.eigene {
+  width: min(560px, calc(100vw - 48px));
+}
+
+.eigene-wege {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+  list-style: none;
+}
+
+.eigene-wege button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 14px 16px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.eigene-wege button:hover {
+  background: var(--hebung);
+}
+
+.eigene .fragen {
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.eigene .fragen .knopf {
+  justify-self: start;
+}
+
+.eigene-ende {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.eigene-ende span {
+  flex: 1;
+}
+
+.eigene-ende .nebenknopf {
+  margin: 0;
+}
+
+.eigene-anleitung {
+  margin: 16px 0;
+}
+
+.eigene-anleitung ol {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+
+.linkfunde {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 180px;
+  margin-top: 8px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.linkfunde button {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: min(14px, var(--ecke));
+  background: var(--hebung);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+}

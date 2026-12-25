@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { aufbau } from '../../../shared/aufbau'
+import { aufbau, tagesdatum } from '../../../shared/aufbau'
+import { liesKopf } from '../../../shared/markdown'
+import { fremdesFormat } from '../../../shared/tagesformat'
+import { istVorlage } from '../../../shared/vorlagen'
 import {
+  brauchtEinrichtung,
   errateSprache,
   kandidaten,
   neuerName,
@@ -16,13 +20,12 @@ import {
 import { normal } from '../../../shared/pfad'
 import { sprache as appsprache, sprachen, t } from '../../../shared/sprache'
 import { dokumente } from '../zustand/dokumente'
+import { HINWEIS } from '../zustand/neuladen'
+import { useTexte } from '../zustand/texte'
 import type { Vault } from '../zustand/vault'
 import { Symbol } from './Symbol'
 
 export type Schritt = 'ordner' | 'projekte'
-
-/** Übersteht das Neuladen nach dem Einrichten. */
-export const HINWEIS = 'einrichtung-hinweis'
 
 const texte: Record<Rolle, { name: string; wofuer: string }> = {
   inbox: { name: t('ordnerrolle.inbox'), wofuer: t('ordnerrolle.inboxText') },
@@ -50,16 +53,18 @@ export function Einrichtung({ vault, name, erstesMal, start, schliesse }: Eigens
   const dialog = useRef<HTMLDialogElement>(null)
   const { eintraege } = vault
   const [schritt, setSchritt] = useState<Schritt>(start)
-  const [sprache, setSprache] = useState(() => (erstesMal ? errateSprache(eintraege, appsprache()) : aufbau().sprache))
+  /** Nach „Später“ ist noch nichts eingerichtet. Dann gilt derselbe Vorschlag wie beim ersten Mal. */
+  const [offen] = useState(() => erstesMal || (!window.dashboard.eingerichtet && brauchtEinrichtung((p) => vault.nachPfad.has(p))))
+  const [sprache, setSprache] = useState(() => (offen ? errateSprache(eintraege, appsprache()) : aufbau().sprache))
   const [ordner, setOrdner] = useState<Ordnerwahl>(() => {
-    if (erstesMal) return schlageVor(eintraege, sprache)
+    if (offen) return schlageVor(eintraege, sprache)
     const { inbox, projekte, tagesnotizen, bereiche, ressourcen } = aufbau()
     return { inbox, projekte, tagesnotizen, bereiche, ressourcen }
   })
   const liste = useMemo(() => kandidaten(eintraege, ordner), [eintraege, ordner])
   /** null, solange niemand etwas angeklickt hat. Dann gilt der Vorschlag. */
   const [auswahl, setAuswahl] = useState<ReadonlySet<string> | null>(null)
-  const gewaehlt = useMemo(() => auswahl ?? new Set(vorausgewaehlt(liste, erstesMal ? null : aufbau())), [auswahl, liste, erstesMal])
+  const gewaehlt = useMemo(() => auswahl ?? new Set(vorausgewaehlt(liste, offen ? null : aufbau())), [auswahl, liste, offen])
   const [laeuft, setLaeuft] = useState(false)
   const [fehler, setFehler] = useState('')
   useEffect(() => dialog.current?.showModal(), [])
@@ -89,7 +94,7 @@ export function Einrichtung({ vault, name, erstesMal, start, schliesse }: Eigens
       .richteVaultEin(wunsch(nurNotizen))
       .catch(() => ({ art: 'fehler' as const, text: t('einrichtung.fehler'), angelegt: [] }))
     if (e.art === 'fertig') {
-      sessionStorage.setItem(HINWEIS, e.angelegt.length ? t('einrichtung.fertigNeu', { was: e.angelegt.length === 1 ? e.angelegt[0]!.replace(/\/$/, '') : t('einrichtung.mehrere', { n: e.angelegt.length }) }) : t('einrichtung.fertigNichts'))
+      sessionStorage.setItem(HINWEIS, e.angelegt.length ? t('einrichtung.fertigNeu', { was: e.angelegt.length === 1 ? e.angelegt[0]!.replace(/\/$/, '') : t(e.angelegt.every((x) => x.endsWith('/')) ? 'einrichtung.mehrereOrdner' : 'einrichtung.mehrere', { n: e.angelegt.length }) }) : t('einrichtung.fertigNichts'))
       return
     }
     setLaeuft(false)
@@ -142,7 +147,7 @@ export function Einrichtung({ vault, name, erstesMal, start, schliesse }: Eigens
         <>
           <h2 id="einrichtung-titel">{t('einrichtung.projekte')}</h2>
           <p className="leise">{t('einrichtung.projekteText')}</p>
-          <Projektwahl
+          <Projektwahl vault={vault}
             liste={liste}
             gewaehlt={gewaehlt}
             projektordner={ordner.projekte}
@@ -196,6 +201,7 @@ function Ordnerzeile({ rolle, vault, sprache, wert, setze }: { rolle: Rolle; vau
       <div>
         <strong>{name}</strong>
         <p className="leise">{wofuer}</p>
+        {rolle === 'tagesnotizen' && fremdesFormat() && <p className="abweichung">{t('einrichtung.fremdesFormat', { format: fremdesFormat() })}</p>}
       </div>
       <select value={wert} onChange={(e) => setze(e.target.value)}>
         {freiwillig.includes(rolle) ? <option value="">{t('einrichtung.keiner')}</option> : !da.includes(neu) && <option value={neu}>{t('einrichtung.neu', { name: neu })}</option>}
@@ -212,19 +218,34 @@ function Ordnerzeile({ rolle, vault, sprache, wert, setze }: { rolle: Rolle; vau
 
 interface Projektwahleigenschaften {
   liste: readonly Kandidat[]
+  vault: Vault
   gewaehlt: ReadonlySet<string>
   projektordner: string
   schalte: (k: Kandidat) => void
 }
 
-function Projektwahl({ liste, gewaehlt, projektordner, schalte }: Projektwahleigenschaften) {
+const brauchtWahl = (pfad: string): boolean => !tagesdatum(pfad) && !istVorlage(pfad)
+
+function Projektwahl({ vault, liste, gewaehlt, projektordner, schalte }: Projektwahleigenschaften) {
+  const texte = useTexte(vault, brauchtWahl)
+  /** Einzelne Notizen mit Status oder Kästchen sind oft Projekte. Ein Status zählt am meisten. */
+  const wieProjekt = useMemo(() => {
+    const punkte = new Map<string, number>()
+    for (const [pfad, text] of texte ?? []) {
+      const n = Math.min(99, text.match(/^\s*[-*+]\s+\[[ xX/]\]/gm)?.length ?? 0) + (liesKopf(text).eigenschaften.some((e) => /^(status|deadline|due)$/i.test(e.name)) ? 100 : 0)
+      if (n) punkte.set(pfad, n)
+    }
+    return punkte
+  }, [texte])
   const [suche, setSuche] = useState('')
   const gesucht = normal(suche.trim())
   const passt = (k: Kandidat): boolean => normal(`${k.ordner || k.notiz} ${k.name}`).includes(gesucht)
   const innen = liste.filter((k) => k.imProjektordner && passt(k))
   // Schon Gewähltes steht immer da, einzelne Notizen sonst nur bei einer Suche.
   const aussen = liste.filter((k) => !k.imProjektordner && k.ordner && passt(k))
-  const notizen = liste.filter((k) => !k.imProjektordner && !k.ordner && passt(k) && (gesucht || gewaehlt.has(k.id)))
+  const notizen = liste
+    .filter((k) => !k.imProjektordner && !k.ordner && passt(k) && (gesucht || gewaehlt.has(k.id) || wieProjekt.has(k.notiz)))
+    .sort((a, b) => Number(gewaehlt.has(b.id)) - Number(gewaehlt.has(a.id)) || (wieProjekt.get(b.notiz) ?? 0) - (wieProjekt.get(a.notiz) ?? 0))
   const gruppe = (titel: string, k: readonly Kandidat[]) =>
     k.length > 0 && (
       <section key={titel}>
@@ -254,8 +275,9 @@ function Projektwahl({ liste, gewaehlt, projektordner, schalte }: Projektwahleig
         {gruppe(t('einrichtung.andereOrdner'), aussen)}
         {gruppe(t('einrichtung.einzelne'), notizen.slice(0, TREFFER))}
         {!innen.length && !aussen.length && !notizen.length && (
-          <p className="leise">{gesucht ? t('allgemein.nichtsGefunden') : t('einrichtung.leer')}</p>
+          <p className="leise">{gesucht ? t('allgemein.nichtsGefunden') : liste.length ? t('einrichtung.sucheNotiz') : t('einrichtung.leer')}</p>
         )}
+        {!gesucht && innen.length + aussen.length + notizen.length > 0 && liste.some((k) => !k.imProjektordner && !k.ordner && !wieProjekt.has(k.notiz)) && <p className="leise">{t('einrichtung.sucheNotiz')}</p>}
       </div>
       <p className="leise">{t('einrichtung.ausgewaehlt', { n: gewaehlt.size })}</p>
     </>

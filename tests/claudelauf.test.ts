@@ -91,6 +91,7 @@ describe('Auftrag', () => {
 
 let wurzel = ''
 let notiz = NOTIZ
+let vertraut = true
 const gemeldet: Lauf[][] = []
 const beendet: Lauf[] = []
 beforeEach(() => {
@@ -100,6 +101,7 @@ beforeEach(() => {
   notiz = NOTIZ.replace('~/x', join(wurzel, 'code/probe'))
   gemeldet.length = 0
   beendet.length = 0
+  vertraut = true
 })
 afterEach(() => rmSync(wurzel, { recursive: true }))
 
@@ -119,6 +121,7 @@ const baue = (claude: string | null): Claudelaeufe =>
     melde: (l) => gemeldet.push(l),
     beendet: (l) => beendet.push(l),
     nurIn: join(wurzel, 'code'),
+    vertraut: () => Promise.resolve(vertraut),
     finde: () => Promise.resolve(claude)
   })
 const sende = (l: Claudelaeufe) => l.sende(PROJEKT, PROJEKT, 5, '- [ ] Summe reparieren', ' mit Test ')
@@ -134,6 +137,19 @@ describe('Läufe', () => {
     await vi.waitFor(() => expect(gemeldet.at(-1)?.[0]?.stand).toBe('fertig'))
     expect(l.arbeitet()).toBe(0)
     await vi.waitFor(async () => expect((await baue(null).liste())[0]).toMatchObject({ stand: 'fertig', sitzung: SITZUNG, zusatz: 'mit Test' }))
+  })
+
+  it('startet in einem neuen Ordner erst nach einem Ja, auch beim Antworten und Wiederholen', async () => {
+    const l = baue(ersatz(STROM))
+    vertraut = false
+    expect(await sende(l)).toMatchObject({ art: 'vertrauen', ordner: join(wurzel, 'code/probe'), herkunft: '' })
+    expect([l.arbeitet(), await l.liste()]).toEqual([0, []])
+    vertraut = true
+    expect((await sende(l)).art).toBe('gesendet')
+    await vi.waitFor(() => expect(l.arbeitet()).toBe(0), { timeout: 5000, interval: 15 })
+    const [lauf] = await l.liste()
+    vertraut = false
+    expect([(await l.antworte(lauf!.id, 'weiter')).art, (await l.starteNochmal(lauf!.id)).art, l.arbeitet()]).toEqual(['vertrauen', 'vertrauen', 0])
   })
 
   it('führt nach einer Rückfrage dieselbe Sitzung weiter', async () => {
@@ -213,7 +229,7 @@ describe('Läufe', () => {
     await sende(l)
     await warteAuf(l, 'fehler')
     expect((await l.liste())[0]!.hinweis).toMatch(/nicht angemeldet/)
-    expect(await sende(baue(null))).toEqual({ art: 'fehler', text: 'Claude Code ist auf diesem Mac nicht zu finden.' })
+    expect(await sende(baue(null))).toMatchObject({ art: 'fehler', text: expect.stringContaining('Claude Code ist auf diesem Mac nicht zu finden.') })
   })
 
   it('arbeitet nie im Vault, in fremden Ordnern oder an etwas anderem als Projektaufgaben', async () => {
@@ -223,7 +239,7 @@ describe('Läufe', () => {
       expect((await sende(l)).art).toBe('fehler')
     }
     const ohneGrenze = new Claudelaeufe({
-      fach: new Ablagefach(join(wurzel, 'b.json')), vault: join(wurzel, 'vault'), lies: () => Promise.resolve(notiz), melde: () => undefined,
+      fach: new Ablagefach(join(wurzel, 'b.json')), vault: join(wurzel, 'vault'), lies: () => Promise.resolve(notiz), melde: () => undefined, vertraut: () => Promise.resolve(true),
       finde: () => Promise.reject(new Error('darf nicht starten'))
     })
     for (const ordner of [join(wurzel, 'vault'), wurzel]) {

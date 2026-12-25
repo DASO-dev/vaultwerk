@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import type { Aufgabe } from '../../../../shared/aufgaben'
 import {
   ausIso,
@@ -11,6 +11,7 @@ import {
 } from '../../../../shared/heute'
 import { aufbau, istTagebuch, tagesdatum, tagesnotizPfad } from '../../../../shared/aufbau'
 import { baueProjekte, istAktiv, kurzstand, naechsterSchritt, tagebuchLinks, type Projekt } from '../../../../shared/projekte'
+import { vaultTermine } from '../../../../shared/termine'
 import { vorTagen } from '../../../../shared/zeit'
 import { datumsformat, t } from '../../../../shared/sprache'
 import { Abhaken } from '../../bausteine/Abhaken'
@@ -21,6 +22,8 @@ import { KeinVault } from '../../bausteine/KeinVault'
 import type { Oeffne } from '../../bausteine/Quelle'
 import { Symbol } from '../../bausteine/Symbol'
 import type { NotizKontext } from '../../notiz/kontext'
+import { zustaende } from '../../../../shared/notizwoerter'
+import { useRuhigeSchreibzeile } from '../../zustand/schreibzeile'
 import { useHaken, type SetzeHaken } from '../../zustand/haken'
 import { linkKlick } from '../../zustand/links'
 import { useJetzt, useTexte } from '../../zustand/texte'
@@ -28,9 +31,11 @@ import { Tageskarte } from '../notizen/Tageskarte'
 import { beginneProjekt } from '../projekte/Projekte'
 import { heutekarten, type Reitereigenschaften } from '../verzeichnis'
 import { Termine } from './Termine'
+import { WeitereAufgaben } from './WeitereAufgaben'
 import { Wetterkopf } from './Wetterkopf'
 
 const langesDatum = datumsformat({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+const kurzerTag = datumsformat({ day: 'numeric', month: 'long' })
 const langerTag = datumsformat({ weekday: 'long', day: '2-digit', month: '2-digit' })
 
 /** So viele Projekte zeigt die Startseite, der Rest ist aufklappbar. */
@@ -46,7 +51,11 @@ export function Heute({ vault, zeit, oeffne, zuProjekt, zuReiter, sichtbar: sich
   const daten = useMemo(() => texte && baueHeute(texte, heute), [texte, heute])
   const alle = useMemo(() => (texte ? baueProjekte(texte, kontext.aufloesen) : []), [texte, kontext])
   const projekte = useMemo(() => alle.filter(istAktiv), [alle])
+  const fristen = useMemo(() => (texte ? vaultTermine(texte).filter((x) => x.frist && x.bisTag < heute) : []), [texte, heute])
+  const spaet = useMemo(() => new Set((daten?.ueberfaellig ?? []).flatMap((g) => g.aufgaben.map((a) => `${a.pfad}:${a.zeile}`))), [daten])
+  const andere = useMemo(() => alle.filter((p) => !istAktiv(p) && !(zustaende as readonly string[]).includes(p.status)), [alle])
   const { setze, istFrisch } = useHaken(melde)
+  const seite = useRuhigeSchreibzeile(!vault.fehler)
 
   if (vault.fehler) return <KeinVault vault={vault} />
 
@@ -59,11 +68,12 @@ export function Heute({ vault, zeit, oeffne, zuProjekt, zuReiter, sichtbar: sich
   const ohneWeiter = (g: Aufgabengruppe): Aufgabengruppe => (g.pfad === weiter?.pfad ? { ...g, aufgaben: g.aufgaben.filter((a) => a.zeile !== weiter.zeile) } : g)
   const gruppen = sichtbar((daten?.gruppen ?? []).map(ohneWeiter))
   const aeltere = sichtbar((daten?.aeltere ?? []).map(ohneWeiter))
+  const ueberfaellig = sichtbar((daten?.ueberfaellig ?? []).map(ohneWeiter))
   const zaehle = (liste: Aufgabengruppe[]): number =>
     liste.reduce((summe, g) => summe + g.aufgaben.filter((a) => !a.erledigt).length, 0)
 
   return (
-    <div className="heute startseite" onClick={linkKlick(beiLink)}>
+    <div ref={seite} className="heute startseite" onClick={linkKlick(beiLink)}>
       <header className="startkopf">
         <div>
           <h1>{t('heute.titel')}</h1>
@@ -76,11 +86,27 @@ export function Heute({ vault, zeit, oeffne, zuProjekt, zuReiter, sichtbar: sich
         <div className="spalten">
           <div className="spalte">
             <Weitermachen aufgabe={daten.weitermachen} hatTage={[...texte.keys()].some(tagesdatum)} kontext={kontext} oeffne={oeffne} setze={setze} />
-            <Karte titel={t('heute.aufgaben')} zusatz={t('heute.offen', { n: zaehle(gruppen) })}>
+            <Karte titel={t('heute.aufgaben')} zusatz={t('heute.offen', { n: zaehle([...ueberfaellig, ...gruppen, ...aeltere]) + Number(!!weiter) })}>
+              {ueberfaellig.length + fristen.length > 0 && (
+                <section className="ueberfaellig">
+                  <h3>{t('heute.ueberfaellig')}</h3>
+                  {fristen.map((f) => (
+                    <p key={f.pfad}>
+                      <button className="quelle" onClick={() => zuProjekt(f.pfad)}>
+                        {f.quelle}
+                      </button>{' '}
+                      {t('heute.fristWar', { tag: kurzerTag.format(ausIso(f.bisTag)) })}
+                    </p>
+                  ))}
+                  {ueberfaellig.map((g) => (
+                    <Gruppe key={g.pfad} gruppe={g} kontext={kontext} oeffne={oeffne} setze={setze} />
+                  ))}
+                </section>
+              )}
               {gruppen.map((g) => (
                 <Gruppe key={g.pfad} gruppe={g} kontext={kontext} oeffne={oeffne} setze={setze} />
               ))}
-              {!gruppen.length && <p className="leise">{t('heute.nichtsOffen')}</p>}
+              {!gruppen.length && !ueberfaellig.length && <p className="leise">{t('heute.nichtsOffen')}</p>}
               {aeltere.length > 0 && (
                 <details className="gruppe aeltere">
                   <summary>{t('heute.aeltere', { n: zaehle(aeltere) })}</summary>
@@ -89,6 +115,7 @@ export function Heute({ vault, zeit, oeffne, zuProjekt, zuReiter, sichtbar: sich
                   ))}
                 </details>
               )}
+              <WeitereAufgaben vault={vault} schonDa={spaet} auf={!gruppen.length && !ueberfaellig.length && !weiter} oeffne={oeffne} setze={setze} istFrisch={istFrisch} />
             </Karte>
             {tagesnotizPfad(heute) && (
             <Tageskarte
@@ -112,6 +139,7 @@ export function Heute({ vault, zeit, oeffne, zuProjekt, zuReiter, sichtbar: sich
             ))}
             <Projektzeilen
               projekte={projekte}
+              andere={andere}
               jetzt={jetzt}
               kontext={kontext}
               zuProjekt={zuProjekt}
@@ -133,6 +161,8 @@ export function Heute({ vault, zeit, oeffne, zuProjekt, zuReiter, sichtbar: sich
 
 interface ProjektEigenschaften {
   projekte: Projekt[]
+  /** Mit einem Status, den die App nicht kennt, zum Beispiel "geplant" */
+  andere: Projekt[]
   jetzt: Date
   kontext: NotizKontext
   zuProjekt: (pfad: string) => void
@@ -140,7 +170,7 @@ interface ProjektEigenschaften {
   beginne?: () => void
 }
 
-function Projektzeilen({ projekte, jetzt, kontext, zuProjekt, beginne }: ProjektEigenschaften) {
+function Projektzeilen({ projekte, andere, jetzt, kontext, zuProjekt, beginne }: ProjektEigenschaften) {
   const [alle, setAlle] = useState(false)
   const kurz = !alle && projekte.length > PROJEKTE
   return (
@@ -182,6 +212,20 @@ function Projektzeilen({ projekte, jetzt, kontext, zuProjekt, beginne }: Projekt
           {t('heute.weitere', { n: projekte.length - PROJEKTE })}
         </button>
       )}
+      {andere.length > 0 && (
+        <p className="leise projekte-andere">
+          {t('heute.andererStatus')}{' '}
+          {andere.map((p, i) => (
+            <Fragment key={p.pfad}>
+              {i > 0 && ', '}
+              <button className="quelle" onClick={() => zuProjekt(p.pfad)}>
+                {p.name}
+              </button>{' '}
+              ({p.status})
+            </Fragment>
+          ))}
+        </p>
+      )}
     </Karte>
   )
 }
@@ -194,7 +238,7 @@ function Weitermachen({ aufgabe, hatTage, kontext, oeffne, setze }: { aufgabe: A
       </Karte>
     )
   }
-  const datum = /(\d{4}-\d{2}-\d{2})\.md$/.exec(aufgabe.pfad)?.[1]
+  const datum = tagesdatum(aufgabe.pfad)
   // Die Karte heißt schon so, der Vorsatz aus der Notiz wäre doppelt.
   const text = ohneVorsatz(aufgabe.text)
   return (

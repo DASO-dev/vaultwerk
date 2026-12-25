@@ -1,0 +1,33 @@
+{
+  "id": "writing-goal",
+  "name": {
+    "en": "Writing goal",
+    "de": "Schreibziel"
+  },
+  "description": {
+    "en": "Counts the words you write each day and compares them with your goal.",
+    "de": "Zählt die Wörter, die du jeden Tag schreibst, und vergleicht sie mit deinem Ziel."
+  },
+  "version": "1.0.0",
+  "author": "DASO",
+  "icon": "stift",
+  "category": "focus",
+  "minApp": "1.26.0",
+  "permissions": [
+    "notes.read"
+  ],
+  "settings": [
+    {
+      "id": "goal",
+      "type": "text",
+      "name": {
+        "en": "Words per day",
+        "de": "Wörter pro Tag"
+      },
+      "hint": {
+        "en": "Normally 300",
+        "de": "Sonst 300"
+      }
+    }
+  ]
+}

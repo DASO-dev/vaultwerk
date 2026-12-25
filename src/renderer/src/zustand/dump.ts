@@ -32,6 +32,8 @@ export interface Nachricht {
   stand: 'laeuft' | 'fertig' | 'fehler'
   hinweis: string
   ablage: Abgelegt[]
+  /** Ohne Claude in die Inbox gelegt */
+  ungeordnet?: boolean
 }
 
 const SCHLUESSEL = 'braindump'
@@ -116,6 +118,16 @@ export function sende(text: string, ziele: readonly Ziel[], heute: string): void
   void bearbeite(n.id, ziele)
 }
 
+/** Wenn Claude fehlt, gleich ohne Umweg */
+export function legeInInbox(text: string, ziele: readonly Ziel[], heute: string): void {
+  const n: Nachricht = { id: crypto.randomUUID(), text, zeit: Date.now(), heute, stand: 'laeuft', hinweis: '', ablage: [] }
+  setze([...alle(), n])
+  void legeUngeordnetAb(n.id, ziele)
+}
+
+/** Nimmt einen Eintrag aus dem Verlauf, zum Beispiel weil sein Text wieder im Feld steht. */
+export const entferne = (id: string): void => setze(alle().filter((n) => n.id !== id))
+
 export const versucheNochmal = (id: string, ziele: readonly Ziel[]): void => void bearbeite(id, ziele)
 
 /** Ohne Claude: jede Zeile als Punkt in den Brain Dump, zum späteren Sortieren */
@@ -126,7 +138,7 @@ export async function legeUngeordnetAb(id: string, ziele: readonly Ziel[]): Prom
   for (const zeile of n.text.split('\n').map((z) => z.trim()).filter(Boolean)) {
     ablage.push(await legeAb({ ziel: 'inbox', art: 'idee', text: zeile.replace(/^[-*+]\s+/, ''), datum: '', uhrzeit: '' }, ziele, n.heute))
   }
-  aendere(id, { stand: 'fertig', hinweis: '', ablage })
+  aendere(id, { stand: 'fertig', hinweis: '', ablage, ungeordnet: true })
 }
 
 async function nimmHeraus(a: Abgelegt): Promise<boolean> {

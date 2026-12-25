@@ -1,0 +1,20 @@
+#app {
+  display: grid;
+  gap: 18px;
+}
+
+.card p {
+  overflow-wrap: anywhere;
+}
+
+.card button {
+  margin-top: 6px;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 40px 20px;
+  text-align: center;
+}

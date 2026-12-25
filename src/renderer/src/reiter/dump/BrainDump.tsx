@@ -5,8 +5,12 @@ import { ausIso, isoTag } from '../../../../shared/heute'
 import { KeinVault } from '../../bausteine/KeinVault'
 import type { Oeffne } from '../../bausteine/Quelle'
 import { Symbol } from '../../bausteine/Symbol'
+import type { Claudestand } from '../../../../shared/schnittstelle'
+import { insFeld } from '../../bausteine/feld'
 import {
+  entferne,
   leereVerlauf,
+  legeInInbox,
   legeUngeordnetAb,
   macheRueckgaengig,
   sende,
@@ -54,6 +58,15 @@ export function BrainDump({ vault, zeit, oeffne, melde }: Eigenschaften) {
   const feld = useRef<HTMLTextAreaElement>(null)
   const ende = useRef<HTMLDivElement>(null)
   const letzte = nachrichten.at(-1)
+  /** null, solange unklar ist, ob Claude da ist. Dann gilt der normale Weg. */
+  const [claude, setClaude] = useState<Claudestand | null>(null)
+  useEffect(() => {
+    const pruefe = (): void => void window.dashboard.liesClaudestand().then(setClaude, () => undefined)
+    pruefe()
+    window.addEventListener('focus', pruefe)
+    return () => window.removeEventListener('focus', pruefe)
+  }, [])
+  const ohneClaude = claude === 'fehlt' || claude === 'abgemeldet'
 
   useEffect(() => {
     // Mit Klammern, denn scrollIntoView liefert inzwischen ein Promise.
@@ -74,7 +87,8 @@ export function BrainDump({ vault, zeit, oeffne, melde }: Eigenschaften) {
   }
   const los = (): void => {
     if (!text.trim() || !ziele.length) return
-    sende(text.trim(), ziele, heute)
+    if (ohneClaude) legeInInbox(text.trim(), ziele, heute)
+    else sende(text.trim(), ziele, heute)
     aendere('')
     feld.current?.focus()
   }
@@ -92,18 +106,23 @@ export function BrainDump({ vault, zeit, oeffne, melde }: Eigenschaften) {
             <div className="dump-leer">
               <h1>{t('dump.titel')}</h1>
               <p className="leise">
-                {t('dump.text')}
+                {ohneClaude ? t('dump.ohneClaudeText') : t('dump.text')}
               </p>
             </div>
           )}
           {nachrichten.map((n) => (
-            <Beitrag key={n.id} n={n} ziele={ziele} oeffne={oeffne} melde={melde} />
+            <Beitrag key={n.id} n={n} ziele={ziele} oeffne={oeffne} melde={melde} bearbeite={(alt) => {
+              aendere(text.trim() ? `${alt}\n${text}` : alt)
+              entferne(n.id)
+              feld.current?.focus()
+            }} />
           ))}
           <div ref={ende} />
         </div>
       </div>
       <div className="dump-spalte dump-eingabe">
-        <div className="dump-feld">
+        {ohneClaude && <p className="dump-hinweis">{t(claude === 'fehlt' ? 'dump.claudeFehlt' : 'dump.claudeAbgemeldet')}</p>}
+        <div className="dump-feld" onMouseDown={(e) => insFeld(e, feld.current)}>
           <textarea
             ref={feld}
             rows={1}
@@ -114,12 +133,12 @@ export function BrainDump({ vault, zeit, oeffne, melde }: Eigenschaften) {
             onChange={(e) => aendere(e.target.value)}
             onKeyDown={beiTaste}
           />
-          <button className="senden" aria-label={t('dump.einsortieren')} title={t('dump.einsortierenTaste')} disabled={!text.trim() || !ziele.length} onClick={los}>
+          <button className="senden" aria-label={ohneClaude ? t('dump.inInbox') : t('dump.einsortieren')} title={ohneClaude ? t('dump.inInbox') : t('dump.einsortierenTaste')} disabled={!text.trim() || !ziele.length} onClick={los}>
             <Symbol name="hoch" />
           </button>
         </div>
         <p className="leise dump-fuss">
-          <span>{t('dump.tasten')}</span>
+          <span>{ohneClaude ? t('dump.tastenOhne') : t('dump.tasten')}</span>
           {nachrichten.some((n) => n.stand !== 'laeuft') && (
             <button className="mehr" title={t('dump.eintraegeBleiben')} onClick={leereVerlauf}>
               {t('dump.leeren')}
@@ -138,7 +157,7 @@ interface BeitragEigenschaften {
   melde: (hinweis: string) => void
 }
 
-function Beitrag({ n, ziele, oeffne, melde }: BeitragEigenschaften) {
+function Beitrag({ n, ziele, oeffne, melde, bearbeite }: BeitragEigenschaften & { bearbeite: (text: string) => void }) {
   const drin = n.ablage.filter((a) => a.stand === 'drin').length
   return (
     <article className="beitrag">
@@ -155,13 +174,16 @@ function Beitrag({ n, ziele, oeffne, melde }: BeitragEigenschaften) {
               <button className="nebenknopf" onClick={() => void legeUngeordnetAb(n.id, ziele)}>
                 {t('dump.inInbox')}
               </button>
+              <button className="nebenknopf" onClick={() => bearbeite(n.text)}>
+                {t('dump.bearbeiten')}
+              </button>
             </div>
           </>
         )}
         {n.stand === 'fertig' && (
           <>
             <p className="leise">
-              {drin === 1 ? t('dump.einsortiert') : t('dump.mehrereEinsortiert', { n: drin })}, {uhrzeit.format(n.zeit)}
+              {!drin ? t(n.ablage.some((a) => a.stand === 'zurueck') ? 'dump.allesZurueck' : 'dump.nichtsGeschrieben') : n.ungeordnet ? t('dump.inInboxGelegt', { n: drin }) : drin === 1 ? t('dump.einsortiert') : t('dump.mehrereEinsortiert', { n: drin })}, {uhrzeit.format(n.zeit)}
             </p>
             <ul>
               {n.ablage.map((a, i) => (

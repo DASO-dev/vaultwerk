@@ -1,0 +1,30 @@
+{
+  "id": "forest",
+  "name": "Forest",
+  "author": "DASO",
+  "version": "1.0.0",
+  "light": {
+    "accent": "#2f6b3c",
+    "text": "#17231a",
+    "background": "#edf1e8",
+    "glow1": "#d3e4cb",
+    "glow2": "#e6e3c8",
+    "card": "#fdfefa",
+    "project": "#2f6b3c",
+    "area": "#8a4f7d",
+    "knowledge": "#7d6414"
+  },
+  "dark": {
+    "accent": "#8fca8c",
+    "text": "#e9f0e6",
+    "background": "#111812",
+    "glow1": "#1f3a24",
+    "glow2": "#2b301a",
+    "card": "#29332a",
+    "project": "#7dbb7c",
+    "area": "#c886ba",
+    "knowledge": "#c0a24a"
+  },
+  "radius": 14,
+  "glass": 70
+}

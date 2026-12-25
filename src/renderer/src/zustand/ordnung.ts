@@ -59,7 +59,8 @@ export function useReiter(vault: Vault): { moeglich: readonly Reiter[]; sichtbar
   const { nachPfad, laedt, fehler } = vault
   return useMemo(() => {
     // Solange nichts gelesen ist, soll kein Reiter kurz verschwinden.
-    const moeglich = moeglicheReiter((pfad) => laedt || !!fehler || nachPfad.has(pfad))
+    // Fehlt der ganze Vault, weiß niemand, welche Plugins dort etwas zu zeigen hätten.
+    const moeglich = moeglicheReiter((pfad) => laedt || !!fehler || nachPfad.has(pfad)).filter((r) => !fehler || !pluginVon(r))
     return { moeglich, sichtbar: moeglich.filter((r) => r === 'notizen' || pluginVon(r) || !versteckt.includes(r)) }
   }, [versteckt, nachPfad, laedt, fehler])
 }

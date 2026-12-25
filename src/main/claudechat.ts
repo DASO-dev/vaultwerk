@@ -10,6 +10,7 @@ import { deuteFehler, findeClaude, umgebung } from './claude'
 import { pruefeCodeordner } from './claudelauf'
 import type { Ablagefach } from './einstellungen'
 import { codeAus } from './projekt'
+import { beschreibeOrdner } from './vertrauen'
 
 const FACH = 'chats'
 /** So viele Gespräche bleiben, danach fallen die ältesten weg. */
@@ -26,6 +27,8 @@ interface Umfeld {
   beendet?: (chat: Chat) => void
   /** Arbeitet in dem Ordner schon eine Aufgabe? */
   belegt?: (ordner: string) => boolean
+  /** Hat jemand zugestimmt, dass Claude in diesem Ordner arbeitet? */
+  vertraut: (ordner: string) => Promise<boolean>
   /** Ein Ordner ist wieder frei. */
   frei?: () => void
   nurIn?: string
@@ -82,6 +85,7 @@ export class Claudechats {
       if (typeof ordner !== 'string') return ordner
       const claude = await (this.umfeld.finde ?? findeClaude)()
       if (!claude) return fehler(t('claude.nichtDa'))
+      if (art !== 'reden' && !(await this.umfeld.vertraut(ordner))) return beschreibeOrdner(ordner)
       if (art === 'aendern' && (this.umfeld.belegt?.(ordner) || this.aendertIn(ordner))) return fehler(t('chat.ordnerBelegt'))
       const notizstand = createHash('sha256').update(notiz).digest('hex').slice(0, 16)
       const jetzt = Date.now()

@@ -8,6 +8,7 @@ registriere({
   name: () => 'Ausbildung',
   beschreibung: () => 'Wochenpläne, Tagesaufträge, Druckpakete und Lernstand für die Ausbildung zum Elektroniker.',
   symbol: 'ausbildung',
+  bibliothek: 'learning',
   sprachen: ['de'],
   // Der Finder schreibt Umlaute manchmal als zwei Zeichen.
   ordner: () => (aufbau().bereiche ? ['NFC', 'NFD'].map((form) => `${aufbau().bereiche}/Ausbildung/Arbeitsblätter`.normalize(form)) : []),

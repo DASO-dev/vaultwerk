@@ -1,3 +1,4 @@
+import { ueberschriftAus } from './aufgaben'
 import { zerlegeTabellenzeile } from './markdown'
 
 /** Ein Stück einer Antwort von Claude. tiefe: Einrückung bei Listen */
@@ -29,9 +30,9 @@ export function zerlegeAntwort(text: string): Textteil[] {
       teile.push({ art: 'tabelle', kopf, zeilen: inhalt })
       continue
     }
-    const titel = /^#{1,6}\s+(.*?)\s*#*$/.exec(zeile)
+    const titel = ueberschriftAus(zeile)
     if (titel) {
-      teile.push({ art: 'titel', text: titel[1]! })
+      teile.push({ art: 'titel', text: titel.titel })
       continue
     }
     const punkt = /^(\s*)(?:[-*+]|(\d+)[.)])\s+(?:\[([ xX])\]\s+)?(.*)$/.exec(zeile)

@@ -1,0 +1,74 @@
+#app {
+  display: grid;
+  gap: 18px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tools input {
+  flex: 1 1 200px;
+}
+
+.tools select {
+  max-width: 260px;
+}
+
+.result {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.scroll {
+  width: 100%;
+  padding: 6px 14px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  max-width: 240px;
+  padding: 7px 12px 7px 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--vw-line);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+tr:last-child td {
+  border-bottom: 0;
+}
+
+th .link {
+  font-weight: 600;
+}
+
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+.link {
+  height: auto;
+  padding: 3px 0;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+}
+
+.link:hover {
+  color: var(--vw-accent);
+}

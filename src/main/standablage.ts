@@ -61,9 +61,15 @@ export class Standablage {
     // Klassische Schlüssel gelten für alle Repositories, die nimmt die App nicht an.
     if (!/^github_pat_\w{20,}$/.test(zugang)) return 'zugang'
     const { fach } = this.umfeld
-    if (typeof (await fach.lies('schluessel')) !== 'string') await fach.setze('schluessel', randomBytes(32).toString('base64url'))
+    // Alte Fassungen bleiben bei GitHub für immer abrufbar. Ein neuer Schlüssel begrenzt, was ein bekannt gewordener öffnet.
+    // Das iPhone bekommt ihn mit der Mitteilung, die gleich danach kommt.
+    const alt = await fach.lies('schluessel')
+    await fach.setze('schluessel', randomBytes(32).toString('base64url'))
     const ergebnis = await this.nacheinander(() => this.lade(zugang, true))
-    if (ergebnis !== 'an') return ergebnis === 'abgelaufen' ? 'zugang' : ergebnis
+    if (ergebnis !== 'an') {
+      await fach.setze('schluessel', alt ?? null)
+      return ergebnis === 'abgelaufen' ? 'zugang' : ergebnis
+    }
     await fach.setze('zugang', zugang)
     await fach.setze('abgelaufen', false)
     await fach.setze('an', true)

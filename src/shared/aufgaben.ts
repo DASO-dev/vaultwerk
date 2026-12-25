@@ -52,10 +52,24 @@ export function textzeilen(text: string): string[] {
   })
 }
 
+/**
+ * "## Titel ##" ohne die Zeichen drumherum. null, wenn die Zeile keine Überschrift ist.
+ * In zwei Schritten, weil ein einziges Muster bei sehr vielen Leerzeichen minutenlang rechnet.
+ */
+export function ueberschriftAus(zeile: string): { ebene: number; titel: string } | null {
+  const treffer = /^(#{1,6})\s+/.exec(zeile)
+  if (!treffer) return null
+  let titel = zeile.slice(treffer[0].length).trimEnd()
+  let ende = titel.length
+  while (titel[ende - 1] === '#') ende--
+  titel = titel.slice(0, ende).trimEnd()
+  return { ebene: treffer[1]!.length, titel }
+}
+
 export function liesAbschnitte(zeilen: readonly string[]): Abschnitt[] {
   const abschnitte = zeilen.flatMap((z, i): Abschnitt[] => {
-    const treffer = /^(#{1,6})\s+(.*?)\s*#*$/.exec(z)
-    return treffer ? [{ titel: treffer[2]!, ebene: treffer[1]!.length, von: i + 1, bis: zeilen.length }] : []
+    const u = ueberschriftAus(z)
+    return u ? [{ titel: u.titel, ebene: u.ebene, von: i + 1, bis: zeilen.length }] : []
   })
   abschnitte.forEach((a, i) => {
     const naechster = abschnitte.slice(i + 1).find((b) => b.ebene <= a.ebene)

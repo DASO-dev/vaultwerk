@@ -187,15 +187,17 @@
 
 .dateikopf {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  justify-content: flex-end;
+  gap: 6px 12px;
   min-height: 46px;
-  padding: 0 10px 0 20px;
+  padding: 6px 10px 6px 20px;
   font-size: 13px;
 }
 
 .dateikopf > span:first-child {
-  flex: 1;
+  flex: 1 1 60px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -628,7 +630,7 @@
 }
 
 .ansicht .cm-content {
-  min-height: 40vh;
+  min-height: 70vh;
   caret-color: var(--akzent);
 }
 
@@ -865,4 +867,161 @@ input.feld {
 
 .sicherung-weg {
   color: var(--mittel);
+}
+
+/* Notiz mit Konflikt oder Speicherfehler, auch wenn man gerade woanders ist */
+.haengt {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  right: 24px;
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: min(15px, var(--ecke));
+  background: var(--unsicher);
+  color: var(--grund);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Kästen: eine Farbe je Art, die Namen stehen im Text */
+.ansicht .nl-callout-note,
+.ansicht .nl-callout-abstract,
+.ansicht .nl-callout-info,
+.ansicht .nl-callout-todo {
+  --ton: var(--akzent);
+}
+
+.ansicht .nl-callout-tip,
+.ansicht .nl-callout-success {
+  --ton: var(--sicher);
+}
+
+.ansicht .nl-callout-question {
+  --ton: var(--mittel);
+}
+
+.ansicht .nl-callout-failure,
+.ansicht .nl-callout-danger,
+.ansicht .nl-callout-bug {
+  --ton: var(--unsicher);
+}
+
+.ansicht .nl-callout-titel {
+  color: var(--ton);
+}
+
+.nl-klappe {
+  margin-left: 8px;
+  cursor: pointer;
+}
+
+.nl-markiert {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--mittel) 30%, transparent);
+}
+
+.nl-kommentar {
+  color: var(--text-leise);
+  font-style: italic;
+}
+
+.nl-tag {
+  color: var(--akzent);
+}
+
+.nl-fussnote {
+  color: var(--text-leise);
+  font-size: 0.8em;
+  vertical-align: super;
+}
+
+/* Suche in der Notiz */
+.nl-fund {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--mittel) 38%, transparent);
+}
+
+.nl-fund-hier {
+  outline: 2px solid var(--mittel);
+}
+
+.ansicht .cm-panels {
+  z-index: 4;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.notizsuche {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid var(--linie);
+  border-radius: min(12px, var(--ecke));
+  background: var(--grund);
+  font-size: 13px;
+}
+
+.notizsuche input {
+  flex: 1;
+  min-width: 60px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--linie);
+  border-radius: var(--radius-klein);
+  background: var(--blatt);
+  color: inherit;
+  font: inherit;
+}
+
+/* Wo die Notiz erwähnt wird */
+.rueckverweise {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linie);
+}
+
+.rueckverweise h2 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rueckverweise ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rueckverweise li button {
+  display: grid;
+  gap: 1px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radius-klein);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+
+.rueckverweise li button:hover {
+  background: var(--hebung);
+}
+
+.rueckverweise li span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.graph-fehlt {
+  font-size: 12px;
 }

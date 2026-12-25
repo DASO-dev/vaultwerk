@@ -3,6 +3,8 @@ import { setzeHaken, type Haken } from '../shared/aufgaben'
 import { aufbau, setzeAufbau, type Aufbau } from '../shared/aufbau'
 import { pluginstaende, setzePluginstaende, type Pluginstaende } from '../shared/plugins'
 import { t } from '../shared/sprache'
+import { setzeTagesangaben, tagesangaben, type Tagesangaben } from '../shared/tagesformat'
+import { liesTagesangaben } from './vault/tagesangaben'
 import type { Ablage } from './vault/ablage'
 import { erfasse, warteAufZugriff } from './vault/bestand'
 
@@ -21,8 +23,9 @@ export interface Vaultort {
  * Rechnet kurz mit dem Aufbau eines anderen Vaults. Danach gilt wieder der offene. tu darf nicht warten, sonst sähe
  * anderer Code dazwischen den falschen Aufbau.
  */
-function mit<T>(ort: Vaultort, tu: () => T): T {
-  const [a, p] = [aufbau(), pluginstaende()]
+function mit<T>(ort: Vaultort, angaben: Tagesangaben, tu: () => T): T {
+  const [a, p, g] = [aufbau(), pluginstaende(), tagesangaben()]
+  setzeTagesangaben(angaben)
   setzeAufbau(ort.aufbau)
   setzePluginstaende(ort.plugins)
   try {
@@ -30,6 +33,7 @@ function mit<T>(ort: Vaultort, tu: () => T): T {
   } finally {
     setzeAufbau(a)
     setzePluginstaende(p)
+    setzeTagesangaben(g)
   }
 }
 
@@ -46,10 +50,11 @@ export class AlleVaults {
 
   private async liesEinen(ort: Vaultort, heute: string): Promise<Vaultueberblick> {
     const { id, name, aktiv } = ort
-    const leer = { id, name, aktiv, fehler: '', weitermachen: null, gruppen: [], projekte: [], termine: [] }
+    const leer = { id, name, aktiv, fehler: '', weitermachen: null, ueberfaellig: [], gruppen: [], aeltere: [], projekte: [], termine: [] }
     try {
       const eintraege = await warteAufZugriff(() => erfasse(ort.pfad))
-      const gebraucht = mit(ort, () => eintraege.filter((e) => e.art === 'notiz' && brauchtUeberblick(e.pfad)))
+      const angaben = await liesTagesangaben(ort.pfad)
+      const gebraucht = mit(ort, angaben, () => eintraege.filter((e) => e.art === 'notiz' && brauchtUeberblick(e.pfad)))
       const texte = new Map<string, string>()
       await Promise.all(
         gebraucht.map(async (e) => {
@@ -62,7 +67,7 @@ export class AlleVaults {
           texte.set(e.pfad, text)
         })
       )
-      return { ...leer, ...mit(ort, () => baueUeberblick(texte, eintraege, heute)) }
+      return { ...leer, ...mit(ort, angaben, () => baueUeberblick(texte, eintraege, heute)) }
     } catch {
       return { ...leer, fehler: t('alle.nichtLesbar') }
     }

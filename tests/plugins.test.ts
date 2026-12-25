@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import '../src/plugins'
 import { pruefung } from '../src/plugins/ausbildung/auftrag'
 import { Pluginablage } from '../src/main/pluginstaende'
-import { aktivePlugins, liesPluginstaende, passendePlugins, passtZuFeld, PLUGIN_ID, plugins, pluginwert, registriere, setzePluginstaende } from '../src/shared/plugins'
+import { aktivePlugins, bibliotheksplugins, liesPluginstaende, passendePlugins, passtZuFeld, PLUGIN_ID, plugins, pluginwert, registriere, setzePluginstaende } from '../src/shared/plugins'
 import { setzeAufbau, STANDARD } from '../src/shared/aufbau'
 import { eintragName, moeglicheReiter } from '../src/shared/seitenleiste'
 import { setzeSprache } from '../src/shared/sprache'
@@ -31,14 +31,33 @@ describe('Plugins', () => {
     expect([da(), aktivePlugins()]).toEqual([false, []])
   })
 
-  it('erscheinen nur, wenn der Vault ihren Ordner hat', () => {
+  it('erscheinen nur, wenn der Vault ihren Ordner hat oder jemand sie geholt hat', () => {
     const da = (hat: (o: string) => boolean): string[] => passendePlugins(hat).map((p) => p.id)
     expect(da(() => true)).toContain('ausbildung')
     expect(da(() => false)).toEqual([])
-    // Beim Einrichten ohne Ordner für Bereiche. Auch von Hand eingeschaltet bleibt es weg.
     setzeAufbau({ ...STANDARD, bereiche: '' })
-    setzePluginstaende({ ausbildung: { an: true } })
     expect(da(() => true)).toEqual([])
+    // Aus der Bibliothek geholt: Reiter und Karte sind da und erklären, was fehlt.
+    setzePluginstaende({ ausbildung: { an: true } })
+    expect([da(() => false), moeglicheReiter(() => false).includes('plugin:ausbildung')]).toEqual([['ausbildung'], true])
+  })
+
+  it('aus der Bibliothek lassen sich holen und zurücklegen, die Einstellungen bleiben', () => {
+    const datei = join(mkdtempSync(join(tmpdir(), 'plugins-')), 'plugins.json')
+    const a = new Pluginablage(datei)
+    const hat = (): boolean => true
+    const da = (): boolean[] => [passendePlugins(hat).some((p) => p.id === 'ausbildung'), moeglicheReiter(hat).includes('plugin:ausbildung'), aktivePlugins().some((p) => p.id === 'ausbildung')]
+    expect(bibliotheksplugins().map((p) => p.id)).toEqual(['ausbildung'])
+    // Wer den Ordner schon hat, merkt von der Änderung nichts.
+    expect(da()).toEqual([true, true, true])
+    a.setzeWert('ausbildung', 'pruefung', '2027-03-17')
+    expect([a.legeZurueck('ausbildung'), a.legeZurueck('fremd')]).toEqual([true, false])
+    expect(da()).toEqual([false, false, false])
+    // Auch nach einem Neustart
+    new Pluginablage(datei)
+    expect(da()).toEqual([false, false, false])
+    new Pluginablage(datei).schalte('ausbildung', true)
+    expect([da(), pluginwert('ausbildung', 'pruefung')]).toEqual([[true, true, true], '2027-03-17'])
   })
 
   it('kommen ohne Prüfungstermin aus', () => {

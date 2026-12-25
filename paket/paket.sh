@@ -17,8 +17,8 @@ cp paket/symbol.icns "$INHALT/Resources/symbol.icns"
 mkdir "$INHALT/Resources/app"
 cp package.json "$INHALT/Resources/app/"
 ditto out "$INHALT/Resources/app/out"
-ditto bibliothek "$INHALT/Resources/bibliothek"
-rm -f "$INHALT/Resources/bibliothek/baue.mts"
+ditto library "$INHALT/Resources/library"
+rm -f "$INHALT/Resources/library/build.mts" "$INHALT/Resources/library/README.md"
 node paket/lizenzen.mts "$INHALT/Resources/lizenzen"
 
 # Ohne diese Angabe liefen die Helfer nur ab der macOS-Version, auf der gebaut wird.
@@ -49,6 +49,8 @@ for eintrag in ElectronAsarIntegrity NSAppTransportSecurity NSAudioCaptureUsageD
   NSCameraUsageDescription NSMicrophoneUsageDescription; do
   plutil -remove "$eintrag" "$PLIST"
 done
+
+node paket/schalter.mts "$INHALT/Frameworks/Electron Framework.framework/Versions/A/Electron Framework"
 
 codesign --force --sign - "$INHALT/Resources/kalender"
 codesign --force --sign - "$INHALT/Resources/erinnerung"

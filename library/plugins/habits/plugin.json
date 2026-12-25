@@ -1,0 +1,18 @@
+{
+  "id": "habits",
+  "name": {
+    "en": "Habits",
+    "de": "Gewohnheiten"
+  },
+  "description": {
+    "en": "Tick off what you want to do every day and see how long you have kept it up.",
+    "de": "Hake ab, was du täglich tun willst, und sieh, wie lange du schon dranbleibst."
+  },
+  "version": "1.0.0",
+  "author": "DASO",
+  "icon": "serie",
+  "category": "focus",
+  "minApp": "1.26.0",
+  "permissions": [],
+  "settings": []
+}

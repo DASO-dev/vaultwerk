@@ -4,6 +4,7 @@ import {
   baueEbene,
   baueNetz,
   istVoll,
+  nichtDabei,
   ordneAn,
   spaltenVon,
   type Ebene,
@@ -17,6 +18,7 @@ import {
 import { ergaenzeLink } from '../../../../shared/heute'
 import { anzeigename, dateiname } from '../../../../shared/pfad'
 import { vorTagen } from '../../../../shared/zeit'
+import { Fehlende } from '../../bausteine/Fehlende'
 import { KeinVault } from '../../bausteine/KeinVault'
 import type { Oeffne } from '../../bausteine/Quelle'
 import { Symbol } from '../../bausteine/Symbol'
@@ -75,6 +77,7 @@ export function Graph({ vault, zeit, oeffne, melde }: Eigenschaften) {
     () => texte && baueNetz(texte, (p) => nachPfad.get(p)?.geaendert ?? 0, kontext.aufloesen),
     [texte, nachPfad, kontext]
   )
+  const fehlt = useMemo(() => (netz && texte ? nichtDabei(texte.keys(), (p) => netz.notizen.has(p)) : []), [netz, texte])
   const [pfad, setPfad] = useState('')
   const ebene = useMemo(() => netz && baueEbene(netz, pfad), [netz, pfad])
   const [gewaehlt, setGewaehlt] = useState('')
@@ -219,6 +222,7 @@ export function Graph({ vault, zeit, oeffne, melde }: Eigenschaften) {
       )}
 
       <aside className="graph-seite" aria-live="polite" hidden={leer || ansicht === 'gehirn'}>
+        {uebersicht && !wahl && !kante && !vorschlag && <Fehlende fehlt={fehlt} />}
         {wahl ? (
           <Themenseite k={wahl} ebene={ebene} jetzt={jetzt} waehle={setGewaehlt} betrete={gehe} oeffne={oeffne} />
         ) : kante ? (

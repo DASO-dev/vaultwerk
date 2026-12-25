@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -78,7 +78,7 @@ describe('Hinzufügen', () => {
     expect((await s.fuegeHinzu(code(), inhalt)).art).toBe('fehler')
     expect(readFileSync(join(code(), '.claude/skills/probe/hilfe/mehr.md'), 'utf8')).toBe('Mehr')
     expect(readdirSync(join(code(), '.claude/skills'))).toEqual(['probe'])
-    expect((await s.liste(code()))[0]).toEqual({ name: 'probe', beschreibung: 'Macht etwas.', ort: 'projekt', an: true, vonHier: true })
+    expect((await s.liste(code()))[0]).toEqual({ name: 'probe', beschreibung: 'Macht etwas.', ort: 'projekt', quelle: '', an: true, vonHier: true })
     expect((await s.entferne(null, 'deutsch')).art).toBe('fehler')
     expect(await s.entferne(code(), 'probe')).toEqual({ art: 'gut' })
     expect([weg, existsSync(join(code(), '.claude/skills/probe')), existsSync(join(o, 'claude/skills/deutsch'))]).toEqual([[join(code(), '.claude/skills/probe')], false, true])
@@ -97,5 +97,43 @@ describe('Hinzufügen', () => {
       expect((await s.fuegeHinzu(code(), { name: 'x', beschreibung: '', dateien: [{ pfad: 'SKILL.md', text: '' }, { pfad, text: '' }] })).art, pfad).toBe('fehler')
     }
     expect(existsSync(join(code(), '.claude'))).toBe(false)
+  })
+})
+
+describe('Schon vorhandene', () => {
+  const plugins = (wert: object): void => lege('claude/plugins/installed_plugins.json', JSON.stringify({ version: 2, plugins: wert }))
+  const ort = (p: string): string => join(o, 'claude/plugins/cache', p)
+  const stand = async (c: string | null) => (await baue().liste(c)).filter((x) => x.ort === 'plugin' || x.ort === 'konto').map((x) => [x.quelle, x.name, x.an])
+
+  it('erkennt Skills aus Plugins von Claude Code und ob das Plugin an ist', async () => {
+    lege('claude/plugins/cache/expo/1/skills/router/SKILL.md')
+    lege('claude/plugins/cache/expo/1/skills/ohne/README.md')
+    lege('claude/plugins/cache/expo/1/mehr/extra/SKILL.md')
+    lege('claude/plugins/cache/expo/1/.claude-plugin/plugin.json', '{"name":"expo","skills":["./mehr/","../../../../../geheim"]}')
+    lege('claude/plugins/cache/nur/1/skills/dort/SKILL.md')
+    lege('geheim/boese/SKILL.md')
+    lege('claude/settings.json', '{"enabledPlugins":{"expo@laden":true,"nur@laden":false}}')
+    plugins({ 'expo@laden': [{ scope: 'user', installPath: ort('expo/1') }], 'nur@laden': [{ scope: 'project', projectPath: code(), installPath: ort('nur/1') }], 'fremd@x': [{ scope: 'user', installPath: join(o, 'geheim') }], 'kaputt@x': 5 })
+    expect(await stand(null)).toEqual([['expo', 'extra', true], ['expo', 'router', true]])
+    lege('code/.claude/settings.json', '{"enabledPlugins":{"nur@laden":true,"expo@laden":false}}')
+    expect(await stand(code())).toEqual([['expo', 'extra', false], ['expo', 'router', false], ['nur', 'dort', true]])
+    expect((await baue().lies(null, 'router', 'plugin', 'expo')).dateien).toEqual([{ pfad: 'SKILL.md', text: SKILL }])
+    await expect(baue().lies(null, 'router', 'plugin', 'anders')).rejects.toThrow()
+  })
+
+  it('erkennt die vom Konto bei claude.ai und nimmt den neuesten Abgleich', async () => {
+    lege('claude/skills/synced/alt/pdf/SKILL.md')
+    lege('claude/skills/synced/neu/docx/SKILL.md')
+    lege('claude/skills/synced/.bucket-neu/x/SKILL.md')
+    utimesSync(join(o, 'claude/skills/synced/alt'), 1, 1)
+    expect(await stand(null)).toEqual([['', 'docx', true]])
+    expect((await baue().liste(null)).filter((x) => x.ort === 'alle').map((x) => x.name)).toEqual(['deutsch', 'englisch'])
+    expect((await baue().entferne(null, 'docx')).art).toBe('fehler')
+  })
+
+  it('kommt ohne Claude Code oder mit beschädigten Dateien aus', async () => {
+    lege('claude/plugins/installed_plugins.json', '{ kaputt')
+    expect(await stand(code())).toEqual([])
+    expect(await new Skills({ claude: join(o, 'nirgends'), fach: new Ablagefach(join(o, 'e.json')), papierkorb: () => Promise.resolve() }).liste(null)).toEqual([])
   })
 })

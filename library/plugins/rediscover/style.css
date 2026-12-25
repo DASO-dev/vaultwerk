@@ -1,0 +1,43 @@
+#app {
+  display: grid;
+  gap: 18px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.card p {
+  overflow-wrap: anywhere;
+}
+
+.card h2 {
+  margin-bottom: 2px;
+}
+
+.card .tools {
+  gap: 16px;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.link {
+  height: auto;
+  padding: 3px 0;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+}
+
+.link:hover {
+  color: var(--vw-accent);
+}

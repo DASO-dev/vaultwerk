@@ -48,11 +48,18 @@ export async function findeOrdner(code: string, heim = homedir()): Promise<strin
 export async function liesGit(ordner: string): Promise<Gitstand | null> {
   const programm = await findeGit()
   if (!programm) return null
-  const git = (...befehl: string[]): Promise<string> => rufeGit(programm, ordner, ...befehl)
+  /**
+   * In .git/config eines kopierten Ordners können Filter stehen, das sind Programme, die git beim Vergleichen startet.
+   * Das Lesen der Einstellungen startet noch nichts. Jeder Filter von dort wird danach ausgeschaltet.
+   */
+  const eigene = await rufeGit(programm, ordner, 'config', '--local', '--includes', '--name-only', '--get-regexp', '^filter\\.').catch(() => '')
+  const filter = [...new Set(eigene.split('\n').flatMap((z) => /^(filter\..+)\.[^.]+$/.exec(z.trim())?.[1] ?? []))]
+  const aus = ['core.hooksPath=/dev/null', ...filter.flatMap((f) => [`${f}.clean=`, `${f}.smudge=`, `${f}.process=`, `${f}.required=false`])].flatMap((x) => ['-c', x])
+  const git = (...befehl: string[]): Promise<string> => rufeGit(programm, ordner, ...aus, ...befehl)
   try {
     const [zweig, status, log] = await Promise.all([
       git('branch', '--show-current'),
-      git('status', '--porcelain'),
+      git('status', '--porcelain', '--ignore-submodules=all'),
       // Ohne ersten Commit schlägt log fehl.
       git('log', '-5', '--no-show-signature', '--format=%h%x1f%cI%x1f%s').catch(() => '')
     ])
@@ -93,6 +100,8 @@ export function claudeSkript(ordner: string, sitzung = ''): string {
   const sicher = alsText(ordner)
   return `#!/bin/zsh -il
 cd -- ${sicher} || exit 1
+# Direkt nach dem Installieren kennt die Shell den Ordner von Claude Code oft noch nicht.
+path+=(~/.local/bin /opt/homebrew/bin /usr/local/bin)
 clear
 if command -v claude >/dev/null; then
   claude${sitzung && ` --resume ${sitzung}`}
@@ -102,6 +111,8 @@ fi
 exec /bin/zsh -il
 `
 }
+
+export const zeigeTerminal = async (): Promise<void> => void (await fuehreAus('/usr/bin/open', ['-a', 'Terminal']))
 
 export async function oeffneTerminal(ordner: string, ablage: string, sitzung = ''): Promise<void> {
   await mkdir(ablage, { recursive: true })

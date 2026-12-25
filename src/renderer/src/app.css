@@ -48,6 +48,7 @@ select {
 
 .fenster {
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   grid-template-columns: 216px minmax(0, 1fr);
   height: 100%;
 }
@@ -98,6 +99,8 @@ select {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  /* Nie höher als das Fenster, sonst rollt darin nichts. */
+  min-height: 0;
   padding: 56px 12px 14px;
   background: var(--leiste);
   -webkit-app-region: drag;
@@ -224,6 +227,23 @@ dialog {
 .leiste nav {
   display: grid;
   gap: 2px;
+}
+
+/* Viele Plugins: nur dieser Teil rollt, Suche und Einstellungen bleiben unten stehen. */
+[data-menue='left'] .leiste nav,
+[data-menue='icons'] .leiste nav {
+  flex: 0 1 auto;
+  align-content: start;
+  min-height: 74px;
+}
+
+[data-menue='left'] .leiste nav[data-voll],
+[data-menue='icons'] .leiste nav[data-voll] {
+  overflow: hidden auto;
+}
+
+.leiste-unten {
+  flex: none;
 }
 
 .reiter {
@@ -393,6 +413,18 @@ dialog {
 .abhaken input:focus-visible + .kreis {
   outline: 2px solid var(--akzent);
   outline-offset: 2px;
+}
+
+/* Mit Auswahl hakt nur der Kreis ab, der Text wählt aus. */
+.abhaken[data-wahl] input {
+  right: auto;
+  width: 26px;
+}
+
+.abhaken[data-wahl] .abhaken-text {
+  position: relative;
+  flex: 1;
+  cursor: pointer;
 }
 
 .abhaken input:checked ~ .abhaken-text {
@@ -760,6 +792,17 @@ dialog {
   text-align: left;
 }
 
+/* Die Schrift bleibt klein, die Fläche zum Klicken reicht darüber hinaus. */
+.quelle {
+  position: relative;
+}
+
+.quelle::after {
+  content: '';
+  position: absolute;
+  inset: -4px -2px;
+}
+
 .quelle:hover,
 .mehr:hover {
   color: var(--akzent);
@@ -793,6 +836,23 @@ dialog {
   color: var(--text-leise);
   font-size: 13px;
   font-weight: 600;
+}
+
+.ueberfaellig {
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--linie);
+}
+
+.ueberfaellig > h3 {
+  margin-bottom: 6px;
+  color: var(--unsicher);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.ueberfaellig > p {
+  margin: 0 0 6px;
 }
 
 .aeltere .gruppe {
@@ -1141,6 +1201,8 @@ dialog {
   max-width: 68ch;
   margin-top: 8px;
   text-wrap: pretty;
+  /* Eigene Zeilen aus der Notiz bleiben eigene Zeilen. */
+  white-space: pre-line;
 }
 
 .schnellstart {

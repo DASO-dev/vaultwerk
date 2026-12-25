@@ -34,7 +34,8 @@ const CSP = [
   "connect-src 'self'",
   "form-action 'none'",
   "base-uri 'none'",
-  "frame-ancestors 'none'"
+  "frame-ancestors 'none'",
+  "webrtc 'block'"
 ].join('; ')
 
 const seite = (m: Manifest): string => `<!doctype html>

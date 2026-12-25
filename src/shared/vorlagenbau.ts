@@ -5,7 +5,7 @@ import { bedeutet, muster, notizsprache, wort } from './notizwoerter'
 import { anweisungIn } from './sprache'
 import { normal } from './pfad'
 import { liesNotiz } from './heute'
-import { platzhalterwort, projektkopf } from './vorlagen'
+import { claudeRegeln, platzhalterwort, projektkopf } from './vorlagen'
 
 /**
  * Baut den Text einer Projektvorlage, aus einem bestehenden Projekt oder aus einem Fragebogen. Den Text schreibt immer
@@ -181,14 +181,13 @@ const alsEtikett = (text: string): string => text.replace(/[?!.:]+$/, '').replac
 
 const zielabschnitt = (): string[] => [`## ${wort('notiz.ziel')}`, `{{${platzhalterwort('ZIEL')}}}`]
 
-const claudeRegeln = (): string =>
-  `# {{NAME}}\n\n{{${platzhalterwort('ZIEL')}}}\n\n${wort('vorlage.claudeRegeln')}\n- ${wort('vorlage.nieCommitten')}: ${wort('vorlage.erzeugteOrdner')}`
-
 /** Setzt die Vorlage aus fertigen Teilen zusammen. notiz enthält schon alle Platzhalter. */
-function baueText(name: string, beschreibung: string, fragen: [string, string, string][], notiz: string, code: Codewahl): string {
+function baueText(name: string, beschreibung: string, fragen: [string, string, string][], roh: string, code: Codewahl, jaZuerst = false): string {
   const [ja, nein] = [wort('vorlage.ja'), wort('vorlage.nein')]
   const alle = [[wort('vorlage.frageName'), 'NAME', wort('vorlage.text')], [wort('vorlage.frageZiel'), platzhalterwort('ZIEL'), wort('vorlage.text')], ...fragen]
-  if (code !== 'nein') alle.push([wort('vorlage.frageCode'), 'CODE', (code === 'ja' ? [ja, nein] : [nein, ja]).join(', ')])
+  // Steht schon fest, dass Code dazugehört, wird nicht noch einmal gefragt. Die Zeile code: genügt.
+  if (code === 'frage') alle.push([wort('vorlage.frageCode'), 'CODE', (jaZuerst ? [ja, nein] : [nein, ja]).join(', ')])
+  const notiz = code === 'ja' ? roh.replace(/^(---\n[\s\S]*?\n)---\n/, '$1code: {{KENNUNG}}\n---\n') : roh
   // Der Zaun muss länger sein als alles, was in der Notiz vorkommt.
   const laengster = Math.max(3, ...[...notiz.matchAll(/`{3,}/g)].map((t) => t[0].length))
   const zaun = '`'.repeat(laengster + 1)
@@ -206,7 +205,7 @@ ${beschreibung}
 | ${wort('vorlage.frage')} | ${wort('vorlage.platzhalter')} | ${wort('vorlage.antwort')} |
 |---|---|---|
 ${alle.map(([text, p, antwort]) => `| ${text} | \`{{${p}}}\` | ${antwort} |`).join('\n')}
-${code === 'nein' ? '' : `\n## ${wort('vorlage.bedingungen')}\n\n| ${wort('vorlage.frage')} | ${wort('vorlage.antwort')} | ${wort('vorlage.wirkung')} | ${wort('vorlage.betrifft')} |\n|---|---|---|---|\n| \`{{CODE}}\` | ${ja} | ${wort('vorlage.codeAnlegen')} | |\n`}
+${code !== 'frage' ? '' : `\n## ${wort('vorlage.bedingungen')}\n\n| ${wort('vorlage.frage')} | ${wort('vorlage.antwort')} | ${wort('vorlage.wirkung')} | ${wort('vorlage.betrifft')} |\n|---|---|---|---|\n| \`{{CODE}}\` | ${ja} | ${wort('vorlage.codeAnlegen')} | |\n`}
 ## ${wort('vorlage.projektnotiz')}
 
 ${zaun}markdown
@@ -297,7 +296,7 @@ export function vorlageAusProjekt(notiz: string, projekt: string, name: string):
   const anfang = [...(titelDa ? [] : ['# {{NAME}}', '']), ...(zielDa ? [] : [...zielabschnitt(), ''])]
   // Fehlt das Ziel, kommt es direkt hinter den Titel.
   const ganz = titelDa && !zielDa ? rumpf.replace('# {{NAME}}', `# {{NAME}}\n\n${zielabschnitt().join('\n')}`) : [...anfang, rumpf].join('\n')
-  return baueText(name, wort('vorlage.aufgebautWie', { name: zeile(projekt, 80) }), fragen, [...kopf, ganz].join('\n'), hatCode ? 'ja' : 'nein')
+  return baueText(name, wort('vorlage.aufgebautWie', { name: zeile(projekt, 80) }), fragen, [...kopf, ganz].join('\n'), hatCode ? 'frage' : 'nein', true)
 }
 
 export const kannVorlageSein = istProjekt

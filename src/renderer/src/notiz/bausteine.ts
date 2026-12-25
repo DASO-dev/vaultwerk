@@ -111,8 +111,9 @@ export class Einbettung extends WidgetType {
       bild.className = 'nl-bild'
       bild.alt = anzeigename(treffer.pfad)
       bild.src = bildadresse(treffer.pfad, this.kontext.stand(treffer.pfad))
-      // Obsidian: ![[Bild.png|300]] legt die Breite fest
-      if (/^\d+$/.test(text)) bild.style.width = `${text}px`
+      // Obsidian: ![[Bild.png|300]] oder |300x200 legt die Größe fest, das Verhältnis bleibt hier immer gleich
+      const breite = /^(\d+)(?:x\d+)?$/.exec(text)?.[1]
+      if (breite) bild.style.width = `${breite}px`
       return bild
     }
     const karte = element('a', treffer.art === 'fehlt' ? 'nl-karte nl-fehlt' : 'nl-karte')
@@ -122,6 +123,48 @@ export class Einbettung extends WidgetType {
       element('span', '', treffer.art === 'fehlt' ? t('notizansicht.dateiFehlt') : t('allgemein.oeffnen'))
     )
     return karte
+  }
+  override ignoreEvent(): boolean {
+    return false
+  }
+}
+
+/** Bild aus dem Internet. Die App lädt es nicht, sonst wüsste der Server, wann die Notiz offen ist. */
+export class Netzbild extends WidgetType {
+  constructor(
+    readonly url: string,
+    readonly name: string
+  ) {
+    super()
+  }
+  override eq(o: Netzbild): boolean {
+    return o.url === this.url && o.name === this.name
+  }
+  toDOM(): HTMLElement {
+    const karte = element('a', 'nl-karte')
+    karte.dataset['url'] = this.url
+    karte.append(element('strong', '', this.name || this.url), element('span', '', t('notizansicht.netzbild')))
+    return karte
+  }
+  override ignoreEvent(): boolean {
+    return false
+  }
+}
+
+/** Pfeil am Ende eines Kastens, der sich auf- und zuklappen lässt */
+export class Klappe extends WidgetType {
+  constructor(readonly zu: boolean) {
+    super()
+  }
+  override eq(o: Klappe): boolean {
+    return o.zu === this.zu
+  }
+  toDOM(): HTMLElement {
+    const k = element('span', 'nl-klappe', this.zu ? '▸' : '▾')
+    k.setAttribute('role', 'button')
+    k.setAttribute('aria-expanded', String(!this.zu))
+    k.title = t(this.zu ? 'notizen.ausklappen' : 'notizen.einklappen')
+    return k
   }
   override ignoreEvent(): boolean {
     return false

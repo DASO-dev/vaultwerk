@@ -20,7 +20,7 @@ describe('Themes', () => {
   })
 
   it('sind mitgeliefert, heißen wie ihre Datei und sind gut lesbar', () => {
-    const dateien = readdirSync(join(__dirname, '../bibliothek/themes')).map((n) => n.replace('.json', '')).sort()
+    const dateien = readdirSync(join(__dirname, '../library/themes')).map((n) => n.replace('.json', '')).sort()
     expect(mitgelieferteThemes().map((x) => x.id).sort()).toEqual(dateien)
     for (const x of mitgelieferteThemes()) expect(schlechtLesbar(x), x.id).toEqual([])
     expect(schlechtLesbar(gut)).toEqual([])

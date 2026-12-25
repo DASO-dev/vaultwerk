@@ -56,8 +56,8 @@ function lies(pfad: string, text: string): Gelesen {
   }
 }
 
-/** "Anderes Projekt" steht am Ende. */
-const rang = (g: Gelesen): number => (g.vorlage?.typ === 'projekt' ? 1 : 0)
+/** "Anderes Projekt" steht am Ende, danach kommt nur noch, was sich nicht verwenden lässt. */
+const rang = (g: Gelesen): number => (g.fehler ? 2 : g.vorlage?.typ === 'projekt' ? 1 : 0)
 
 export function NeuesProjekt({ vault, zeit, fertig, abbrechen, baueVorlage }: Eigenschaften) {
   const texte = useTexte(vault, istVorlage)
@@ -226,7 +226,7 @@ export function NeuesProjekt({ vault, zeit, fertig, abbrechen, baueVorlage }: Ei
           <Feld
             key={f.name}
             frage={f}
-            wert={antworten[f.name] ?? ''}
+            wert={antworten[f.name] ?? (f.art === 'auswahl' ? f.sonst : '')}
             zuerst={i === 0}
             fehler={fehlerVon(f)}
             setze={(wert) => merke({ pfad, antworten: { ...antworten, [f.name]: wert } })}

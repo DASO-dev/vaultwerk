@@ -1,0 +1,21 @@
+{
+  "id": "broken-links",
+  "name": {
+    "en": "Broken links",
+    "de": "Tote Links"
+  },
+  "description": {
+    "en": "Finds links to notes that do not exist, and can create the missing note.",
+    "de": "Findet Links auf Notizen, die es nicht gibt, und legt die fehlende auf Wunsch an."
+  },
+  "version": "1.0.0",
+  "author": "DASO",
+  "icon": "kette",
+  "category": "care",
+  "minApp": "1.26.0",
+  "permissions": [
+    "notes.read",
+    "notes.write"
+  ],
+  "settings": []
+}

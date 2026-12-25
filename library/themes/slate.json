@@ -1,0 +1,30 @@
+{
+  "id": "slate",
+  "name": "Slate",
+  "author": "DASO",
+  "version": "1.0.0",
+  "light": {
+    "accent": "#3d4f66",
+    "text": "#1a1f26",
+    "background": "#eceef1",
+    "glow1": "#dde2e8",
+    "glow2": "#e4e6ea",
+    "card": "#ffffff",
+    "project": "#3d4f66",
+    "area": "#87506d",
+    "knowledge": "#75661f"
+  },
+  "dark": {
+    "accent": "#a9bdd6",
+    "text": "#eceff3",
+    "background": "#14161a",
+    "glow1": "#242a33",
+    "glow2": "#1e2227",
+    "card": "#2c3037",
+    "project": "#9db3cf",
+    "area": "#cf9ab6",
+    "knowledge": "#c5b065"
+  },
+  "radius": 10,
+  "glass": 80
+}

@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
 import { aufbau, istTagebuch, tagesdatum } from '../../../shared/aufbau'
-import { ordnerVon } from '../../../shared/pfad'
+import { dateiname, ordnerVon } from '../../../shared/pfad'
 import { t } from '../../../shared/sprache'
 import { pruefeName } from '../../../shared/vorlagen'
 import type { Vault } from '../zustand/vault'
@@ -9,20 +9,23 @@ interface Eigenschaften {
   vault: Vault
   /** Geöffnete Notiz. Die neue kommt in denselben Ordner, sonst in die Inbox. */
   neben: string
+  /** Ziel eines Links, den es noch nicht gibt, auch mit Ordner davor */
+  vorschlag?: string
   fertig: (pfad: string) => void
   schliesse: () => void
 }
 
 /** Neue, leere Notiz mit Namen und Ordner. Vorhandenes wird nie überschrieben. */
-export function NeueNotiz({ vault, neben, fertig, schliesse }: Eigenschaften) {
+export function NeueNotiz({ vault, neben, vorschlag = '', fertig, schliesse }: Eigenschaften) {
   const dialog = useRef<HTMLDialogElement>(null)
   const id = useId()
   const ordner = useMemo(
     () => vault.eintraege.filter((e) => e.art === 'ordner').map((e) => e.pfad).sort((a, b) => a.localeCompare(b, 'de', { numeric: true })),
     [vault.eintraege]
   )
-  const [name, setName] = useState('')
+  const [name, setName] = useState(() => dateiname(vorschlag).replace(/\.md$/i, ''))
   const [ziel, setZiel] = useState(() => {
+    if (ordnerVon(vorschlag) && vault.nachPfad.has(ordnerVon(vorschlag))) return ordnerVon(vorschlag)
     // Neben einer Tagesnotiz oder im Tagebuch wäre eine freie Notiz falsch.
     const hier = neben && !tagesdatum(neben) && !istTagebuch(neben) ? ordnerVon(neben) : aufbau().inbox
     return vault.nachPfad.has(hier) ? hier : ''

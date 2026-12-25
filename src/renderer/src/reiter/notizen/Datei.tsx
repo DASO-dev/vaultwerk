@@ -10,6 +10,7 @@ import { dokumente, useStand } from '../../zustand/dokumente'
 import type { Ort } from '../../zustand/tabs'
 import type { Vault } from '../../zustand/vault'
 import { Kopfdaten } from './Kopfdaten'
+import { Rueckverweise } from './Rueckverweise'
 import { Konflikt } from './Konflikt'
 import { Staende } from './Staende'
 
@@ -29,6 +30,12 @@ export function Datei({ ort, vault, beiLink, oeffne: zeige }: Eigenschaften & { 
   const art = dateiart(pfad)
   const eintrag = vault.nachPfad.get(pfad)
   const version = eintrag ? `${eintrag.geaendert}:${eintrag.groesse}` : 'fehlt'
+  // Beim Umbenennen bleiben Zeit und Größe gleich. So findet sich der neue Name.
+  const letzter = useRef(eintrag)
+  if (eintrag) letzter.current = eintrag
+  const war = letzter.current
+  const jetzt = !eintrag && war && war.groesse > 0 ? vault.eintraege.filter((e) => e.art === war.art && e.geaendert === war.geaendert && e.groesse === war.groesse) : []
+  const neuerPfad = jetzt.length === 1 ? jetzt[0]!.pfad : ''
   const inObsidian = art === 'notiz' || art === 'obsidian'
 
   const oeffne = async (): Promise<void> => {
@@ -67,6 +74,8 @@ export function Datei({ ort, vault, beiLink, oeffne: zeige }: Eigenschaften & { 
           vault={vault}
           beiLink={beiLink}
           beiStand={setStand}
+          neuerPfad={neuerPfad}
+          zeige={(p) => zeige({ pfad: p, abschnitt: '' })}
         />
       ) : !eintrag ? (
         <Mitteilung text={vault.laedt ? t('allgemein.liestVault') : t('datei.gibtEsNicht')} />
@@ -115,10 +124,13 @@ interface NotizEigenschaften extends Eigenschaften {
   beiStand: (stand: Stand) => void
   /** Teil der Startseite: ohne Eigenschaften und ohne eigenes Scrollen */
   eingebettet?: boolean
+  /** So heißt die Notiz jetzt, wenn sie woanders umbenannt wurde */
+  neuerPfad?: string
+  zeige?: (pfad: string) => void
 }
 
-export function Notiz({ ort, version, vault, beiLink, beiStand, eingebettet = false }: NotizEigenschaften) {
-  const { pfad, abschnitt } = ort
+export function Notiz({ ort, version, vault, beiLink, beiStand, eingebettet = false, neuerPfad = '', zeige }: NotizEigenschaften) {
+  const { pfad, abschnitt, sprung, suche } = ort
   const [dokument] = useState(() => dokumente.hole(pfad))
   const stand = useStand(dokument)
   const rolle = useRef<HTMLDivElement>(null)
@@ -142,7 +154,17 @@ export function Notiz({ ort, version, vault, beiLink, beiStand, eingebettet = fa
   const eigenschaften = useMemo(() => liesKopf(stand.text).eigenschaften, [stand.text])
 
   if (stand.zustand === 'konflikt') return <Konflikt dokument={dokument} stand={stand} />
-  if (stand.zustand === 'weg') return <Mitteilung text={t('datei.notizWeg')} />
+  if (stand.zustand === 'weg') {
+    if (!neuerPfad || !zeige) return <Mitteilung text={t('datei.notizWeg')} />
+    return (
+      <div className="platzhalter">
+        <p className="leise">{t('datei.umbenannt', { name: anzeigename(neuerPfad) })}</p>
+        <button className="nebenknopf" onClick={() => zeige(neuerPfad)}>
+          {t('allgemein.oeffnen')}
+        </button>
+      </div>
+    )
+  }
   if (stand.zustand === 'laedt') return null
   if (!zeigtText) return <Mitteilung text={t('datei.lesenFehler')} />
   return (
@@ -159,14 +181,19 @@ export function Notiz({ ort, version, vault, beiLink, beiStand, eingebettet = fa
           />
         )}
         <Ansicht
+          pfad={dokument.pfad}
           text={stand.text}
           schreibbar={stand.schreibbar}
           abschnitt={abschnitt}
+          sprung={sprung}
+          suche={suche}
+          allein={!eingebettet}
           kontext={vault.kontext}
           griff={griff}
           beiAenderung={(text) => dokument.tippe(text)}
           beiLink={beiLink}
         />
+        {!eingebettet && zeige && <Rueckverweise pfad={pfad} vault={vault} zeige={zeige} />}
       </div>
     </div>
   )

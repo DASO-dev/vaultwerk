@@ -29,6 +29,7 @@ function Feld({ eigenschaft, schreibbar, setze }: { eigenschaft: Eigenschaft; sc
   const [bearbeitet, setBearbeitet] = useState(false)
   const [eingabe, setEingabe] = useState(text)
   const verworfen = useRef(false)
+  const beginn = useRef(text)
   useEffect(() => {
     if (!bearbeitet) setEingabe(text)
   }, [text, bearbeitet])
@@ -41,7 +42,7 @@ function Feld({ eigenschaft, schreibbar, setze }: { eigenschaft: Eigenschaft; sc
       ))
     : wert || <span className="leise">{t('kopfdaten.leer')}</span>
 
-  if (!schreibbar) return <span className="feld-fest">{anzeige}</span>
+  if (!schreibbar) return <span className="feld-fest" title={eigenschaft.aenderbar ? undefined : t('kopfdaten.inObsidian')}>{anzeige}</span>
   if (!bearbeitet) {
     return (
       <button
@@ -49,6 +50,7 @@ function Feld({ eigenschaft, schreibbar, setze }: { eigenschaft: Eigenschaft; sc
         aria-label={t('kopfdaten.bearbeiten', { name, wert: text || t('kopfdaten.leer') })}
         onClick={() => {
           verworfen.current = false
+          beginn.current = text
           setEingabe(text)
           setBearbeitet(true)
         }}
@@ -71,7 +73,8 @@ function Feld({ eigenschaft, schreibbar, setze }: { eigenschaft: Eigenschaft; sc
         if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur()
       }}
       onBlur={() => {
-        if (!verworfen.current) setze(eingabe)
+        // Ohne eigene Änderung nichts schreiben, sonst ginge zurück, was inzwischen ein anderes Programm geändert hat.
+        if (!verworfen.current && eingabe !== beginn.current) setze(eingabe)
         setBearbeitet(false)
       }}
     />

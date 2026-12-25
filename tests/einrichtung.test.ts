@@ -136,7 +136,7 @@ describe('Fremder Vault im Dashboard', () => {
     const p = baueProjekte(lies(brauchtProjekte), aufloesen)
     const website = p.find((x) => x.name === 'Website')!
     expect(p.map((x) => x.name).sort()).toEqual(['Blog', 'Rezepte', 'Website'])
-    expect(website.ziel).toBe('Neuer Auftritt für den Verein. Mit Kalender.')
+    expect(website.ziel).toBe('Neuer Auftritt für den Verein.\nMit Kalender.')
     expect([website.schritte, website.spaeter, website.offen, website.ausNotizen].map((l) => l.map((a) => a.text))).toEqual([['Texte schreiben', 'Domain'], ['Shop'], ['Logo'], ['Hoster wählen']])
     expect(website.tagebuch).toBe('Projects/Website/Tagebuch')
   })

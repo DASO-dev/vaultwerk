@@ -1,0 +1,30 @@
+{
+  "id": "plum",
+  "name": "Plum",
+  "author": "DASO",
+  "version": "1.0.0",
+  "light": {
+    "accent": "#8a2f74",
+    "text": "#251824",
+    "background": "#f4ecf3",
+    "glow1": "#ecd3e8",
+    "glow2": "#dfd9f0",
+    "card": "#fffbff",
+    "project": "#8a2f74",
+    "area": "#2f6a8a",
+    "knowledge": "#86621a"
+  },
+  "dark": {
+    "accent": "#ea9bd6",
+    "text": "#f4ebf3",
+    "background": "#191219",
+    "glow1": "#3d1f38",
+    "glow2": "#241f3d",
+    "card": "#352a35",
+    "project": "#dd8bc8",
+    "area": "#83bddb",
+    "knowledge": "#cba75a"
+  },
+  "radius": 20,
+  "glass": 60
+}

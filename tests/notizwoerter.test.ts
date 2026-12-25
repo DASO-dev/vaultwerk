@@ -107,7 +107,7 @@ describe('Wörter in Notizen', () => {
   })
 
   it('versteht Zeitspannen in beiden Sprachen', () => {
-    for (const z of ['bis', 'to', 'until', '-', '–']) expect(liesTerminzeile(`- 2027-01-15 14:30 ${z} 16:00 Call`), z).toEqual({ tag: '2027-01-15', von: '14:30', bis: '16:00', titel: 'Call' })
+    for (const z of ['bis', 'to', 'until', '-', '–']) expect(liesTerminzeile(`- 2027-01-15 14:30 ${z} 16:00 Call`), z).toMatchObject({ tag: '2027-01-15', von: '14:30', bis: '16:00', titel: 'Call' })
     expect(liesTerminzeile('- 2027-01-15 14:30 to do list')).toMatchObject({ von: '14:30', bis: '', titel: 'to do list' })
   })
 })

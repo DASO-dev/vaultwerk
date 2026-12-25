@@ -38,12 +38,15 @@ export function Vaultwahl({ melde }: { melde: (hinweis: string) => void }) {
           <small className="leise">{v.gefunden ? v.ort : t('vaultwahl.ordnerFehlt')}</small>
         </span>
       </button>
-      {!v.fest && !v.aktiv && !v.neu && (
+      {!v.aktiv && !v.neu && (
         <button
           className="symbolknopf"
           aria-label={t('vaultwahl.entfernen', { name: v.name })}
           title={t('vaultwahl.entfernenHinweis')}
-          onClick={() => void window.dashboard.entferneVault(v.id).then(setVaults)}
+          onClick={() => void window.dashboard.entferneVault(v.id).then((neu) => {
+            setVaults(neu)
+            window.dispatchEvent(new Event('vaults'))
+          })}
         >
           <Symbol name="kreuz" groesse={13} />
         </button>

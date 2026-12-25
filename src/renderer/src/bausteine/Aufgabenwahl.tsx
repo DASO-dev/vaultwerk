@@ -39,11 +39,13 @@ export function Aufgabenwahl({ gewaehlt, offen, claude, erledige, waehleAlle, sc
   }, [])
   useEffect(() => {
     // Klicks in derselben Liste ändern die Auswahl, erst ein Klick woanders verwirft sie.
+    // Steht eine Rückfrage davor, gehören Klicks und Escape ihr. Auswahl und Text sollen danach noch da sein.
+    const gefragt = (): boolean => !!document.querySelector('dialog[open]')
     const daneben = (e: PointerEvent): void => {
-      if (!kasten.current?.parentElement?.contains(e.target as Element)) schliesse()
+      if (!gefragt() && !kasten.current?.parentElement?.contains(e.target as Element)) schliesse()
     }
     const taste = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') schliesse()
+      if (e.key === 'Escape' && !gefragt()) schliesse()
     }
     window.addEventListener('pointerdown', daneben)
     window.addEventListener('keydown', taste)

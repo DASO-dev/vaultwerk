@@ -6,10 +6,13 @@ import type { Fensterziel, Reiter } from '../../shared/schnittstelle'
 import { istReiter } from '../../shared/seitenleiste'
 import { Auswahl } from './bausteine/Auswahl'
 import { Blitzsuche, merkeGeoeffnet } from './bausteine/Blitzsuche'
-import { Einrichtung, HINWEIS, type Schritt } from './bausteine/Einrichtung'
+import { Einrichtung, type Schritt } from './bausteine/Einrichtung'
+import { HINWEIS } from './zustand/neuladen'
+import { Vertrauensfrage } from './bausteine/Vertrauensfrage'
 import { Einstellungsfenster } from './bausteine/Einstellungsfenster'
 import { Zugriffshinweis } from './bausteine/KeinVault'
 import { NeueNotiz } from './bausteine/NeueNotiz'
+import { schreibeGleich } from './notiz/Ansicht'
 import { Seitenleiste } from './bausteine/Seitenleiste'
 import { Sicherungsliste } from './bausteine/Sicherungsliste'
 import { Willkommen } from './bausteine/Willkommen'
@@ -18,9 +21,9 @@ import { Entwurfsleiste } from './reiter/erweiterungen/Entwurfsleiste'
 import { zeigeThemes } from './reiter/erweiterungen/Erweiterungen'
 import { merkeProjekt } from './reiter/projekte/Projekte'
 import { findeAnsicht } from './reiter/verzeichnis'
-import { dokumente } from './zustand/dokumente'
+import { dokumente, useHaengende } from './zustand/dokumente'
 import { useReiter } from './zustand/ordnung'
-import { aktiverTab, leer, ortVon, tabSchritt, type Ort } from './zustand/tabs'
+import { aktiverTab, alsText, ausText, ortVon, tabSchritt, type Ort } from './zustand/tabs'
 import { useVault } from './zustand/vault'
 import { t } from '../../shared/sprache'
 
@@ -46,24 +49,48 @@ function useErsetzt(): boolean {
   return ersetzt
 }
 
+const [REITER, TABS, ORDNER] = ['reiter', 'tabs', 'offene-ordner']
+
+function liesOffene(): ReadonlySet<string> {
+  try {
+    const wert: unknown = JSON.parse(localStorage.getItem(ORDNER) ?? '[]')
+    return new Set(Array.isArray(wert) ? wert.filter((p): p is string => typeof p === 'string') : [])
+  } catch {
+    return new Set()
+  }
+}
+
 export function App() {
-  const [gewaehlt, setReiter] = useState<Reiter>('heute')
+  // Nach einem Neuladen, zum Beispiel wegen eines Plugins, geht es dort weiter. Nach einem Neustart beginnt der Tag mit Heute.
+  const [gewaehlt, setReiter] = useState<Reiter>(() => (sessionStorage.getItem(REITER) ?? 'heute') as Reiter)
   const [testkopie, setTestkopie] = useState(false)
+  const haengende = useHaengende()
   const [tag, setTag] = useState<Vorschautag>('heute')
-  const [tabs, sende] = useReducer(tabSchritt, leer)
-  const [offen, setOffen] = useState<ReadonlySet<string>>(new Set())
+  const [tabs, sende] = useReducer(tabSchritt, null, () => ausText(localStorage.getItem(TABS)))
+  const [offen, setOffen] = useState<ReadonlySet<string>>(liesOffene)
   const [frage, setFrage] = useState<Rueckfrage | null>(null)
   const [hinweis, setHinweis] = useState('')
+  /** Ziel eines Links, das es noch nicht gibt. Der Hinweis bietet an, es anzulegen. */
+  const [fehlend, setFehlend] = useState('')
   /** Zählt Klicks auf Mitteilungen, damit die Projektseite auch dann wechselt, wenn sie schon offen ist */
   const [aufruf, setAufruf] = useState(0)
   /** Ordnerbaum: offen, wenn er bewusst aufgerufen wird, sonst nur die Notiz */
   const [baumOffen, setBaumOffen] = useState(true)
+  const [neuerName, setNeuerName] = useState('')
   const [dialog, setDialog] = useState<'suche' | 'einstellungen' | 'sicherungen' | 'neueNotiz' | null>(null)
   const vault = useVault()
   const { sichtbar } = useReiter(vault)
   // Ist „Heute“ ausgeblendet oder fehlt der Ordner, beginnt es mit dem ersten Reiter, den es gibt.
   const reiter = sichtbar.includes(gewaehlt) ? gewaehlt : sichtbar[0]!
   const ansicht = findeAnsicht(reiter)
+  useEffect(() => sessionStorage.setItem(REITER, gewaehlt), [gewaehlt])
+  useEffect(() => localStorage.setItem(TABS, alsText(tabs)), [tabs])
+  useEffect(() => localStorage.setItem(ORDNER, JSON.stringify([...offen])), [offen])
+  const gelesen = !vault.laedt && !vault.fehler
+  useEffect(() => {
+    if (gelesen) sende({ art: 'raeume', gibt: (pfad) => vault.nachPfad.has(pfad) })
+    // Nur einmal nach dem Start. Später sagt der Tab selbst, dass es die Notiz nicht mehr gibt.
+  }, [gelesen])
   /** Neue Version auf GitHub, leer ohne */
   const [neu, setNeu] = useState('')
   useEffect(() => {
@@ -80,6 +107,7 @@ export function App() {
     setReiter(ziel)
   }, [])
 
+  const zurueck = useRef<(() => void) | null>(null)
   const stand = useRef({ reiter, aktiv: tabs.aktiv })
   stand.current = { reiter, aktiv: tabs.aktiv }
 
@@ -105,7 +133,8 @@ export function App() {
         return
       }
       if (stand.current.reiter !== 'notizen') return
-      if (befehl === 'zurueck' || befehl === 'vor') sende({ art: befehl })
+      if (befehl === 'zurueck') return zurueck.current?.()
+      if (befehl === 'vor') sende({ art: befehl })
       if (befehl === 'tabSchliessen' && stand.current.aktiv !== null) {
         sende({ art: 'schliesse', id: stand.current.aktiv })
       }
@@ -114,12 +143,18 @@ export function App() {
 
   useEffect(() => {
     if (!hinweis) return
-    const uhr = setTimeout(() => setHinweis(''), 4000)
+    const uhr = setTimeout(() => {
+      setHinweis('')
+      setFehlend('')
+    }, fehlend ? 8000 : 4000)
     return () => clearTimeout(uhr)
-  }, [hinweis])
+  }, [hinweis, fehlend])
 
+  /** Reiter, von dem aus die Notiz geöffnet wurde. „Zurück“ führt am Anfang des Verlaufs dorthin. */
+  const [herkunft, setHerkunft] = useState<{ reiter: Reiter; pfad: string } | null>(null)
   const oeffne = useCallback((ort: Ort, neuerTab: boolean): void => {
     sende({ art: 'oeffne', ort, neuerTab })
+    if (stand.current.reiter !== 'notizen') setHerkunft({ reiter: stand.current.reiter, pfad: ort.pfad })
     // Wer von einem Dashboard kommt, will die Notiz sehen und nicht die Ordner.
     if (stand.current.reiter !== 'notizen') setBaumOffen(false)
     setReiter('notizen')
@@ -164,6 +199,16 @@ export function App() {
   useEffect(() => {
     if (offenerPfad) merkeGeoeffnet(offenerPfad)
   }, [offenerPfad])
+  // Von der Notiz, die ein Dashboard geöffnet hat, geht es zuerst dorthin zurück und erst danach im Verlauf weiter.
+  zurueck.current =
+    herkunft && herkunft.pfad === offenerPfad && sichtbar.includes(herkunft.reiter)
+      ? () => {
+          setHerkunft(null)
+          waehleReiter(herkunft.reiter)
+        }
+      : tab && tab.stelle > 0
+        ? () => sende({ art: 'zurueck' })
+        : null
   const folgeLink = (inhalt: string, neuerTab: boolean): void => {
     const { ziel, abschnitt } = zerlegeWikilink(inhalt)
     if (!ziel) {
@@ -174,7 +219,10 @@ export function App() {
     const treffer = vault.kontext.aufloesen(ziel)
     if (treffer.art === 'gefunden') oeffne({ pfad: treffer.pfad, abschnitt }, neuerTab)
     else if (treffer.art === 'mehrdeutig') setFrage({ pfade: treffer.pfade, abschnitt, neuerTab })
-    else setHinweis(t('app.linkFehlt', { ziel }))
+    else {
+      setHinweis(t('app.linkFehlt', { ziel }))
+      setFehlend(ziel)
+    }
   }
 
   // Beim allerersten Start gibt es noch nichts zu zeigen. Eine leere App hinter der Begrüßung sähe kaputt aus.
@@ -219,7 +267,7 @@ export function App() {
                 merkeProjekt(pfad)
                 setReiter('projekte')
               }}
-              notizen={{ tabs, sende, offen, setOffen, baumOffen, setBaumOffen, neueNotiz: () => setDialog('neueNotiz') }}
+              notizen={{ zurueck: zurueck.current, tabs, sende, offen, setOffen, baumOffen, setBaumOffen, neueNotiz: () => setDialog('neueNotiz') }}
             />
           )}
         </div>
@@ -252,9 +300,26 @@ export function App() {
           <button onClick={() => void window.dashboard.starteNeu()}>{t('app.neuStarten')}</button>
         </div>
       )}
+        {haengende.length > 0 && !(reiter === 'notizen' && offenerPfad === haengende[0]) && (
+          <button className="haengt" onClick={() => oeffne({ pfad: haengende[0]!, abschnitt: '' }, false)}>
+            {t('konflikt.haengt', { n: haengende.length })}
+          </button>
+        )}
         {hinweis && (
-          <p className="hinweis" role="status">
+          <p className={fehlend ? 'hinweis neustart' : 'hinweis'} role="status">
             {hinweis}
+            {fehlend && hinweis === t('app.linkFehlt', { ziel: fehlend }) && (
+              <button
+                onClick={() => {
+                  setHinweis('')
+                  setNeuerName(fehlend)
+                  setFehlend('')
+                  setDialog('neueNotiz')
+                }}
+              >
+                {t('neueNotiz.anlegen')}
+              </button>
+            )}
           </p>
         )}
       </main>
@@ -262,9 +327,16 @@ export function App() {
       {dialog === 'neueNotiz' && (
         <NeueNotiz
           vault={vault}
+          vorschlag={neuerName}
           neben={reiter === 'notizen' && offenerPfad ? offenerPfad : ''}
-          fertig={(pfad) => oeffne({ pfad, abschnitt: '' }, false)}
-          schliesse={() => setDialog((alt) => (alt === 'neueNotiz' ? null : alt))}
+          fertig={(pfad) => {
+            schreibeGleich()
+            oeffne({ pfad, abschnitt: '' }, false)
+          }}
+          schliesse={() => {
+            setNeuerName('')
+            setDialog((alt) => (alt === 'neueNotiz' ? null : alt))
+          }}
         />
       )}
       {dialog === 'einstellungen' && (
@@ -294,6 +366,7 @@ export function App() {
           schliesse={() => setDialog((alt) => (alt === 'sicherungen' ? null : alt))}
         />
       )}
+      <Vertrauensfrage />
       {willkommen && <Willkommen vault={vault} schliesse={() => setWillkommen(false)} />}
       {einrichten && <Einrichtung key={`${einrichten.schritt} ${einrichten.erstesMal}`} vault={vault} name={vault.name} {...einrichten} start={einrichten.schritt} schliesse={() => setEinrichten(null)} />}
       {frage && (

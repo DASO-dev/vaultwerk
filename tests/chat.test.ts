@@ -88,10 +88,12 @@ describe('Gespräche', () => {
   let wurzel = ''
   let notiz = ''
   let belegt = false
+  let vertraut = true
   let frei = 0
   const gemeldet: Chatmeldung[] = []
   const beendet: Chat[] = []
   beforeEach(() => {
+    vertraut = true
     wurzel = realpathSync(mkdtempSync(join(homedir(), '.vaultwerk-test-')))
     for (const o of ['vault', 'code/probe', 'fremd']) mkdirSync(join(wurzel, o), { recursive: true })
     notiz = `---\ncode: ${join(wurzel, 'code/probe')}\n---\n# Probe\n`
@@ -118,12 +120,13 @@ describe('Gespräche', () => {
       melde: (m) => gemeldet.push(m),
       beendet: (c) => beendet.push(c),
       belegt: () => belegt,
+      vertraut: () => Promise.resolve(vertraut),
       frei: () => void frei++,
       nurIn: join(wurzel, 'code'),
       finde: () => Promise.resolve(claude)
     })
   const ruht = (c: Claudechats) => vi.waitFor(() => expect(c.arbeitet()).toBe(0), { timeout: 5000, interval: 15 })
-  const id = (e: Awaited<ReturnType<Claudechats['sende']>>): string => (e.art === 'gesendet' ? e.id : e.text)
+  const id = (e: Awaited<ReturnType<Claudechats['sende']>>): string => (e.art === 'gesendet' ? e.id : e.art === 'fehler' ? e.text : e.art)
 
   it('antwortet, setzt dieselbe Sitzung fort und übersteht den Neustart', async () => {
     const c = baue(ersatz([init, sagt('Hallo!'), endet('Hallo!')]))
@@ -146,6 +149,15 @@ describe('Gespräche', () => {
     expect(await c.fuersTerminal(chat)).toEqual({ ordner: join(wurzel, 'code/probe'), sitzung: SITZUNG })
     await c.loesche(chat)
     expect([await c.liste(), gemeldet.at(-1)]).toEqual([[], { weg: chat }])
+  })
+
+  it('fragt vor dem ersten Mal in einem Ordner, auch beim Lesen. Ohne Code gibt es nichts zu fragen', async () => {
+    const c = baue(ersatz([init, sagt('Hallo!'), endet('Hallo!')]))
+    vertraut = false
+    for (const art of ['lesen', 'aendern'] as const) expect(await c.sende('', PROJEKT, 'Hallo', art)).toMatchObject({ art: 'vertrauen', ordner: join(wurzel, 'code/probe') })
+    expect([c.arbeitet(), await c.liste()]).toEqual([0, []])
+    expect((await c.sende('', PROJEKT, 'Hallo', 'reden')).art).toBe('gesendet')
+    await ruht(c)
   })
 
   it('redet ohne Code-Ordner in einem leeren Ordner', async () => {

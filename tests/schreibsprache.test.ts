@@ -47,8 +47,8 @@ describe('Englischer Vault', () => {
     mkdirSync(join(basis, 'code'))
     expect(eingebauteVorlage()).not.toMatch(DEUTSCH)
     const v = liesVorlage('', eingebauteVorlage())
-    expect([v.name, v.typ, v.fragen.map((f) => [f.name, f.art, f.sonst])]).toEqual(['Project', 'projekt', [['NAME', 'text', ''], ['ZIEL', 'text', ''], ['DUE', 'datum', 'open']]])
-    const plan = planeProjekt(v, { NAME: 'Garden', ZIEL: 'Fresh herbs' }, HEUTE, '~/x')
+    expect([v.name, v.typ, v.fragen.map((f) => [f.name, f.art, f.sonst])]).toEqual(['Project', 'projekt', [['NAME', 'text', ''], ['ZIEL', 'text', ''], ['DUE', 'datum', 'open'], ['CODE', 'auswahl', '']]])
+    const plan = planeProjekt(v, { NAME: 'Garden', ZIEL: 'Fresh herbs', CODE: 'no' }, HEUTE, '~/x')
     expect((await legeProjektAn(join(basis, 'v'), join(basis, 'code'), plan)).art).toBe('angelegt')
     expect(readdirSync(join(basis, 'v/02 Projects/Garden')).sort()).toEqual(['Garden.md', 'Journal'])
     const text = readFileSync(join(basis, 'v/02 Projects/Garden/Garden.md'), 'utf8')
@@ -71,7 +71,8 @@ describe('Englischer Vault', () => {
       const plan = planeProjekt(v, antworten, HEUTE, '~/x')
       expect([plan.kennung, plan.code.map((c) => c.pfad)]).toEqual(['new', ['CLAUDE.md', '.gitignore']])
       expect([plan.vault, plan.code].flat().map((d) => d.text).join()).not.toMatch(/\{\{/)
-      expect(planeProjekt(v, { ...antworten, CODE: 'no' }, HEUTE, '~/x').code).toEqual([])
+      // Wer beim Bauen „ja“ sagt, wird später nicht noch einmal gefragt.
+      if (v.fragen.some((f) => f.name === 'CODE')) expect(planeProjekt(v, { ...antworten, CODE: 'no' }, HEUTE, '~/x').code).toEqual([])
     }
     const projekt = '---\nstatus: active\n---\n# Bath\n## Goal\nNew bath\n## Key facts\n- Due: 2027-01-01\n## Stages\n### Stage 1: Plan\n- [x] Ask Bath\n## Decisions\n- Blue\n'
     const v = liesVorlage('', vorlageAusProjekt(projekt, 'Bath', 'Renovation'))
@@ -85,9 +86,9 @@ describe('Englischer Vault', () => {
     expect(vorlagenordner()).toBe('04 Resources/Project templates')
     const pfade = ['04 Resources/Project templates/Template App.md', '04 Resources/Projektvorlagen/Vorlage App.md', '04 Resources/Project templates/App.md', 'Project templates/Template App.md', '04 Resources/Project templates/x/Template App.md']
     expect(pfade.map(istVorlage)).toEqual([true, true, false, false, false])
-    const mitBedingung = eingebauteVorlage().replace('## Project note', '## Conditions\n\n| Question | Answer | Effect | Applies to |\n|---|---|---|---|\n| `{{KIND}}` | short | is dropped | Stage 2: Do the work |\n| `{{KIND}}` | long | is added after stage 1 | Stage: Review |\n\n## Project note')
+    const mitBedingung = eingebauteVorlage().replace('\n## Project note', '| `{{KIND}}` | short | is dropped | Stage 2: Do the work |\n| `{{KIND}}` | long | is added after stage 1 | Stage: Review |\n\n## Project note')
       .replace('| Due? |', '| Kind? | `{{KIND}}` | short, long |\n| Due? |').replace('## Later\n\n## Decisions\n````', '## Later\n\n## Decisions\n````\n\n```\n### Stage: Review\n- [ ] Look again\n```')
-    const etappen = (KIND: string) => [...planeProjekt(liesVorlage('', mitBedingung), { NAME: 'N', ZIEL: 'G', KIND }, HEUTE, '~').vault[0]!.text.matchAll(/^### (.+)$/gm)].map((t) => t[1])
+    const etappen = (KIND: string) => [...planeProjekt(liesVorlage('', mitBedingung), { NAME: 'N', ZIEL: 'G', CODE: 'no', KIND }, HEUTE, '~').vault[0]!.text.matchAll(/^### (.+)$/gm)].map((t) => t[1])
     expect([etappen('short'), etappen('long')]).toEqual([['Stage 1: Clarify'], ['Stage 1: Clarify', 'Stage 2: Review', 'Stage 3: Do the work']])
   })
 })

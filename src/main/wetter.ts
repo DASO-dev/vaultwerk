@@ -9,7 +9,7 @@ const PAUSE = 5 * 60_000
 
 type Hole = (url: string) => Promise<unknown>
 
-/** Einzige Stelle der App, die ins Internet geht. Übertragen werden nur Ortsname oder Koordinaten. */
+/** Fragt nur Open-Meteo. Übertragen werden nur Ortsname oder Koordinaten. */
 export const holeAusNetz: Hole = async (url) => {
   const antwort = await fetch(url, { signal: AbortSignal.timeout(8000), redirect: 'error', credentials: 'omit' })
   if (!antwort.ok) throw new Error(`Antwort ${antwort.status}`)

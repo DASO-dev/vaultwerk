@@ -1,0 +1,43 @@
+{
+  "id": "focus-timer",
+  "name": {
+    "en": "Focus timer",
+    "de": "Fokus-Timer"
+  },
+  "description": {
+    "en": "Counts down 25 minutes of work and 5 minutes of break, and remembers how often you did it.",
+    "de": "Zählt 25 Minuten Arbeit und 5 Minuten Pause herunter und merkt sich, wie oft du es geschafft hast."
+  },
+  "version": "1.0.0",
+  "author": "DASO",
+  "icon": "uhr",
+  "category": "focus",
+  "minApp": "1.26.0",
+  "permissions": [],
+  "settings": [
+    {
+      "id": "work",
+      "type": "text",
+      "name": {
+        "en": "Minutes of work",
+        "de": "Minuten Arbeit"
+      },
+      "hint": {
+        "en": "Normally 25",
+        "de": "Sonst 25"
+      }
+    },
+    {
+      "id": "rest",
+      "type": "text",
+      "name": {
+        "en": "Minutes of break",
+        "de": "Minuten Pause"
+      },
+      "hint": {
+        "en": "Normally 5",
+        "de": "Sonst 5"
+      }
+    }
+  ]
+}

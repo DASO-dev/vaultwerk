@@ -1,7 +1,7 @@
-import { liesAbschnitte, textzeilen } from './aufgaben'
+import { liesAbschnitte, liesAufgaben, textzeilen } from './aufgaben'
 import { aufbau, istProjekt, projektname, unter } from './aufbau'
 import { ausIso, isoTag, liesNotiz } from './heute'
-import { bedeutet, heisst, liesZustand, notizsprache, ueberschriftFuer } from './notizwoerter'
+import { bedeutet, heisst, istEtappe, liesZustand, notizsprache, ueberschriftFuer } from './notizwoerter'
 import { normal } from './pfad'
 import { anweisungIn, t } from './sprache'
 
@@ -143,7 +143,6 @@ export const einzeilig = (text: string): string =>
     .replace(/\s+/g, ' ')
     .trim()
     .replace(/^(?:(?:#{1,6}|>|[-*+]|\d+[.)])\s+|\[[ xX]\]\s*)+/, '')
-    .slice(0, 1000)
 
 export interface Platz {
   /** Erste vorhandene Überschrift gilt. Leer heißt: ans Ende der Notiz */
@@ -226,6 +225,13 @@ export function fuegeEin(text: string, { abschnitte, zeile }: Platz): { text: st
     const absatz = !!letzte && !/^\s*(?:[-*+]|\d+[.)])\s|^\s+\S/.test(letzte)
     return setze(nr, absatz ? ['', zeile] : [zeile], null, a.titel)
   }
+  // Stehen die Aufgaben schon unter einer eigenen Überschrift wie "Todo", kommt die neue dazu, statt eine zweite Liste zu beginnen.
+  if (abschnitte[0] === SCHRITTE) {
+    const offen = liesAufgaben('', lesbar)
+    const keine = ['Ideen', 'Später', 'Termine', 'Entscheidungen', 'Was passiert ist', 'Verknüpfungen', 'Ziel', 'Eckdaten']
+    const eigene = alle.find((a) => a.ebene > 1 && !istEtappe(a.titel) && !keine.some((k) => bedeutet(a.titel, k)) && !alle.some((b) => b.von > a.von && b.von <= a.bis) && offen.some((x) => x.zeile >= a.von && x.zeile < a.bis) && !alle.some((b) => istEtappe(b.titel) && b.von <= a.von && a.bis <= b.bis))
+    if (eigene) return fuegeEin(text, { abschnitte: [eigene.titel], zeile })
+  }
   const titel = ueberschriftFuer(abschnitte[0]!)
   const verknuepfungen = alle.find((x) => bedeutet(x.titel, 'Verknüpfungen'))
   if (verknuepfungen) return setze(verknuepfungen.von - 1, [`## ${titel}`, zeile, ''], null, titel, 'mitte')
@@ -243,8 +249,10 @@ export function nimmZurueck(
 ): { text: string; kopfBleibt: boolean } | null {
   const zeilen = text.split('\n')
   let stelle = -1
+  // Dieselbe Zeile kann woanders von Hand stehen. Gemeint ist nur die unter der alten Überschrift.
+  const bereich = abschnitt ? liesAbschnitte(textzeilen(text)).filter((a) => normal(a.titel) === normal(abschnitt)) : null
   for (let i = 0; i + weg.length <= zeilen.length; i++) {
-    if (!weg.every((z, k) => zeilen[i + k] === z)) continue
+    if (!weg.every((z, k) => zeilen[i + k] === z) || (bereich && !bereich.some((a) => i >= a.von && i < a.bis))) continue
     // Gibt es dieselbe Zeile mehrfach, zählt die nächste an der alten Stelle.
     if (stelle < 0 || Math.abs(i - nr) < Math.abs(stelle - nr)) stelle = i
   }

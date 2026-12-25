@@ -78,7 +78,7 @@ describe('Startseite', () => {
       expect(baueHeute(v, t).weitermachen).toMatchObject({ text: '**Hier weitermachen:** Woche 4', zusatz: ['1. Start: Montag'] })
     }
     expect(baueHeute(vault, '2026-12-16').weitermachen?.text).toBe('Sieben Tage alt')
-    expect(baueHeute(new Map(), '2026-12-16')).toEqual({ weitermachen: null, gruppen: [], aeltere: [] })
+    expect(baueHeute(new Map(), '2026-12-16')).toEqual({ weitermachen: null, ueberfaellig: [], gruppen: [], aeltere: [] })
   })
 
   it('liest den heutigen oder nächsten Tagesauftrag', () => {

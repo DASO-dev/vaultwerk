@@ -1,0 +1,30 @@
+{
+  "build-vaultwerk-plugin": {
+    "en": "Teaches Claude how to build a plugin for Vaultwerk, so you only describe what it should do.",
+    "de": "Bringt Claude bei, wie man ein Plugin für Vaultwerk baut. Du beschreibst nur, was es können soll."
+  },
+  "obsidian-notes": {
+    "en": "Writes notes that fit into your Obsidian vault, with links, tags and properties.",
+    "de": "Schreibt Notizen, die in deinen Obsidian-Vault passen, mit Links, Tags und Eigenschaften."
+  },
+  "plain-language": {
+    "en": "Explains code, errors and decisions so that you can follow without being a programmer.",
+    "de": "Erklärt Code, Fehler und Entscheidungen so, dass man sie ohne Programmierkenntnisse versteht."
+  },
+  "study-cards": {
+    "en": "Makes good flashcards from your notes, ready for the Flashcards plugin.",
+    "de": "Macht aus deinen Notizen gute Lernkarten, passend zum Plugin Karteikarten."
+  },
+  "tidy-notes": {
+    "en": "Finds duplicates, lost notes and dead links in a vault and suggests what to do.",
+    "de": "Findet Doppeltes, verlorene Notizen und tote Links im Vault und schlägt vor, was zu tun ist."
+  },
+  "update-packages": {
+    "en": "Updates the packages of a project one by one and checks that everything still works.",
+    "de": "Aktualisiert die Pakete eines Projekts nacheinander und prüft, ob alles noch läuft."
+  },
+  "what-could-go-wrong": {
+    "en": "Imagines that the plan has failed and finds out why, while there is still time.",
+    "de": "Stellt sich vor, der Plan sei gescheitert, und findet heraus warum, solange noch Zeit ist."
+  }
+}

@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { anzeigename, dateiart, ordnerVon } from '../../../shared/pfad'
-import { bereiteVor, hebeHervor, suche, suchworte, type Suchnotiz, type Treffer } from '../../../shared/suche'
+import { bereiteVor, aehnlicheSuche, hebeHervor, sucheAlle, suchworte, type Suchnotiz, type Treffer } from '../../../shared/suche'
 import type { Ort } from '../zustand/tabs'
 import { useTexte } from '../zustand/texte'
 import type { Vault } from '../zustand/vault'
@@ -8,6 +8,8 @@ import { Symbol } from './Symbol'
 import { t } from '../../../shared/sprache'
 
 const ZULETZT = 'zuletzt'
+/** So viele Treffer stehen zuerst da. */
+const SEITE = 30
 
 /** Zuletzt geöffnete Dateien, neueste zuerst */
 export function merkeGeoeffnet(pfad: string): void {
@@ -58,13 +60,20 @@ export function Blitzsuche({ vault, oeffne, schliesse }: Eigenschaften) {
     [vault.eintraege, texte]
   )
   const worte = useMemo(() => suchworte(gesucht), [gesucht])
-  const treffer = useMemo((): Treffer[] => {
-    if (worte.length) return suche(notizen, gesucht)
-    return liesZuletzt()
-      .filter((p) => vault.nachPfad.has(p))
-      .slice(0, 8)
-      .map((pfad) => ({ pfad, name: anzeigename(pfad), zeile: '', abschnitt: '' }))
-  }, [notizen, gesucht, worte, vault.nachPfad])
+  const [grenze, setGrenze] = useState(SEITE)
+  useEffect(() => setGrenze(SEITE), [gesucht])
+  const { alle, statt } = useMemo((): { alle: Treffer[]; statt: string } => {
+    if (!worte.length) {
+      const zuletzt = liesZuletzt().filter((p) => vault.nachPfad.has(p)).slice(0, 8)
+      return { alle: zuletzt.map((pfad) => ({ pfad, name: anzeigename(pfad), zeile: '', abschnitt: '' })), statt: '' }
+    }
+    const genau = sucheAlle(notizen, gesucht)
+    // Vielleicht nur vertippt. Erst wenn alles gelesen ist, steht fest, dass es das Wort nicht gibt.
+    const aehnlich = !genau.length && texte ? aehnlicheSuche(notizen, gesucht) : ''
+    return aehnlich ? { alle: sucheAlle(notizen, aehnlich), statt: aehnlich } : { alle: genau, statt: '' }
+  }, [notizen, gesucht, worte, vault.nachPfad, texte])
+  const treffer = useMemo(() => alle.slice(0, grenze), [alle, grenze])
+  const markierte = useMemo(() => (statt ? suchworte(statt) : worte), [statt, worte])
   const aktiv = Math.min(nr, treffer.length - 1)
 
   useEffect(() => {
@@ -73,7 +82,8 @@ export function Blitzsuche({ vault, oeffne, schliesse }: Eigenschaften) {
 
   const nimm = (t: Treffer | undefined, neuerTab: boolean): void => {
     if (!t) return
-    oeffne({ pfad: t.pfad, abschnitt: t.abschnitt }, neuerTab)
+    // Stand der Treffer im Text, ist die Stelle in der Notiz gleich markiert.
+    oeffne({ pfad: t.pfad, abschnitt: t.abschnitt, ...(t.zeile && worte.length ? { suche: statt || gesucht.trim() } : {}) }, neuerTab)
     schliesse()
   }
   const beiTaste = (e: KeyboardEvent): void => {
@@ -118,6 +128,7 @@ export function Blitzsuche({ vault, oeffne, schliesse }: Eigenschaften) {
         />
       </div>
       {!worte.length && treffer.length > 0 && <p className="leise suchkopf">{t('suche.zuletzt')}</p>}
+      {statt && <p className="leise suchkopf">{t('suche.statt', { eingabe: gesucht.trim(), statt })}</p>}
       <ul id="suchtreffer" role="listbox" ref={liste}>
         {treffer.map((x, i) => {
           const art = dateiart(x.pfad)
@@ -133,10 +144,10 @@ export function Blitzsuche({ vault, oeffne, schliesse }: Eigenschaften) {
               <Symbol name={art === 'notiz' ? 'notizen' : art === 'pdf' || art === 'bild' ? art : 'datei'} />
               <span>
                 <strong>
-                  <Hervorgehoben text={x.name} worte={worte} />
+                  <Hervorgehoben text={x.name} worte={markierte} />
                 </strong>
                 <span className="leise">
-                  {x.zeile ? <Hervorgehoben text={x.zeile} worte={worte} /> : ordnerVon(x.pfad) || t('allgemein.hauptordner')}
+                  {x.zeile ? <Hervorgehoben text={x.zeile} worte={markierte} /> : ordnerVon(x.pfad) || t('allgemein.hauptordner')}
                 </span>
               </span>
             </li>
@@ -144,6 +155,14 @@ export function Blitzsuche({ vault, oeffne, schliesse }: Eigenschaften) {
         })}
       </ul>
       {worte.length > 0 && !treffer.length && <p className="leise suchkopf">{texte ? t('allgemein.nichtsGefunden') : t('suche.liest')}</p>}
+      {alle.length > treffer.length && (
+        <p className="leise suchkopf">
+          {t('suche.vonTreffern', { zeigt: treffer.length, n: alle.length })}{' '}
+          <button className="mehr" onClick={() => setGrenze(grenze + 100)}>
+            {t('suche.mehr')}
+          </button>
+        </p>
+      )}
       <p className="leise suchfuss">{t('suche.tasten')}</p>
     </dialog>
   )

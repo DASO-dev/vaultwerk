@@ -95,8 +95,8 @@ export function liesTheme(roh: unknown): Theme | null {
   }
 }
 
-/** Mitgelieferte Themes. Jede Datei in bibliothek/themes ist eins. */
-const dateien = import.meta.glob<unknown>('../../bibliothek/themes/*.json', { eager: true, import: 'default' })
+/** Mitgelieferte Themes. Jede Datei in library/themes ist eins. */
+const dateien = import.meta.glob<unknown>('../../library/themes/*.json', { eager: true, import: 'default' })
 export const mitgelieferteThemes = (): Theme[] =>
   Object.values(dateien).flatMap((d) => liesTheme(d) ?? []).sort((a, b) => a.name.localeCompare(b.name))
 
@@ -160,8 +160,11 @@ export function alsVariablen(theme: Theme): Record<string, string> {
     '--rollbalken': beide((f) => durchsichtig(f.text, 0.26)),
     '--leiste': beide((f) => durchsichtig(f.background, 0.6)),
     '--thema-projekt': beide((f) => f.project),
+    '--auf-projekt': beide((f) => aufFarbe(f.project)),
     '--thema-bereich': beide((f) => f.area),
+    '--auf-bereich': beide((f) => aufFarbe(f.area)),
     '--thema-wissen': beide((f) => f.knowledge),
+    '--auf-wissen': beide((f) => aufFarbe(f.knowledge)),
     '--radius': `${theme.radius}px`,
     '--radius-klein': `${Math.round(theme.radius * 0.56)}px`
   }

@@ -1,0 +1,20 @@
+{
+  "id": "month-calendar",
+  "name": {
+    "en": "Month calendar",
+    "de": "Monatskalender"
+  },
+  "description": {
+    "en": "Shows your daily notes and due tasks in a month view.",
+    "de": "Zeigt deine Tagesnotizen und fällige Aufgaben in einer Monatsansicht."
+  },
+  "version": "1.0.0",
+  "author": "DASO",
+  "icon": "kalender",
+  "category": "overview",
+  "minApp": "1.26.0",
+  "permissions": [
+    "notes.read"
+  ],
+  "settings": []
+}

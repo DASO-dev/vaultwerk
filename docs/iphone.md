@@ -4,7 +4,7 @@ For advanced users. If you only want to know when Claude is done, turn on **To y
 
 With this guide you get push notifications within seconds and a small page on your home screen that shows how your projects are doing. Everything runs through your own free GitHub account. Contents are encrypted: neither Apple nor GitHub can read them.
 
-You need the source code of Vaultwerk, [Node.js](https://nodejs.org) 24.2 or later and an iPhone.
+You need the source code of Vaultwerk, [Node.js](https://nodejs.org) 24.2 or later and an iPhone with **iOS 18.4 or later**.
 
 ## 1. Create three public repositories
 
@@ -62,3 +62,9 @@ Vaultwerk needs an access token that may write to `stand` and nothing else.
 - **No notification arrives:** remove the page from the home screen, add it again and reconnect in the settings.
 - **The status is old:** GitHub lets devices keep old files for up to ten minutes. The time is on the card.
 - **The token has expired:** Vaultwerk tells you. Create a new one and paste it in.
+
+## Good to know
+
+- The repository `stand` is public. Its content is encrypted, but anyone can see **when** it was updated, and so roughly when you work on your projects.
+- The key for it is stored on your Mac in `~/Library/Application Support/vaultwerk`, in a file that only your user account can read. It is not in the Keychain, because macOS would ask for permission again after every update.
+- When you connect the project status again, Vaultwerk uses a new key. Your iPhone gets it with the notification that follows.

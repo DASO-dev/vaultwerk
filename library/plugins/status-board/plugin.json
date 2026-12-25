@@ -1,0 +1,46 @@
+{
+  "id": "status-board",
+  "name": {
+    "en": "Status board",
+    "de": "Tafel"
+  },
+  "description": {
+    "en": "Shows notes as cards in columns by their status. Move a card and the note changes.",
+    "de": "Zeigt Notizen als Karten in Spalten nach ihrem Status. Schiebst du eine Karte, ändert sich die Notiz."
+  },
+  "version": "1.1.0",
+  "author": "DASO",
+  "icon": "tafel",
+  "category": "planning",
+  "minApp": "1.26.0",
+  "permissions": [
+    "notes.read",
+    "notes.write"
+  ],
+  "settings": [
+    {
+      "id": "property",
+      "type": "text",
+      "name": {
+        "en": "Property",
+        "de": "Eigenschaft"
+      },
+      "hint": {
+        "en": "The property that decides the column, normally status",
+        "de": "Diese Eigenschaft bestimmt die Spalte, sonst status"
+      }
+    },
+    {
+      "id": "folder",
+      "type": "text",
+      "name": {
+        "en": "Only from this folder",
+        "de": "Nur aus diesem Ordner"
+      },
+      "hint": {
+        "en": "Empty for all notes",
+        "de": "Leer für alle Notizen"
+      }
+    }
+  ]
+}

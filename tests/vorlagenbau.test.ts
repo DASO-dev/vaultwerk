@@ -82,6 +82,8 @@ describe('Vorlage aus Fragen', () => {
     const zeile = einfacherEntwurf({ ...A, schritte: 'Angebot, Design, Bauen', fragen: 'Kunde, Termin, Budget' })
     expect(zeile.etappen.map((x) => x.titel)).toEqual(['Angebot', 'Design', 'Bauen'])
     expect(zeile.fragen.map((f) => [f.text, f.art])).toEqual([['Kunde?', 'text'], ['Termin?', 'datum'], ['Budget?', 'text']])
+    // Das Beispiel unter der Frage: Wer es übernimmt, bekommt für die Deadline ein Datumsfeld.
+    expect(einfacherEntwurf({ ...A, fragen: 'Kunde, Budget, Deadline' }).fragen.map((f) => f.art)).toEqual(['text', 'text', 'datum'])
     const satz = einfacherEntwurf({ ...A, schritte: 'Design entwerfen, Farben wählen\nBauen', fragen: 'Wer liefert, und bis wann?\nPreis 1,5 oder 2,5' })
     expect(satz.etappen.map((x) => x.titel)).toEqual(['Design entwerfen, Farben wählen', 'Bauen'])
     expect(satz.fragen.map((f) => f.text)).toEqual(['Wer liefert, und bis wann?', 'Preis 1,5 oder 2,5?'])

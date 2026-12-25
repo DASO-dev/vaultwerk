@@ -25,6 +25,9 @@ const beschriftung: Record<Farbname, Text> = {
 /** Eigenes Theme mit Vorschau: Die ganze App zeigt sofort, was man einstellt. */
 export function Themedesigner({ theme, abbrechen, speichern }: Eigenschaften) {
   const [speichert, setSpeichert] = useState(false)
+  /** Ohne Änderung geht Abbrechen gleich, sonst braucht es einen zweiten Klick. */
+  const [anfang] = useState(() => (theme.name ? '' : JSON.stringify(theme)))
+  const [fragt, setFragt] = useState(false)
   const id = useId()
   const { erscheinung } = useAussehen()
   const systemDunkel = matchMedia('(prefers-color-scheme: dark)').matches
@@ -106,8 +109,8 @@ export function Themedesigner({ theme, abbrechen, speichern }: Eigenschaften) {
         ))}
       </div>
       <div className="designer-ende">
-        <button className="nebenknopf" onClick={abbrechen}>
-          {t('allgemein.abbrechen')}
+        <button className="nebenknopf" onBlur={() => setFragt(false)} onClick={() => (fragt || JSON.stringify(theme) === anfang ? abbrechen() : setFragt(true))}>
+          {fragt ? t('themes.wirklichVerwerfen') : t('allgemein.abbrechen')}
         </button>
         <button
           className="knopf"

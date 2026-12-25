@@ -9,11 +9,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const HIER = import.meta.dirname
-/** "light" oder "dark" als Angabe prüft nur die eine Hälfte, so laufen beide gleichzeitig. */
+/** "light" oder "dark" prüft nur die eine Hälfte, dazu "gross" oder "klein" nur ein Viertel. So laufen alle gleichzeitig. */
 const TEILE = ['light', 'dark'].filter((e) => !process.argv[2] || e === process.argv[2])
-const PORT = TEILE[0] === 'light' ? 9360 : 9363
+const PORT = 9360 + (TEILE[0] === 'light' ? 0 : 3) + (process.argv[3] === 'klein' ? 10 : 0)
 const DESIGNS = ['vaultwerk', 'control-room', 'newspaper', 'dock', 'terminal']
-const GROESSEN = [[1240, 860], [820, 560]]
+const GROESSEN = [[1240, 860], [820, 560]].filter((_, i) => !process.argv[3] || i === (process.argv[3] === 'klein' ? 1 : 0))
 const SEITEN = {
   Heute: "gehe('Heute')",
   Projekt: "gehe('Projekte'); await bis(() => document.querySelector('.projektflaeche h1')); [...document.querySelectorAll('.projektflaeche .umschalter button')].find((b) => b.textContent === 'Übersicht')?.click()",
@@ -21,7 +21,12 @@ const SEITEN = {
   'Brain Dump': "gehe('Brain Dump')",
   Notizen: "gehe('Notizen')",
   'Neue Notiz': "k('Neue Notiz')",
-  Erweiterungen: "gehe('Erweiterungen')",
+  // In 3D verblassen Schilder mit Absicht, je weiter hinten sie stehen.
+  Graph: "localStorage.setItem('graph-ansicht', 'flach'); gehe('Graph'); await bis(() => document.querySelector('.graph-kopf'))",
+  Suche: "document.querySelector('.leiste-unten .reiter')?.click()",
+  Plugins: "gehe('Erweiterungen'); [...document.querySelectorAll('.erweiterungen .umschalter button')].find((b) => b.textContent === 'Plugins')?.click()",
+  Designs: "gehe('Erweiterungen'); [...document.querySelectorAll('.erweiterungen .umschalter button')].find((b) => b.textContent === 'Designs')?.click()",
+  Skills: "gehe('Erweiterungen'); [...document.querySelectorAll('.erweiterungen .umschalter button')].find((b) => b.textContent === 'Skills')?.click()",
   Einstellungen: "gehe('Einstellungen')"
 }
 

@@ -23,7 +23,10 @@ export interface Vaultueberblick {
   /** Leer, wenn alles gelesen ist, sonst der Grund */
   fehler: string
   weitermachen: Aufgabe | null
+  /** Wie auf Heute, auch Erledigtes. So bleibt gerade Abgehaktes stehen und lässt sich zurücknehmen. */
+  ueberfaellig: Aufgabengruppe[]
   gruppen: Aufgabengruppe[]
+  aeltere: Aufgabengruppe[]
   projekte: Projektzeile[]
   termine: Termin[]
 }
@@ -31,11 +34,9 @@ export interface Vaultueberblick {
 export const brauchtUeberblick = (pfad: string): boolean => brauchtHeute(pfad) || istProjekt(pfad)
 
 /** Rechnet mit dem Aufbau, der gerade gilt. Wer einen anderen Vault meint, setzt ihn vorher. */
-export function baueUeberblick(texte: ReadonlyMap<string, string>, eintraege: Eintrag[], heute: string): Pick<Vaultueberblick, 'weitermachen' | 'gruppen' | 'projekte' | 'termine'> {
-  const { weitermachen, gruppen } = baueHeute(texte, heute)
+export function baueUeberblick(texte: ReadonlyMap<string, string>, eintraege: Eintrag[], heute: string): Pick<Vaultueberblick, 'weitermachen' | 'ueberfaellig' | 'gruppen' | 'aeltere' | 'projekte' | 'termine'> {
   return {
-    weitermachen,
-    gruppen: gruppen.map((g) => ({ ...g, aufgaben: g.aufgaben.filter((a) => !a.erledigt) })).filter((g) => g.aufgaben.length),
+    ...baueHeute(texte, heute),
     projekte: baueProjekte(texte, baueAufloeser(eintraege))
       .filter(istAktiv)
       .map((p) => ({ pfad: p.pfad, name: p.name, stand: kurzstand(p), schritt: naechsterSchritt(p), zuletzt: p.verlauf[0]?.datum ?? '' })),

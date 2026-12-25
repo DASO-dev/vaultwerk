@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { liesKopf } from '../../../shared/markdown'
 import type { Vault } from './vault'
 
 /** Aktuelle Zeit, alle 15 Sekunden und beim Zurückkehren ins Fenster. fest dient nur der Vorschau. */
@@ -47,4 +48,13 @@ export function useTexte(vault: Vault, brauche: (pfad: string) => boolean): Read
   }, [vault.eintraege, vault.laedt, vault.fehler, brauche])
 
   return texte
+}
+
+/** Andere Namen aus den Eigenschaften der Notizen, die schon gelesen sind */
+export function aliase(dateien: ReadonlySet<string>): { pfad: string; alias: string }[] {
+  return [...gelesen].flatMap(([pfad, { text }]) => {
+    if (!dateien.has(pfad) || !text.startsWith('---')) return []
+    const wert = liesKopf(text).eigenschaften.find((e) => /^alias(es)?$/i.test(e.name))?.wert ?? []
+    return (Array.isArray(wert) ? wert : [wert]).filter(Boolean).map((alias) => ({ pfad, alias }))
+  })
 }

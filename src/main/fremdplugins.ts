@@ -82,7 +82,7 @@ export class Fremdplugins {
         const manifest = liesManifest(JSON.parse(readFileSync(join(ordner, id, 'plugin.json'), 'utf8')))
         // Ein mitgeliefertes Plugin mit derselben Kennung geht vor.
         if (!manifest || manifest.id !== id || istVergeben(id) || istNeuer(manifest.minApp, appVersion)) continue
-        this.nimm({ manifest, quelle: quellen[id] === 'bibliothek' ? 'bibliothek' : 'ordner' })
+        this.nimm({ manifest, quelle: quellen[id] === 'bibliothek' || quellen[id] === 'link' ? quellen[id] : 'ordner' })
       } catch {
         // Ein beschädigtes Plugin fehlt, die anderen gehen weiter.
       }

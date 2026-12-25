@@ -1,5 +1,57 @@
 # Changelog
 
+## 1.31.0
+
+- Before Claude works in a folder for the first time, Vaultwerk asks whether you trust it, and shows where the project comes from. Projects you create in the app are trusted. The settings list all trusted folders, and you can take it back there
+- The plugin for vocational training moved to the library. It stays on in vaults that have its folder, everyone else can add it and gets a short guide
+
+## 1.30.0
+
+A full review found 81 things to improve. This version takes care of them.
+
+**Your notes**
+
+- More copies during the day: every few minutes while you write, before a lot of text disappears, and when another program changed the note
+- If another program is still writing, Vaultwerk waits until the file is complete
+- A note that could not be saved shows up on every page, and your text survives a crash
+- Undo still works after you looked at another note
+- New: search in a note with Cmd + F, "Mentioned in" below a note, folded callouts, highlights, comments, tags, footnotes and embedded images
+- Markdown links to notes, `www.` addresses and mail links open. A link to a missing note offers to create it
+- Tags written as a list can be edited
+- Open tabs come back after a restart
+
+**Today and setup**
+
+- Daily notes use the name format, folder and template you set in Obsidian, also in folders for years and months
+- Overdue tasks and deadlines have their own section, and tasks in all other notes are listed below
+- Times such as `2:30 pm` and `9 Uhr`, dates without a year and events over several days are understood. What cannot be read is listed
+- *All vaults* follows the same rules as *Today*, including events from the Mac calendar
+- Every vault can be removed from the list, also the first one
+
+**Projects, Claude and Brain Dump**
+
+- Change the status of a project right on its page, and see its events there
+- See what Claude changed, before and after, next to the result
+- The circle always checks a task off, a click on the text selects it for Claude
+- The built-in template can create a code folder
+- Deleted chats can be brought back for ten seconds
+- Without Claude, Brain Dump goes straight to your inbox
+
+**Library, installation and iPhone**
+
+- 13 plugins, and a library in English. Add your own plugins and skills with a GitHub link, or answer three questions for a new skill. Skills you already have are recognized
+- Seven skills, chosen because they gave better answers in a comparison
+- The installer shows its progress and offers to install Claude Code
+- The sidebar scrolls if you use many plugins. Designs you started are kept
+- The iPhone setup says up front what you need
+
+**Security**
+
+- Claude Code starts without the hooks of a project, and only reads inside it
+- Programs in the Git settings of a copied folder no longer run
+- Plugins cannot look up internet addresses, not even their names
+- Switches in the app that other programs could have used are off
+
 ## 1.29.3
 
 Found while testing on a brand new Mac:

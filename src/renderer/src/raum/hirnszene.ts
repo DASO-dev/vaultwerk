@@ -246,15 +246,21 @@ export class Hirnszene {
     rinde.renderOrder = 1
     this.gruppe.add(tiefe, rinde)
 
+    // Viele Zellen auf engem Raum addieren sich sonst zu einer weißen Fläche.
+    const gedraenge = new Map<string, number>()
+    const fach = (z: Hirn['zellen'][number]): string => z.ort.map((x) => Math.round(x / 0.16)).join(' ')
+    for (const z of hirn.zellen) gedraenge.set(fach(z), (gedraenge.get(fach(z)) ?? 0) + 1)
+    const platz = hirn.zellen.map((z) => Math.min(1, Math.sqrt(3 / gedraenge.get(fach(z))!)))
+    const leise = Math.min(1, Math.sqrt(400 / Math.max(1, hirn.bahnen.length)))
     // Zellen: Wer viele Bahnen hat, ist größer.
     const zufall = streue(11)
     this.zellen = new Points(
       alsPuffer(
         {
           position: hirn.zellen.flatMap((z) => z.ort),
-          ton: hirn.zellen.flatMap((_, i) => ton(i).toArray()),
+          ton: hirn.zellen.flatMap((_, i) => ton(i).clone().multiplyScalar(0.3 + 0.7 * platz[i]!).toArray()),
           phase: hirn.zellen.map(() => zufall()),
-          gross: hirn.anschluss.map((a) => Math.min(0.14, 0.055 + 0.012 * Math.sqrt(a.length))),
+          gross: hirn.anschluss.map((a, i) => Math.min(0.14, 0.055 + 0.012 * Math.sqrt(a.length)) * (0.25 + 0.75 * platz[i]!)),
           an: hirn.zellen.map(() => NIE)
         },
         ['position', 'ton']
@@ -273,7 +279,7 @@ export class Hirnszene {
       for (let s = 0; s < STUECKE; s++) {
         for (const t of [s / STUECKE, (s + 1) / STUECKE]) {
           l.position.push(...auf(a, m, b, t).toArray())
-          l.ton.push(...farbe.copy(ton(von)).lerp(ton(nach), t).toArray())
+          l.ton.push(...farbe.copy(ton(von)).lerp(ton(nach), t).multiplyScalar(leise * Math.min(platz[von]!, platz[nach]!)).toArray())
           l.an.push(NIE)
           l.stelle.push(t)
         }
@@ -282,10 +288,10 @@ export class Hirnszene {
       w.position.push(...a.toArray())
       w.m.push(...m.toArray())
       w.b.push(...b.toArray())
-      w.ton.push(...farbe.copy(ton(von)).lerp(new Color(1, 1, 1), 0.35).toArray())
+      w.ton.push(...farbe.copy(ton(von)).lerp(new Color(1, 1, 1), 0.35).multiplyScalar(Math.min(platz[von]!, platz[nach]!)).toArray())
       w.phase.push(zufall())
       w.tempo.push(0.07 + 0.12 * zufall())
-      w.gross.push(0.028 + 0.022 * zufall())
+      w.gross.push((0.028 + 0.022 * zufall()) * leise)
     }
     this.linien = new LineSegments(alsPuffer(l, ['position', 'ton']), new ShaderMaterial({ ...linienstoff, ...leuchtend, uniforms: { uhr, ruhe } }))
     this.linien.renderOrder = 2

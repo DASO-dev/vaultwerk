@@ -11,6 +11,8 @@ import { t } from '../../../../shared/sprache'
 
 /** Offene Notizen und Ordner. Liegt außerhalb, damit nach einem Wechsel des Reiters alles noch da ist. */
 export interface NotizenZustand {
+  /** Im Verlauf oder zum Reiter, von dem die Notiz geöffnet wurde. null, wenn es kein Zurück gibt */
+  zurueck: (() => void) | null
   tabs: TabZustand
   sende: Dispatch<TabAktion>
   offen: ReadonlySet<string>
@@ -21,7 +23,7 @@ export interface NotizenZustand {
   neueNotiz: () => void
 }
 
-export function Notizen({ vault, tabs, sende, beiLink, offen, setOffen, baumOffen, setBaumOffen, neueNotiz }: { vault: Vault; beiLink: BeiLink } & NotizenZustand) {
+export function Notizen({ vault, zurueck, tabs, sende, beiLink, offen, setOffen, baumOffen, setBaumOffen, neueNotiz }: { vault: Vault; beiLink: BeiLink } & NotizenZustand) {
   const leiste = useRef<HTMLDivElement>(null)
   const tab = aktiverTab(tabs)
   const ort = tab && ortVon(tab)
@@ -86,8 +88,8 @@ export function Notizen({ vault, tabs, sende, beiLink, offen, setOffen, baumOffe
             className="symbolknopf"
             aria-label={t('allgemein.zurueck')}
             title={t('notizen.zurueckTaste')}
-            disabled={!tab || tab.stelle === 0}
-            onClick={() => sende({ art: 'zurueck' })}
+            disabled={!zurueck}
+            onClick={() => zurueck?.()}
           >
             <Symbol name="links" />
           </button>

@@ -11,8 +11,10 @@ import type { Pluginstaende } from './plugins'
 import type { Bibliotheksstand } from './bibliothek'
 import type { InstalliertesPlugin, Manifest, Recht } from './fremdplugins'
 import type { Skill, Skillergebnis, Skillinhalt } from './skills'
+import type { Linkfund } from './vonlink'
 import type { Theme } from './themes'
 import type { Sicherung } from './sicherungen'
+import type { Tagesangaben } from './tagesformat'
 import type { Ort, Wetter } from './wetter'
 import type { Vorlagenantworten, Vorlagenentwurf } from './vorlagenbau'
 
@@ -68,8 +70,6 @@ export interface Vaulteintrag {
   /** Ordner, in dem er liegt, zum Beispiel "~/Desktop" */
   ort: string
   aktiv: boolean
-  /** Der erste Vault lässt sich nicht aus der Liste nehmen. */
-  fest: boolean
   gefunden: boolean
   /** Steht nur in der Liste von Obsidian, hier wurde er noch nie geöffnet. */
   neu: boolean
@@ -85,6 +85,8 @@ export type Entwurfsergebnis = { art: 'fertig'; entwurf: Vorlagenentwurf } | { a
 
 export interface VaultStand {
   name: string
+  /** Wie Obsidian Tagesnotizen benennt und füllt */
+  tagesangaben: Tagesangaben
   eintraege: Eintrag[]
 }
 
@@ -287,6 +289,11 @@ export interface AppSchnittstelle {
   liesProjektordner: (pfad: string) => Promise<Projektordner | null>
   /** Öffnet den Code-Ordner, den die Projektnotiz nennt */
   starteProgramm: (pfad: string, programm: Programm) => Promise<void>
+  /** Ordner, in denen Claude arbeiten darf */
+  liesVertraute: () => Promise<string[]>
+  /** false, wenn es den Ordner nicht mehr gibt */
+  vertraueOrdner: (ordner: string) => Promise<boolean>
+  vergissOrdner: (ordner: string) => Promise<string[]>
   /** Aufgaben, an denen Claude Code arbeitet oder gearbeitet hat, neueste zuerst */
   liesLaeufe: () => Promise<Lauf[]>
   beiLaeufen: (rueckruf: (laeufe: Lauf[]) => void) => () => void
@@ -310,10 +317,13 @@ export interface AppSchnittstelle {
   oeffneChat: (id: string) => Promise<void>
   /** Skills von Claude Code. projekt ist die Projektnotiz, leer für die allgemeinen */
   listeSkills: (projekt: string) => Promise<Skill[]>
-  liesSkill: (projekt: string, name: string) => Promise<Skillinhalt>
+  /** ort und quelle wie in der Liste, denn derselbe Name kann mehrmals vorkommen */
+  liesSkill: (projekt: string, name: string, ort: Skill['ort'], quelle: string) => Promise<Skillinhalt>
   schalteSkill: (projekt: string, name: string, an: boolean) => Promise<Skillergebnis>
   /** Fragt nach einem Ordner und liest ihn nur. inhalt ist null, wenn abgebrochen */
   waehleSkillordner: () => Promise<{ inhalt: Skillinhalt | null; fehler: string }>
+  /** Aus einem öffentlichen Repository bei GitHub. pfad nur, wenn aus mehreren Funden gewählt wurde */
+  ladeSkillVonLink: (link: string, pfad: string | null) => Promise<{ inhalt: Skillinhalt | null; funde: Linkfund[]; fehler: string }>
   fuegeSkillHinzu: (projekt: string, inhalt: Skillinhalt) => Promise<Skillergebnis>
   entferneSkill: (projekt: string, name: string) => Promise<Skillergebnis>
   /** Ordner für neue Code-Projekte */
@@ -355,6 +365,7 @@ export interface AppSchnittstelle {
   holePlugin: (id: string) => Promise<{ angebot: Pluginangebot | null; fehler: string }>
   /** Dasselbe aus einem Ordner auf dem Mac. angebot ist null, wenn abgebrochen */
   waehlePluginordner: () => Promise<{ angebot: Pluginangebot | null; fehler: string }>
+  ladePluginVonLink: (link: string, pfad: string | null) => Promise<{ angebot: Pluginangebot | null; funde: Linkfund[]; fehler: string }>
   /** Installiert ein geprüftes Angebot und schaltet es in diesem Vault ein. Danach laden alle Fenster neu. */
   installierePlugin: (nr: number) => Promise<string>
   entfernePlugin: (id: string) => Promise<void>
@@ -376,6 +387,8 @@ export interface AppSchnittstelle {
   istBegruesst: () => Promise<boolean>
   merkeBegruesst: () => Promise<void>
   liesClaudestand: () => Promise<Claudestand>
+  /** Öffnet das Programm Terminal, ohne darin etwas zu starten */
+  oeffneTerminal: () => Promise<void>
   /** Öffnet die Anmeldung von Claude Code im Terminal. Das Dashboard sieht dabei weder Passwort noch Schlüssel. */
   meldeClaudeAn: () => Promise<void>
   /** Schickt eine winzige Frage. Leer, wenn die Antwort kam, sonst ein Satz mit dem Grund */

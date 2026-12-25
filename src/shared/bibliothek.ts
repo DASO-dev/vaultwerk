@@ -9,7 +9,7 @@ export interface Bibliothek {
   plugins: { manifest: Manifest; dateien: Pruefliste }[]
   themes: Theme[]
   /** kurz: für Menschen, in mehreren Sprachen. beschreibung: aus SKILL.md, für Claude */
-  skills: { name: string; kurz: Uebersetzt | null; beschreibung: string; autor: string; dateien: Pruefliste }[]
+  skills: { name: string; gruppe: string; kurz: Uebersetzt | null; beschreibung: string; autor: string; dateien: Pruefliste }[]
 }
 
 /** Bibliothek und woher sie kam. mitgeliefert: Stand beim Bauen der App, ohne Internet */
@@ -28,6 +28,7 @@ function liesPruefliste(roh: unknown, erlaubt: (pfad: string) => boolean, noetig
   return gut ? (Object.fromEntries(paare) as Pruefliste) : null
 }
 
+const gruppe = (wert: unknown): string => (typeof wert === 'string' && /^[a-z]{1,20}$/.test(wert) ? wert : '')
 const liste = (wert: unknown): Record<string, unknown>[] => (Array.isArray(wert) ? wert.slice(0, 1000).filter((x) => x && typeof x === 'object') : [])
 const einmal = <T>(alle: T[], id: (x: T) => string): T[] => alle.filter((x, i) => alle.findIndex((y) => id(y) === id(x)) === i)
 
@@ -50,7 +51,7 @@ export function liesBibliothek(roh: unknown): Bibliothek | null {
         const dateien = liesPruefliste(s['files'], istSkillpfad, 'SKILL.md')
         const name = s['name']
         return typeof name === 'string' && SKILLNAME.test(name) && dateien
-          ? [{ name, kurz: liesText(s['summary'], 300), beschreibung: String(s['description'] ?? '').slice(0, 500), autor: String(s['author'] ?? '').slice(0, 60), dateien }]
+          ? [{ name, gruppe: gruppe(s['category']), kurz: liesText(s['summary'], 300), beschreibung: String(s['description'] ?? '').slice(0, 500), autor: String(s['author'] ?? '').slice(0, 60), dateien }]
           : []
       }),
       (s) => s.name

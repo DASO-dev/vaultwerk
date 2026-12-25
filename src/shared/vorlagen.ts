@@ -169,6 +169,8 @@ export function liesVorlage(pfad: string, roh: string): Vorlage {
   const titel = zeilen.find((z) => z.startsWith('# '))?.slice(2).trim() ?? ''
   const absatz = zeilen.slice(zeilen.findIndex((z) => z.startsWith('# ')) + 1).find((z) => z.trim()) ?? ''
   const fragen = tabelle(teil('vorlage.fragen')).map(liesFrage)
+  // Die meisten Projekte haben keinen Code. In der eingebauten Vorlage ist das schon angekreuzt.
+  if (pfad === EINGEBAUT) for (const f of fragen) if (f.name === 'CODE') f.sonst = f.auswahl[0]!
   const bedingungen = tabelle(teil('vorlage.bedingungen')).map(liesBedingung)
   const [notiz, ...weitere] = codebloecke(teil('vorlage.projektnotiz'))
   const claude = codebloecke(teile.get('claude.md'))[0] ?? ''
@@ -253,7 +255,7 @@ const einzeilig = (wert: string | undefined): string => (wert ?? '').replace(/\s
 /** Antwort, wie sie in die Texte kommt. Leer heißt: fehlt noch. */
 export function antwortAuf(frage: Frage, antworten: Antworten): string {
   const wert = einzeilig(antworten[frage.name])
-  if (frage.art === 'auswahl') return frage.auswahl.includes(wert) ? wert : ''
+  if (frage.art === 'auswahl') return frage.auswahl.includes(wert) ? wert : frage.sonst
   // Eine Raute oder ein Strich am Anfang würde im Text zur Überschrift oder Liste.
   return wert.replace(/^(?:#+|[-*+>])\s+/, '') || frage.sonst
 }
@@ -321,7 +323,7 @@ const nieCommitten = new RegExp(`${muster('vorlage.nieCommitten')}:`, 'i')
 function ignoriert(claude: string): string {
   const zeile = claude.split('\n').find((z) => nieCommitten.test(z)) ?? ''
   const genannt = [...zeile.matchAll(/`([^`]+)`/g)].map((t) => t[1]!)
-  return `${[...new Set(['.env.local', '.DS_Store', ...genannt])].join('\n')}\n`
+  return `${[...new Set(['.env.local', '.DS_Store', 'node_modules/', ...genannt.map((g) => (g === 'node_modules' ? 'node_modules/' : g))])].join('\n')}\n`
 }
 
 /** Namen der festen Platzhalter in neuen Vorlagen. Außer auf Deutsch gelten die englischen. */
@@ -360,6 +362,13 @@ ${wort('vorlage.eingebautText')}
 | ${wort('vorlage.frageName')} | \`{{NAME}}\` | ${wort('vorlage.text')} |
 | ${wort('vorlage.frageZiel')} | \`{{${ziel}}}\` | ${wort('vorlage.text')} |
 | ${wann} | \`{{${frist}}}\` | ${wort('vorlage.oder', { art: wort('vorlage.datum'), sonst: wort('vorlage.offen') })} |
+| ${wort('vorlage.frageCode')} | \`{{CODE}}\` | ${wort('vorlage.nein')}, ${wort('vorlage.ja')} |
+
+## ${wort('vorlage.bedingungen')}
+
+| ${wort('vorlage.frage')} | ${wort('vorlage.antwort')} | ${wort('vorlage.wirkung')} | ${wort('vorlage.betrifft')} |
+|---|---|---|---|
+| \`{{CODE}}\` | ${wort('vorlage.ja')} | ${wort('vorlage.codeAnlegen')} | |
 
 ## ${wort('vorlage.projektnotiz')}
 
@@ -386,5 +395,15 @@ ${etappe(2, wort('vorlage.umsetzen'))}
 
 ## ${wort('notiz.entscheidungen')}
 \`\`\`\`
+
+## CLAUDE.md
+
+\`\`\`\`markdown
+${claudeRegeln()}
+\`\`\`\`
 `
 }
+
+/** CLAUDE.md für ein neues Code-Projekt */
+export const claudeRegeln = (): string =>
+  `# {{NAME}}\n\n{{${platzhalterwort('ZIEL')}}}\n\n${wort('vorlage.claudeRegeln')}\n- ${wort('vorlage.nieCommitten')}: ${wort('vorlage.erzeugteOrdner')}`

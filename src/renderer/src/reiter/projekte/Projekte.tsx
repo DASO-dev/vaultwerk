@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { Aufgabe } from '../../../../shared/aufgaben'
-import { aufbau, istTagebuch, tagesnotizPfad } from '../../../../shared/aufbau'
+import { aufbau, istTagebuch, tagesnotizPfad, tagebuch } from '../../../../shared/aufbau'
 import { ausIso, ergaenzeLink, isoTag } from '../../../../shared/heute'
 import {
   baueProjekte,
@@ -15,7 +15,7 @@ import {
   type Projekt,
   type Verlaufseintrag
 } from '../../../../shared/projekte'
-import { verbindeCode } from '../../../../shared/markdown'
+import { trageEin, verbindeCode } from '../../../../shared/markdown'
 import { anzeigename } from '../../../../shared/pfad'
 import type { Gitstand, Programm, Projektordner } from '../../../../shared/schnittstelle'
 import { kurzerTag, vorTagen } from '../../../../shared/zeit'
@@ -30,6 +30,7 @@ import { Symbol } from '../../bausteine/Symbol'
 import type { NotizKontext } from '../../notiz/kontext'
 import { dokumente } from '../../zustand/dokumente'
 import { useHaken } from '../../zustand/haken'
+import { mitVertrauen } from '../../zustand/vertrauen'
 import { useLaeufe } from '../../zustand/laeufe'
 import { linkKlick } from '../../zustand/links'
 import { useLayout } from '../../zustand/theme'
@@ -39,11 +40,14 @@ import type { Reitereigenschaften } from '../verzeichnis'
 import { useChats } from '../../zustand/chats'
 import { Chat } from './Chat'
 import './chat.css'
+import type { Lauf } from '../../../../shared/claudelauf'
 import { Claudekarte } from './Claudelauf'
 import { NeuesProjekt } from './NeuesProjekt'
 import { Tageskarte } from '../notizen/Tageskarte'
 import { Vorlagenbau, type Bauart } from './Vorlagenbau'
 import { t } from '../../../../shared/sprache'
+import { wort, zustaende } from '../../../../shared/notizwoerter'
+import { vaultTermine, type Termin } from '../../../../shared/termine'
 
 
 /** Merkt sich über den Neustart hinweg, welches Projekt offen war. */
@@ -115,6 +119,7 @@ export function Projekte({ vault, zeit, oeffne, beiLink, melde, zuReiter }: Eige
   }
   const mitChat = ansicht === 'chat'
   const chats = useChats()
+  const alleTermine = useMemo(() => (texte ? vaultTermine(texte) : []), [texte])
 
   if (vault.fehler) return <KeinVault vault={vault} />
   if (!projekte) return null
@@ -230,7 +235,7 @@ export function Projekte({ vault, zeit, oeffne, beiLink, melde, zuReiter }: Eige
             }}
           />
         ) : projekt ? (
-          <Dashboard ansicht={ansicht} setzeAnsicht={setAnsicht} alsVorlage={() => setBau({ art: 'projekt', pfad: projekt.pfad })} projekt={projekt} vault={vault} zeit={zeit} oeffne={oeffne} beiLink={beiLink} melde={melde} zuReiter={zuReiter} />
+          <Dashboard ansicht={ansicht} setzeAnsicht={setAnsicht} alsVorlage={() => setBau({ art: 'projekt', pfad: projekt.pfad })} projekt={projekt} termine={alleTermine.filter((x) => x.pfad === projekt.pfad || (!!projekt.ordner && x.pfad.startsWith(`${projekt.ordner}/`)))} vault={vault} zeit={zeit} oeffne={oeffne} beiLink={beiLink} melde={melde} zuReiter={zuReiter} />
         ) : (
           <div className="platzhalter">
             <p>{t('projekte.ordnerLeer', { ordner: aufbau().projekte })}</p>
@@ -273,12 +278,14 @@ function useOrdner(projekt: Projekt, laeuft: boolean): Projektordner | null {
 
 interface Seiteneigenschaften extends Eigenschaften {
   projekt: Projekt
+  /** Aus der Projektnotiz und ihrem Tagebuch */
+  termine: Termin[]
   ansicht: Projektansicht
   setzeAnsicht: (ansicht: Projektansicht) => void
   alsVorlage: () => void
 }
 
-function Dashboard({ projekt, vault, zeit, oeffne, beiLink, melde, zuReiter, alsVorlage, ansicht, setzeAnsicht }: Seiteneigenschaften) {
+function Dashboard({ projekt, termine, vault, zeit, oeffne, beiLink, melde, zuReiter, alsVorlage, ansicht, setzeAnsicht }: Seiteneigenschaften) {
   const heute = isoTag(useJetzt(zeit))
   const alleLaeufe = useLaeufe()
   const laeufe = useMemo(() => alleLaeufe.filter((l) => l.projekt === projekt.pfad), [alleLaeufe, projekt.pfad])
@@ -293,6 +300,11 @@ function Dashboard({ projekt, vault, zeit, oeffne, beiLink, melde, zuReiter, als
       .starteProgramm(pfad, programm)
       .catch(() => melde(t('projekte.oeffnenFehler')))
 
+  const setzeZustand = async (neu: string): Promise<void> => {
+    const z = zustaende.find((x) => x === neu)
+    if (z && !(await dokumente.aendere(pfad, (x) => trageEin(x, 'status', wort(`notiz.${z}`))))) melde(t('projekte.eintragenFehler'))
+  }
+
   /** Erst mit einem Code-Ordner lassen sich Aufgaben an Claude senden. */
   const verbindeOrdner = async (): Promise<void> => {
     const { code, fehler } = await window.dashboard.waehleCodeordner().catch(() => ({ code: '', fehler: t('projekte.ordnerFehler') }))
@@ -306,8 +318,7 @@ function Dashboard({ projekt, vault, zeit, oeffne, beiLink, melde, zuReiter, als
         besetzt: laeufe.some((l) => l.stand === 'laeuft' || l.stand === 'wartet'),
         lauf: (a) => laeufe.find((l) => l.quelle === a.pfad && l.kern === a.kern),
         sende: async (a, zusatz) => {
-          const e = await window.dashboard
-            .sendeAnClaude(pfad, a.pfad, a.zeile, a.kern, zusatz)
+          const e = await mitVertrauen(() => window.dashboard.sendeAnClaude(pfad, a.pfad, a.zeile, a.kern, zusatz))
             .catch(() => ({ art: 'fehler' as const, text: t('claude.startFehler') }))
           if (e.art === 'fehler') melde(e.text)
           return e.art === 'gesendet'
@@ -344,6 +355,22 @@ function Dashboard({ projekt, vault, zeit, oeffne, beiLink, melde, zuReiter, als
   }
   const verlauf = projekt.verlauf.filter((v) => v.pfad !== heutigerEintrag)
 
+  const istOffen = (l: Lauf): boolean => alleAufgaben.some((a) => a.pfad === l.quelle && a.kern === l.kern && !a.erledigt)
+  // Was läuft, fragt oder noch niemand angesehen hat, steht oben. Danach rückt die Karte wieder nach unten.
+  const obenan = laeufe.some((l) => ['laeuft', 'wartet', 'frage'].includes(l.stand) || (l.stand !== 'fertig' ? istOffen(l) && l === laeufe[0] : istOffen(l)))
+  const claudekarte = (
+    <Claudekarte
+      laeufe={laeufe}
+      kontext={kontext}
+      melde={melde}
+      istOffen={istOffen}
+      hakeAb={(l) => {
+        const a = alleAufgaben.find((x) => x.pfad === l.quelle && x.kern === l.kern && !x.erledigt)
+        if (a) void setze(a.pfad, a, true)
+      }}
+    />
+  )
+
   const umschalter = (
     <div className="umschalter" role="group" aria-label={t('chat.ansicht')}>
       {(['uebersicht', 'chat'] as const).map((a) => (
@@ -373,7 +400,17 @@ function Dashboard({ projekt, vault, zeit, oeffne, beiLink, melde, zuReiter, als
         <div className="projektkopf-zeile">
           <div className="seitenkopf">
             <h1>{name}</h1>
-            <p className="leise">{[projekt.typ, statusname(projekt)].filter(Boolean).join(', ')}</p>
+            <p className="leise projektstatus">
+              {projekt.typ}
+              <select aria-label={t('projekte.zustand')} title={t('projekte.zustandText')} value={projekt.status || 'aktiv'} onChange={(e) => void setzeZustand(e.target.value)}>
+                {projekt.status && !(zustaende as readonly string[]).includes(projekt.status) && <option value={projekt.status}>{projekt.status}</option>}
+                {zustaende.map((z) => (
+                  <option key={z} value={z}>
+                    {t(`status.${z}`)}
+                  </option>
+                ))}
+              </select>
+            </p>
           </div>
           {umschalter}
         </div>
@@ -443,6 +480,8 @@ function Dashboard({ projekt, vault, zeit, oeffne, beiLink, melde, zuReiter, als
             </Karte>
           )}
 
+          {obenan && claudekarte}
+
           {aktuell && (
             <Karte titel={t('projekte.aktuelleEtappe')} zusatz={zaehle(aktuell.aufgaben)}>
               {aktuell.aufgaben.length ? (
@@ -488,16 +527,7 @@ function Dashboard({ projekt, vault, zeit, oeffne, beiLink, melde, zuReiter, als
             </Karte>
           )}
 
-          <Claudekarte
-            laeufe={laeufe}
-            kontext={kontext}
-            melde={melde}
-            istOffen={(l) => alleAufgaben.some((a) => a.pfad === l.quelle && a.kern === l.kern && !a.erledigt)}
-            hakeAb={(l) => {
-              const a = alleAufgaben.find((x) => x.pfad === l.quelle && x.kern === l.kern && !x.erledigt)
-              if (a) void setze(a.pfad, a, true)
-            }}
-          />
+          {!obenan && claudekarte}
 
           {heutigerEintrag && (
             <Tageskarte
@@ -520,7 +550,13 @@ function Dashboard({ projekt, vault, zeit, oeffne, beiLink, melde, zuReiter, als
               ))}
             </Karte>
           )}
-          {offen.length > 0 && <Karte titel={t('projekte.offenImTagebuch')}>{gruppe(t('projekte.ausEintraegen'), offen[0]!.pfad, offen)}</Karte>}
+          {offen.length > 0 && (
+            <Karte titel={t('projekte.offenImTagebuch')} zusatz={t('heute.offen', { n: offen.filter((a) => !a.erledigt).length })}>
+              {[...new Set(offen.map((a) => a.pfad))].map((q) => (
+                <Fragment key={q}>{gruppe(kurzerTag(ausIso(tagebuch(q)?.datum ?? heute)), q, offen.filter((a) => a.pfad === q))}</Fragment>
+              ))}
+            </Karte>
+          )}
           <Verlauf eintraege={verlauf} kontext={kontext} oeffne={oeffne} />
         </div>
 
@@ -546,6 +582,7 @@ function Dashboard({ projekt, vault, zeit, oeffne, beiLink, melde, zuReiter, als
             </Karte>
           )}
           {notizen.length > 0 && <Notizkarte pfade={notizen.map((n) => n.pfad)} oeffne={oeffne} />}
+          <Projekttermine termine={termine} heute={heute} oeffne={oeffne} kontext={kontext} />
           {projekt.eckdaten.length > 0 && (
             <Karte titel={t('projekte.eckdaten')}>
               <Punkte liste={projekt.eckdaten} kontext={kontext} />
@@ -561,6 +598,24 @@ function Dashboard({ projekt, vault, zeit, oeffne, beiLink, melde, zuReiter, als
         </div>
       </div>
     </div>
+  )
+}
+
+function Projekttermine({ termine, heute, oeffne, kontext }: { termine: Termin[]; heute: string; oeffne: Oeffne; kontext: NotizKontext }) {
+  const kommend = termine.filter((x) => x.bisTag >= heute).sort((a, b) => a.tag.localeCompare(b.tag) || a.von.localeCompare(b.von))
+  if (!kommend.length) return null
+  return (
+    <Karte titel={t('termine.titel')}>
+      <ul className="punkte-liste">
+        {kommend.slice(0, KURZ * 2).map((x, i) => (
+          <li key={i}>
+            <Quelle name={kurzerTag(ausIso(x.tag))} pfad={x.pfad} oeffne={oeffne} />
+            {x.bisTag !== x.tag && ` ${t('zeit.bis', { bis: kurzerTag(ausIso(x.bisTag)) })}`}
+            {x.von && ` ${x.bis ? t('zeit.spanne', { von: x.von, bis: x.bis }) : x.von}`} <Inline text={x.titel} kontext={kontext} />
+          </li>
+        ))}
+      </ul>
+    </Karte>
   )
 }
 

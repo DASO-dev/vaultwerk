@@ -1,3 +1,4 @@
+import { ueberschriftAus } from './aufgaben'
 import { liesKopf } from './markdown'
 import { anzeigename, dateiname } from './pfad'
 import type { Eintrag } from './schnittstelle'
@@ -21,6 +22,8 @@ export const lesbar = (zeile: string): string =>
     .replace(/!?\[\[([^\]|]*?)(?:\\?\|([^\]]*))?\]\]/g, (_, ziel: string, name?: string) => name ?? dateiname(ziel))
     .replace(/^\s*(?:#{1,6}|>|[-*+]|\d+[.)])\s+(?:\[[ xX/-]\]\s*)?/, '')
     .replace(/\*\*|`|<br>/g, '')
+    .replace(/==(\S(?:[^\n]*?\S)?)==/g, '$1')
+    .replace(/%%.*?%%/g, '')
     .replace(/\s*\|\s*/g, ' ')
     .trim()
 
@@ -42,7 +45,7 @@ export function bereiteVor({ pfad, geaendert }: Pick<Eintrag, 'pfad' | 'geaender
   const abschnitte: string[] = []
   let abschnitt = ''
   for (const roh of text.normalize('NFC').slice(liesKopf(text.normalize('NFC')).ende).split('\n')) {
-    abschnitt = /^#{1,6}\s+(.*?)\s*#*$/.exec(roh)?.[1] ?? abschnitt
+    abschnitt = ueberschriftAus(roh)?.titel ?? abschnitt
     const zeile = lesbar(roh)
     if (!zeile || /^[\s:-]+$/.test(zeile)) continue
     zeilen.push(zeile)
@@ -68,7 +71,9 @@ const alsAnfang = (w: string): RegExp => new RegExp(`(^|[^\\p{L}\\p{N}])${w.repl
  * Alle Wörter müssen vorkommen, im Namen oder im Text. Treffer im Namen zuerst, dann im Text. Dort kommen ganze Wörter
  * vor Stellen mitten im Wort, und bei Gleichstand gewinnt das zuletzt Geänderte.
  */
-export function suche(notizen: readonly Suchnotiz[], eingabe: string, hoechstens = 30): Treffer[] {
+export const suche = (notizen: readonly Suchnotiz[], eingabe: string, hoechstens = 30): Treffer[] => sucheAlle(notizen, eingabe).slice(0, hoechstens)
+
+export function sucheAlle(notizen: readonly Suchnotiz[], eingabe: string): Treffer[] {
   const worte = suchworte(eingabe)
   if (!worte.length) return []
   const ganz = worte.join(' ')
@@ -104,8 +109,58 @@ export function suche(notizen: readonly Suchnotiz[], eingabe: string, hoechstens
   }
   return gefunden
     .sort((a, b) => a.rang - b.rang || b.geaendert - a.geaendert || a.treffer.name.localeCompare(b.treffer.name, 'de'))
-    .slice(0, hoechstens)
     .map((g) => g.treffer)
+}
+
+/** Wie viele Tippfehler liegen dazwischen? Bricht ab, sobald es mehr als erlaubt sind. */
+function abstand(a: string, b: string, hoechstens: number): number {
+  if (Math.abs(a.length - b.length) > hoechstens) return hoechstens + 1
+  let davor: number[] = []
+  let zeile = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    const neu = [i]
+    for (let j = 1; j <= b.length; j++) {
+      const gleich = a[i - 1] === b[j - 1]
+      let wert = Math.min(zeile[j]! + 1, neu[j - 1]! + 1, zeile[j - 1]! + (gleich ? 0 : 1))
+      // Zwei vertauschte Buchstaben sind ein Fehler, nicht zwei.
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) wert = Math.min(wert, davor[j - 2]! + 1)
+      neu.push(wert)
+    }
+    if (Math.min(...neu) > hoechstens) return hoechstens + 1
+    ;[davor, zeile] = [zeile, neu]
+  }
+  return zeile[b.length]!
+}
+
+/** Eingabe mit den ähnlichsten Wörtern aus den Notizen. Leer, wenn sich nichts Ähnliches findet */
+export function aehnlicheSuche(notizen: readonly Suchnotiz[], eingabe: string): string {
+  const haeufig = new Map<string, number>()
+  for (const n of notizen) for (const w of `${n.nameGefaltet}\n${n.alles}`.match(/[\p{L}\p{N}]{3,}/gu) ?? []) haeufig.set(w, (haeufig.get(w) ?? 0) + 1)
+  const worte = suchworte(eingabe).map((w) => {
+    if (w.length < 4 || notizen.some((n) => n.alles.includes(w) || n.nameGefaltet.includes(w))) return w
+    const erlaubt = w.length < 7 ? 1 : 2
+    let [bestes, fehler, anzahl] = ['', erlaubt + 0.75, 0]
+    for (const [k, n] of haeufig) {
+      // Auch der Anfang eines langen Worts zählt: "Gartn" passt zu "Gartenbau".
+      const d = Math.min(abstand(w, k, erlaubt), k.length > w.length + 1 ? abstand(w, k.slice(0, w.length + 1), erlaubt) + 0.5 : Infinity)
+      if (d < fehler || (d === fehler && n > anzahl)) [bestes, fehler, anzahl] = [k, d, n]
+    }
+    return bestes
+  })
+  const neu = worte.join(' ')
+  return worte.every(Boolean) && neu !== suchworte(eingabe).join(' ') ? neu : ''
+}
+
+/** Findet die gesuchten Wörter im Text einer Notiz, auch "kueche" in "Küche". null ohne Wörter */
+export function suchmuster(eingabe: string, ganz = false): RegExp | null {
+  const teile = ganz ? [falte(eingabe.trim())] : suchworte(eingabe)
+  const muster = teile.filter(Boolean).map((w) =>
+    w
+      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/ae|oe|ue|ss|[aceinouy]/g, (z) => ({ ae: '(?:ae|ä)', oe: '(?:oe|ö)', ue: '(?:ue|ü)', ss: '(?:ss|ß)', a: '[aàáâãå]', c: '[cç]', e: '[eèéêë]', i: '[iìíîï]', n: '[nñ]', o: '[oòóôõ]', u: '[uùúû]', y: '[yýÿ]' })[z]!)
+      .replace(/ +/g, '\\s+')
+  )
+  return muster.length ? new RegExp(muster.join('|'), 'giu') : null
 }
 
 export interface Stueck {

@@ -9,12 +9,14 @@ my-plugin/
   style.css     optional
 ```
 
-Two complete examples are in [`bibliothek/plugins`](../bibliothek/plugins).
+You do not have to write it yourself: the skill `build-vaultwerk-plugin` from the library teaches Claude everything on this page.
+
+Complete examples are in [`library/plugins`](../library/plugins).
 
 ## Try it
 
 1. Create a folder with the files below.
-2. In Vaultwerk, open **Extensions**, then **Plugins**, and choose **Load from folder**.
+2. In Vaultwerk, open **Extensions**, then **Plugins**, choose **Add your own** and then **Choose a folder**.
 3. Vaultwerk shows what the plugin may do. Install it, and the tab appears.
 4. After a change, load the folder again.
 
@@ -55,6 +57,7 @@ document.getElementById('app').innerHTML = `<h1>Open tasks</h1><p class="card">$
 | `version` | Three numbers such as `1.0.0` |
 | `author` | Shown before installing |
 | `icon` | Name of an icon from [`Symbol.tsx`](../src/renderer/src/bausteine/Symbol.tsx), for example `karten`, `balken`, `graph` |
+| `category` | Only for the library: `planning`, `overview`, `rediscover`, `focus`, `learning` or `care` |
 | `minApp` | Oldest version of Vaultwerk it works with |
 | `permissions` | See below. Leave the list empty if you do not need notes. |
 | `settings` | Fields that Vaultwerk shows for you: `{ "id", "type": "text" \| "date" \| "switch", "name", "hint", "default" }` |
@@ -97,8 +100,8 @@ Your page starts with fitting basics for headings, buttons, fields and `.card`. 
 
 ## Share it
 
-1. Put the folder into `bibliothek/plugins/<id>`.
-2. Run `npm run bibliothek` and `npm test`.
+1. Put the folder into `library/plugins/<id>`.
+2. Run `npm run library` and `npm test`.
 3. Open a pull request. Say what the plugin does and why it needs its permissions.
 
-We read every line before a plugin gets in, and again for every update. Please keep the code readable, do not minify it, and include third-party code only with its license. Themes go into `bibliothek/themes`, skills into `bibliothek/skills`.
+We read every line before a plugin gets in, and again for every update. Please keep the code readable, do not minify it, and include third-party code only with its license. Themes go into `library/themes`, skills into `library/skills`.

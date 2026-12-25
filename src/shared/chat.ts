@@ -1,5 +1,6 @@
 import { anweisungIn, sprache } from './sprache'
-import { ausfuehrung, deuteEreignis, istSitzung, NOTIZ, type Lauf, type Schritt } from './claudelauf'
+import type { Ordnerfrage } from './vertrauen'
+import { ausfuehrung, deuteEreignis, istSitzung, NOTIZ, type Lauf, type Schritt, OHNE_HOOKS } from './claudelauf'
 
 /**
  * reden: ohne Code-Ordner. Claude sieht nur die Projektnotiz und darf im Internet suchen.
@@ -39,7 +40,7 @@ export interface Chat {
   nachrichten: Chatnachricht[]
 }
 
-export type Chatergebnis = { art: 'gesendet'; id: string } | { art: 'fehler'; text: string }
+export type Chatergebnis = { art: 'gesendet'; id: string } | { art: 'fehler'; text: string } | Ordnerfrage
 /** Ein geänderter Chat oder die Kennung eines gelöschten */
 export type Chatmeldung = { chat: Chat } | { weg: string }
 
@@ -60,9 +61,13 @@ export const chatArgumente = (art: Chatart, sitzung: string): string[] => [
   '--include-partial-messages',
   // Keine verbundenen Dienste wie Datenbanken, Mail oder Kalender
   '--strict-mcp-config',
+  ...OHNE_HOOKS,
   ...(art === 'aendern'
     ? ausfuehrung()
-    : ['--tools', art === 'lesen' ? 'Read,Glob,Grep,Skill' : 'WebSearch', '--allowedTools', art === 'lesen' ? 'Read,Glob,Grep' : 'WebSearch', '--permission-prompts', 'none']),
+    : art === 'lesen'
+      ? // Im eigenen Ordner braucht Lesen keine Freigabe. Ohne sie bleibt der Rest des Macs zu.
+        ['--tools', 'Read,Glob,Grep,Skill', '--permission-mode', 'default', '--permission-prompts', 'none']
+      : ['--tools', 'WebSearch', '--allowedTools', 'WebSearch', '--permission-prompts', 'none']),
   '--append-system-prompt',
   `${anweisungIn(sprache(), 'anweisung.chat')}\n${anweisungIn(sprache(), `anweisung.chat_${art}`)}`,
   ...(sitzung ? ['--resume', sitzung] : [])

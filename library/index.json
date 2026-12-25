@@ -1,0 +1,850 @@
+{
+  "format": 1,
+  "plugins": [
+    {
+      "manifest": {
+        "id": "all-tasks",
+        "name": {
+          "en": "All tasks",
+          "de": "Alle Aufgaben"
+        },
+        "description": {
+          "en": "Lists every open task in your notes and lets you check it off right there.",
+          "de": "Sammelt alle offenen Aufgaben aus deinen Notizen, abhaken geht gleich dort."
+        },
+        "version": "1.1.0",
+        "author": "DASO",
+        "icon": "haken",
+        "category": "planning",
+        "minApp": "1.26.0",
+        "permissions": [
+          "notes.read",
+          "notes.write"
+        ],
+        "settings": [
+          {
+            "id": "folder",
+            "type": "text",
+            "name": {
+              "en": "Only from this folder",
+              "de": "Nur aus diesem Ordner"
+            },
+            "hint": {
+              "en": "Empty for all notes",
+              "de": "Leer für alle Notizen"
+            }
+          }
+        ]
+      },
+      "files": {
+        "main.js": "c70063a1df871c65dd5d4ffe273e5293530d4d02afc7ce5fe3c3f0586d6736c6",
+        "plugin.json": "d2d94b75befeb8643088e7554c5ff615eee62106bcf65c265fe06f554fd36f1c",
+        "style.css": "e1fa89141347f501691d618a67003ec6629ae10b5a463d8bd3ee073106e0634c"
+      }
+    },
+    {
+      "manifest": {
+        "id": "broken-links",
+        "name": {
+          "en": "Broken links",
+          "de": "Tote Links"
+        },
+        "description": {
+          "en": "Finds links to notes that do not exist, and can create the missing note.",
+          "de": "Findet Links auf Notizen, die es nicht gibt, und legt die fehlende auf Wunsch an."
+        },
+        "version": "1.0.0",
+        "author": "DASO",
+        "icon": "kette",
+        "category": "care",
+        "minApp": "1.26.0",
+        "permissions": [
+          "notes.read",
+          "notes.write"
+        ],
+        "settings": []
+      },
+      "files": {
+        "main.js": "11ca7559a57ad9cf5268ab9099802fcd32d008f9560aceb19f1023316a31a6ec",
+        "plugin.json": "bd3365063a07fb650e9e10fc114316003ee99293be7be69c05fb34fbf6dd4031",
+        "style.css": "5ea5ce8f4aaccddc38309a35379df4774eb26db450406e347f3fd528191e8c83"
+      }
+    },
+    {
+      "manifest": {
+        "id": "flashcards",
+        "name": {
+          "en": "Flashcards",
+          "de": "Karteikarten"
+        },
+        "description": {
+          "en": "Turns lines like “Question :: Answer” in your notes into flashcards and shows the ones you find hard more often.",
+          "de": "Macht aus Zeilen wie „Frage :: Antwort“ in deinen Notizen Karteikarten und zeigt schwere öfter."
+        },
+        "version": "1.0.0",
+        "author": "DASO",
+        "icon": "karten",
+        "category": "learning",
+        "minApp": "1.26.0",
+        "permissions": [
+          "notes.read"
+        ],
+        "settings": [
+          {
+            "id": "folder",
+            "type": "text",
+            "name": {
+              "en": "Only from this folder",
+              "de": "Nur aus diesem Ordner"
+            },
+            "hint": {
+              "en": "Leave empty for the whole vault",
+              "de": "Leer lassen für den ganzen Vault"
+            }
+          }
+        ]
+      },
+      "files": {
+        "main.js": "6005e888351fa56691810df1c449669fde917f2ac24feec4b244dcd6c86e2589",
+        "plugin.json": "1f1f8ed79ec1e228f1646a2d5c9e62a2c1028a682e0367076bdad55c00d834ba",
+        "style.css": "e3cbf5bf4d7655e7fcf0c2b4a87f463dbad3f60f83e5cc7d156b2ed4c08d4d1c"
+      }
+    },
+    {
+      "manifest": {
+        "id": "focus-timer",
+        "name": {
+          "en": "Focus timer",
+          "de": "Fokus-Timer"
+        },
+        "description": {
+          "en": "Counts down 25 minutes of work and 5 minutes of break, and remembers how often you did it.",
+          "de": "Zählt 25 Minuten Arbeit und 5 Minuten Pause herunter und merkt sich, wie oft du es geschafft hast."
+        },
+        "version": "1.0.0",
+        "author": "DASO",
+        "icon": "uhr",
+        "category": "focus",
+        "minApp": "1.26.0",
+        "permissions": [],
+        "settings": [
+          {
+            "id": "work",
+            "type": "text",
+            "name": {
+              "en": "Minutes of work",
+              "de": "Minuten Arbeit"
+            },
+            "hint": {
+              "en": "Normally 25",
+              "de": "Sonst 25"
+            }
+          },
+          {
+            "id": "rest",
+            "type": "text",
+            "name": {
+              "en": "Minutes of break",
+              "de": "Minuten Pause"
+            },
+            "hint": {
+              "en": "Normally 5",
+              "de": "Sonst 5"
+            }
+          }
+        ]
+      },
+      "files": {
+        "main.js": "a375104dc9b19769fca1c0b3bde6f9497fe9bdcb9b2f3f59d48b46757de918dd",
+        "plugin.json": "d54e02432d13b6dadcff1a77eee4122cc1466def85d71f0a57904828e5eab095",
+        "style.css": "ce194e2af32c8539217f0e9cc3b4ef751d3dc562187313ce1f3c17b2e4672aef"
+      }
+    },
+    {
+      "manifest": {
+        "id": "habits",
+        "name": {
+          "en": "Habits",
+          "de": "Gewohnheiten"
+        },
+        "description": {
+          "en": "Tick off what you want to do every day and see how long you have kept it up.",
+          "de": "Hake ab, was du täglich tun willst, und sieh, wie lange du schon dranbleibst."
+        },
+        "version": "1.0.0",
+        "author": "DASO",
+        "icon": "serie",
+        "category": "focus",
+        "minApp": "1.26.0",
+        "permissions": [],
+        "settings": []
+      },
+      "files": {
+        "main.js": "9be930c5464a752caffd38d2d7468739fd4f0a3b437d9e0a5eb6d7fcafede7da",
+        "plugin.json": "5fc6ab403f3c90628619fe6444e08fc561019707a8b213be437125469c282724",
+        "style.css": "80fb8d7f2db028d415c5133178ee80f48f7987e9645af3e336abe081c80acec2"
+      }
+    },
+    {
+      "manifest": {
+        "id": "month-calendar",
+        "name": {
+          "en": "Month calendar",
+          "de": "Monatskalender"
+        },
+        "description": {
+          "en": "Shows your daily notes and due tasks in a month view.",
+          "de": "Zeigt deine Tagesnotizen und fällige Aufgaben in einer Monatsansicht."
+        },
+        "version": "1.0.0",
+        "author": "DASO",
+        "icon": "kalender",
+        "category": "overview",
+        "minApp": "1.26.0",
+        "permissions": [
+          "notes.read"
+        ],
+        "settings": []
+      },
+      "files": {
+        "main.js": "241e61f75e0d182db0a0330fb916e9768c59f7d67a89b7754820aa680d3c2f0e",
+        "plugin.json": "e3071f5018d8a61d5943400ba7c25a30c897fc37f02458f8896424cd32ab2507",
+        "style.css": "168f479b90f8eaafc0ad66307482453fc03cc451006e78c17ca72b234c2e9a9e"
+      }
+    },
+    {
+      "manifest": {
+        "id": "note-table",
+        "name": {
+          "en": "Note table",
+          "de": "Notiztabelle"
+        },
+        "description": {
+          "en": "Shows notes with their properties as a table you can sort and filter.",
+          "de": "Zeigt Notizen mit ihren Eigenschaften als Tabelle zum Sortieren und Filtern."
+        },
+        "version": "1.0.0",
+        "author": "DASO",
+        "icon": "tabelle",
+        "category": "overview",
+        "minApp": "1.26.0",
+        "permissions": [
+          "notes.read"
+        ],
+        "settings": []
+      },
+      "files": {
+        "main.js": "ab162c69518d0830442b70cefc02c1cd35b33a2243dab213fa1c45acc52ed5d6",
+        "plugin.json": "1d69c47a6fe173dc15cbdeac415ec9666bafe5657a1d72c8b6856cc7a73b2bd9",
+        "style.css": "de1ae29f44917db84c299e408ff17bd7dca8dbe935dee79939a14ee1521a1abb"
+      }
+    },
+    {
+      "manifest": {
+        "id": "on-this-day",
+        "name": {
+          "en": "On this day",
+          "de": "An diesem Tag"
+        },
+        "description": {
+          "en": "Shows what you wrote a week, a month or a year ago.",
+          "de": "Zeigt, was du vor einer Woche, einem Monat oder einem Jahr geschrieben hast."
+        },
+        "version": "1.0.0",
+        "author": "DASO",
+        "icon": "verlauf",
+        "category": "rediscover",
+        "minApp": "1.26.0",
+        "permissions": [
+          "notes.read"
+        ],
+        "settings": []
+      },
+      "files": {
+        "main.js": "90ff1147e2f692be8e140dbe279b49f7642602e34daad7ff6fcf6f3eee6e761e",
+        "plugin.json": "85b4d473ff27eb0e699339ebf0674aa792ef4dee0f98175590b700d31d6262d2",
+        "style.css": "78e42af05cf9ead86163a61f8d7d9dc751689dc0087a285f6fd57ddc0ab9f45d"
+      }
+    },
+    {
+      "manifest": {
+        "id": "rediscover",
+        "name": {
+          "en": "Rediscover",
+          "de": "Wiederentdecken"
+        },
+        "description": {
+          "en": "Brings back three notes you have not touched for a long time.",
+          "de": "Holt drei Notizen zurück, die du lange nicht angefasst hast."
+        },
+        "version": "1.1.0",
+        "author": "DASO",
+        "icon": "wuerfel",
+        "category": "rediscover",
+        "minApp": "1.26.0",
+        "permissions": [
+          "notes.read"
+        ],
+        "settings": [
+          {
+            "id": "days",
+            "type": "text",
+            "name": {
+              "en": "Untouched for days",
+              "de": "Unberührt seit Tagen"
+            },
+            "hint": {
+              "en": "Normally 60",
+              "de": "Sonst 60"
+            }
+          }
+        ]
+      },
+      "files": {
+        "main.js": "afc962a5f9dd950fc27a39dfa1fde5a68f6a3ea08f421175f8d26f21f6ce1042",
+        "plugin.json": "0f68c4fe181b54334103789ee1f62387fb78697d8ffa73dbc6e682314bc51086",
+        "style.css": "77335d2922025b5c77f8a25f85563494d45310f896113e06a53f86b76a05b713"
+      }
+    },
+    {
+      "manifest": {
+        "id": "status-board",
+        "name": {
+          "en": "Status board",
+          "de": "Tafel"
+        },
+        "description": {
+          "en": "Shows notes as cards in columns by their status. Move a card and the note changes.",
+          "de": "Zeigt Notizen als Karten in Spalten nach ihrem Status. Schiebst du eine Karte, ändert sich die Notiz."
+        },
+        "version": "1.1.0",
+        "author": "DASO",
+        "icon": "tafel",
+        "category": "planning",
+        "minApp": "1.26.0",
+        "permissions": [
+          "notes.read",
+          "notes.write"
+        ],
+        "settings": [
+          {
+            "id": "property",
+            "type": "text",
+            "name": {
+              "en": "Property",
+              "de": "Eigenschaft"
+            },
+            "hint": {
+              "en": "The property that decides the column, normally status",
+              "de": "Diese Eigenschaft bestimmt die Spalte, sonst status"
+            }
+          },
+          {
+            "id": "folder",
+            "type": "text",
+            "name": {
+              "en": "Only from this folder",
+              "de": "Nur aus diesem Ordner"
+            },
+            "hint": {
+              "en": "Empty for all notes",
+              "de": "Leer für alle Notizen"
+            }
+          }
+        ]
+      },
+      "files": {
+        "main.js": "77ef2821082d5a11fb948a59b3e154492332351d9eb3ecefc8c3aa50d7a613f1",
+        "plugin.json": "75e7e3d8312e1ecb9f14603562837ab79adf55e507bb1528de7a3bc1832b18ff",
+        "style.css": "0b1348c5c11660a09ed7d008240052c17d830f4f5e225b72ad4d8f4fb60f41e8"
+      }
+    },
+    {
+      "manifest": {
+        "id": "tag-explorer",
+        "name": {
+          "en": "Tags",
+          "de": "Tags"
+        },
+        "description": {
+          "en": "Shows all your tags by size and the notes behind them.",
+          "de": "Zeigt alle deine Tags nach Größe und die Notizen dahinter."
+        },
+        "version": "1.0.0",
+        "author": "DASO",
+        "icon": "marke",
+        "category": "overview",
+        "minApp": "1.26.0",
+        "permissions": [
+          "notes.read"
+        ],
+        "settings": []
+      },
+      "files": {
+        "main.js": "ec8867d0a77304d7b8dd12c26acaa302ef3622a221be889b54a99c6254518720",
+        "plugin.json": "cf70d64f22f65d9040c5c0163bc4a64069d8765cc728db208ddb8465960aaea8",
+        "style.css": "7f403904e0644d0b2a017667ed2d5de6879daf4385d79b6d7ec957a6801ca9ac"
+      }
+    },
+    {
+      "manifest": {
+        "id": "vault-stats",
+        "name": {
+          "en": "Vault in numbers",
+          "de": "Vault in Zahlen"
+        },
+        "description": {
+          "en": "Counts notes and words, shows which days you wrote on and finds notes nothing links to.",
+          "de": "Zählt Notizen und Wörter, zeigt, an welchen Tagen du geschrieben hast, und findet Notizen, auf die nichts verlinkt."
+        },
+        "version": "1.0.0",
+        "author": "DASO",
+        "icon": "balken",
+        "category": "overview",
+        "minApp": "1.26.0",
+        "permissions": [
+          "notes.read"
+        ],
+        "settings": []
+      },
+      "files": {
+        "main.js": "3706c3c0241a322464482e2b882eb5827d8d26b04d04fae93dcbecf9f705e8dd",
+        "plugin.json": "79f976909ca70f436409af16072e0b4e30b54d5542b60a0aa0c3d0f930d4ade0",
+        "style.css": "eb931813299ba13118c6707558c2edc10595c515a1983019b6ee3add4880b932"
+      }
+    },
+    {
+      "manifest": {
+        "id": "writing-goal",
+        "name": {
+          "en": "Writing goal",
+          "de": "Schreibziel"
+        },
+        "description": {
+          "en": "Counts the words you write each day and compares them with your goal.",
+          "de": "Zählt die Wörter, die du jeden Tag schreibst, und vergleicht sie mit deinem Ziel."
+        },
+        "version": "1.0.0",
+        "author": "DASO",
+        "icon": "stift",
+        "category": "focus",
+        "minApp": "1.26.0",
+        "permissions": [
+          "notes.read"
+        ],
+        "settings": [
+          {
+            "id": "goal",
+            "type": "text",
+            "name": {
+              "en": "Words per day",
+              "de": "Wörter pro Tag"
+            },
+            "hint": {
+              "en": "Normally 300",
+              "de": "Sonst 300"
+            }
+          }
+        ]
+      },
+      "files": {
+        "main.js": "3490e535318944db00534bc2fe81cc2c7a3093047ec9b88eb8e8c9583b248453",
+        "plugin.json": "ba7c6642db82b16c6ffaed8de792059b9e2ddf1e093634c610458964d6b8daf7",
+        "style.css": "702d65fa024bd06535627a92e5835e480b660521dcc323ae9e0d5809086413b9"
+      }
+    }
+  ],
+  "themes": [
+    {
+      "id": "control-room",
+      "name": "Control Room",
+      "author": "DASO",
+      "version": "1.0.0",
+      "light": {
+        "accent": "#8a4b00",
+        "text": "#141d1f",
+        "background": "#dfe5e4",
+        "glow1": "#dfe5e4",
+        "glow2": "#dfe5e4",
+        "card": "#f7f9f8",
+        "project": "#0b6370",
+        "area": "#9a3d1c",
+        "knowledge": "#6b5a00"
+      },
+      "dark": {
+        "accent": "#ffb43c",
+        "text": "#dfe8e6",
+        "background": "#0e1416",
+        "glow1": "#0e1416",
+        "glow2": "#0e1416",
+        "card": "#26343a",
+        "project": "#55c4cf",
+        "area": "#ff9166",
+        "knowledge": "#e6c84f"
+      },
+      "radius": 2,
+      "glass": 100,
+      "layout": {
+        "menu": "top",
+        "page": "tiles",
+        "cards": "flat",
+        "font": "mono",
+        "symbols": "bold"
+      }
+    },
+    {
+      "id": "dock",
+      "name": "Dock",
+      "author": "DASO",
+      "version": "1.0.0",
+      "light": {
+        "accent": "#3b46d6",
+        "text": "#1b2145",
+        "background": "#e2e8fb",
+        "glow1": "#ffe3cc",
+        "glow2": "#d3e0ff",
+        "card": "#ffffff",
+        "project": "#3b46d6",
+        "area": "#b03a78",
+        "knowledge": "#7d6200"
+      },
+      "dark": {
+        "accent": "#a9b2ff",
+        "text": "#eef0ff",
+        "background": "#12152b",
+        "glow1": "#3a2836",
+        "glow2": "#1c2c55",
+        "card": "#323a6b",
+        "project": "#a9b2ff",
+        "area": "#f08fc0",
+        "knowledge": "#dcb95a"
+      },
+      "radius": 26,
+      "glass": 100,
+      "layout": {
+        "menu": "dock",
+        "page": "focus",
+        "cards": "flat",
+        "font": "rounded",
+        "symbols": "objects"
+      }
+    },
+    {
+      "id": "forest",
+      "name": "Forest",
+      "author": "DASO",
+      "version": "1.0.0",
+      "light": {
+        "accent": "#2f6b3c",
+        "text": "#17231a",
+        "background": "#edf1e8",
+        "glow1": "#d3e4cb",
+        "glow2": "#e6e3c8",
+        "card": "#fdfefa",
+        "project": "#2f6b3c",
+        "area": "#8a4f7d",
+        "knowledge": "#7d6414"
+      },
+      "dark": {
+        "accent": "#8fca8c",
+        "text": "#e9f0e6",
+        "background": "#111812",
+        "glow1": "#1f3a24",
+        "glow2": "#2b301a",
+        "card": "#29332a",
+        "project": "#7dbb7c",
+        "area": "#c886ba",
+        "knowledge": "#c0a24a"
+      },
+      "radius": 14,
+      "glass": 70
+    },
+    {
+      "id": "newspaper",
+      "name": "Newspaper",
+      "author": "DASO",
+      "version": "1.0.0",
+      "light": {
+        "accent": "#8c1c13",
+        "text": "#221d16",
+        "background": "#f7f2e7",
+        "glow1": "#f7f2e7",
+        "glow2": "#f3ecdc",
+        "card": "#fffcf5",
+        "project": "#8c1c13",
+        "area": "#3f5378",
+        "knowledge": "#6a5b12"
+      },
+      "dark": {
+        "accent": "#eca28f",
+        "text": "#efe7d8",
+        "background": "#191612",
+        "glow1": "#191612",
+        "glow2": "#211c16",
+        "card": "#332c24",
+        "project": "#eca28f",
+        "area": "#a3b6dc",
+        "knowledge": "#cdbb6a"
+      },
+      "radius": 0,
+      "glass": 100,
+      "layout": {
+        "menu": "top",
+        "page": "newspaper",
+        "cards": "plain",
+        "font": "serif",
+        "symbols": "none"
+      }
+    },
+    {
+      "id": "paper",
+      "name": "Paper",
+      "author": "DASO",
+      "version": "1.0.0",
+      "light": {
+        "accent": "#9a3b1f",
+        "text": "#2a231b",
+        "background": "#f5f0e6",
+        "glow1": "#efe2cb",
+        "glow2": "#f3e8dd",
+        "card": "#fffdf8",
+        "project": "#9a3b1f",
+        "area": "#54618f",
+        "knowledge": "#6b6a1c"
+      },
+      "dark": {
+        "accent": "#eb9a72",
+        "text": "#f1e9dd",
+        "background": "#1a1613",
+        "glow1": "#35261c",
+        "glow2": "#2c2620",
+        "card": "#342d27",
+        "project": "#e08d66",
+        "area": "#9fabdb",
+        "knowledge": "#bdb765"
+      },
+      "radius": 8,
+      "glass": 88
+    },
+    {
+      "id": "plum",
+      "name": "Plum",
+      "author": "DASO",
+      "version": "1.0.0",
+      "light": {
+        "accent": "#8a2f74",
+        "text": "#251824",
+        "background": "#f4ecf3",
+        "glow1": "#ecd3e8",
+        "glow2": "#dfd9f0",
+        "card": "#fffbff",
+        "project": "#8a2f74",
+        "area": "#2f6a8a",
+        "knowledge": "#86621a"
+      },
+      "dark": {
+        "accent": "#ea9bd6",
+        "text": "#f4ebf3",
+        "background": "#191219",
+        "glow1": "#3d1f38",
+        "glow2": "#241f3d",
+        "card": "#352a35",
+        "project": "#dd8bc8",
+        "area": "#83bddb",
+        "knowledge": "#cba75a"
+      },
+      "radius": 20,
+      "glass": 60
+    },
+    {
+      "id": "signal",
+      "name": "Signal",
+      "author": "DASO",
+      "version": "1.0.0",
+      "light": {
+        "accent": "#0b6b75",
+        "text": "#0c1a1c",
+        "background": "#eaf2f2",
+        "glow1": "#c9e6e6",
+        "glow2": "#f4e3c4",
+        "card": "#ffffff",
+        "project": "#0b6b75",
+        "area": "#a8461f",
+        "knowledge": "#7a6300"
+      },
+      "dark": {
+        "accent": "#ffb43c",
+        "text": "#f2f5f5",
+        "background": "#0b1112",
+        "glow1": "#123236",
+        "glow2": "#33270f",
+        "card": "#202a2c",
+        "project": "#55c4cf",
+        "area": "#ff9166",
+        "knowledge": "#ffcb5c"
+      },
+      "radius": 6,
+      "glass": 76
+    },
+    {
+      "id": "slate",
+      "name": "Slate",
+      "author": "DASO",
+      "version": "1.0.0",
+      "light": {
+        "accent": "#3d4f66",
+        "text": "#1a1f26",
+        "background": "#eceef1",
+        "glow1": "#dde2e8",
+        "glow2": "#e4e6ea",
+        "card": "#ffffff",
+        "project": "#3d4f66",
+        "area": "#87506d",
+        "knowledge": "#75661f"
+      },
+      "dark": {
+        "accent": "#a9bdd6",
+        "text": "#eceff3",
+        "background": "#14161a",
+        "glow1": "#242a33",
+        "glow2": "#1e2227",
+        "card": "#2c3037",
+        "project": "#9db3cf",
+        "area": "#cf9ab6",
+        "knowledge": "#c5b065"
+      },
+      "radius": 10,
+      "glass": 80
+    },
+    {
+      "id": "terminal",
+      "name": "Terminal",
+      "author": "DASO",
+      "version": "1.0.0",
+      "light": {
+        "accent": "#1d6b22",
+        "text": "#14301a",
+        "background": "#eef3ea",
+        "glow1": "#eef3ea",
+        "glow2": "#eef3ea",
+        "card": "#ffffff",
+        "project": "#1d6b22",
+        "area": "#7a3d6b",
+        "knowledge": "#6b5a00"
+      },
+      "dark": {
+        "accent": "#7dff6e",
+        "text": "#bdf0b5",
+        "background": "#0a0e0a",
+        "glow1": "#0a0e0a",
+        "glow2": "#0a0e0a",
+        "card": "#1a241a",
+        "project": "#7dff6e",
+        "area": "#f0a3e0",
+        "knowledge": "#e6d76a"
+      },
+      "radius": 0,
+      "glass": 100,
+      "layout": {
+        "menu": "left",
+        "page": "list",
+        "cards": "plain",
+        "font": "mono",
+        "symbols": "letters"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "name": "build-vaultwerk-plugin",
+      "category": "code",
+      "summary": {
+        "en": "Teaches Claude how to build a plugin for Vaultwerk, so you only describe what it should do.",
+        "de": "Bringt Claude bei, wie man ein Plugin für Vaultwerk baut. Du beschreibst nur, was es können soll."
+      },
+      "description": "Builds or changes a plugin for the Mac app Vaultwerk. Use when the user wants their own tab, tool or overview inside Vaultwerk, or mentions plugin.json, main.js or window.vaultwerk.",
+      "author": "DASO",
+      "files": {
+        "SKILL.md": "3f5b0b35eb0ecc25e9ab3c7f4f7f216567b5c24bb672add4808e95b0495ac898"
+      }
+    },
+    {
+      "name": "obsidian-notes",
+      "category": "notes",
+      "summary": {
+        "en": "Writes notes that fit into your Obsidian vault, with links, tags and properties.",
+        "de": "Schreibt Notizen, die in deinen Obsidian-Vault passen, mit Links, Tags und Eigenschaften."
+      },
+      "description": "Writes and edits notes in an Obsidian vault. Use when working with Markdown notes that contain [[links]], tags, callouts or properties, or when the user mentions Obsidian or their vault.",
+      "author": "DASO",
+      "files": {
+        "SKILL.md": "005c15af1de9b1dfb9e947c5fa6c9db9970c605ba70ed346c1915112c5aa439d"
+      }
+    },
+    {
+      "name": "plain-language",
+      "category": "writing",
+      "summary": {
+        "en": "Explains code, errors and decisions so that you can follow without being a programmer.",
+        "de": "Erklärt Code, Fehler und Entscheidungen so, dass man sie ohne Programmierkenntnisse versteht."
+      },
+      "description": "Use when explaining code, errors, tools or decisions to someone who is not a professional programmer, or when the user asks for a simple explanation, says they did not understand, or asks what something means.",
+      "author": "DASO",
+      "files": {
+        "SKILL.md": "7a108db2cebe07e4d298cda35855dbf220c45dc35b0ca88526562631e2a66b3b"
+      }
+    },
+    {
+      "name": "study-cards",
+      "category": "learning",
+      "summary": {
+        "en": "Makes good flashcards from your notes, ready for the Flashcards plugin.",
+        "de": "Macht aus deinen Notizen gute Lernkarten, passend zum Plugin Karteikarten."
+      },
+      "description": "Creates flashcards from notes or documents. Use when the user wants to learn something by heart, prepare for an exam, or asks for questions about a text.",
+      "author": "DASO",
+      "files": {
+        "SKILL.md": "c140dbb5f94b1dec0d086db069f59de5551c004d52bc6e71ce8002e06b0920f0"
+      }
+    },
+    {
+      "name": "tidy-notes",
+      "category": "notes",
+      "summary": {
+        "en": "Finds duplicates, lost notes and dead links in a vault and suggests what to do.",
+        "de": "Findet Doppeltes, verlorene Notizen und tote Links im Vault und schlägt vor, was zu tun ist."
+      },
+      "description": "Looks through a folder of Markdown notes and suggests how to tidy it up. Use when notes have become messy, or the user asks to sort, merge or clean up their notes or inbox.",
+      "author": "DASO",
+      "files": {
+        "SKILL.md": "578247ee1b10be4c003329b54764911072c72730c9563ad94f478a022e7506d5"
+      }
+    },
+    {
+      "name": "update-packages",
+      "category": "code",
+      "summary": {
+        "en": "Updates the packages of a project one by one and checks that everything still works.",
+        "de": "Aktualisiert die Pakete eines Projekts nacheinander und prüft, ob alles noch läuft."
+      },
+      "description": "Updates dependencies of a project safely. Use when packages are outdated, a security warning appears, or a new version of a framework should be used.",
+      "author": "DASO",
+      "files": {
+        "SKILL.md": "51652bbc1926e73755cfa6f458282401be46bb172701e3381f3cd5a0595725f8"
+      }
+    },
+    {
+      "name": "what-could-go-wrong",
+      "category": "planning",
+      "summary": {
+        "en": "Imagines that the plan has failed and finds out why, while there is still time.",
+        "de": "Stellt sich vor, der Plan sei gescheitert, und findet heraus warum, solange noch Zeit ist."
+      },
+      "description": "Looks for the weak points of a plan before it starts. Use when the user is about to begin something bigger, make a hard to undo change, or asks for risks or criticism.",
+      "author": "DASO",
+      "files": {
+        "SKILL.md": "32affa3bcdb1bb30f5384a9d038c40ff50036a0acd97b5d62bdee62ea87506e0"
+      }
+    }
+  ]
+}

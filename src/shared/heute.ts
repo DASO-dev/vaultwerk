@@ -1,10 +1,12 @@
 import { liesAbschnitte, liesAufgaben, textzeilen, type Aufgabe } from './aufgaben'
-import { inInbox, istProjekt, tagesdatum } from './aufbau'
+import { inInbox, istProjekt, projektname, tagesdatum } from './aufbau'
 import { liesKopf } from './markdown'
 import { anzeigename } from './pfad'
 import { aktivePlugins } from './plugins'
-import { bedeutet, muster, wort } from './notizwoerter'
+import { bedeutet, liesZustand, muster, notizsprache, wort } from './notizwoerter'
 import { datumsformat, t } from './sprache'
+import { fuelleVorlage, tagesangaben, tagesformat } from './tagesformat'
+import { liesFaelligkeit } from './termine'
 
 export interface Aufgabengruppe {
   name: string
@@ -17,6 +19,8 @@ export interface HeuteDaten {
   gruppen: Aufgabengruppe[]
   /** Tagesnotizen, die älter als 7 Tage sind */
   aeltere: Aufgabengruppe[]
+  /** Aufgaben, deren Tag vorbei ist, aus Tagesnotizen, Inbox und aktiven Projekten */
+  ueberfaellig: Aufgabengruppe[]
 }
 
 const zwei = (n: number): string => String(n).padStart(2, '0')
@@ -28,12 +32,17 @@ export function ausIso(iso: string): Date {
 const kurzerTag = datumsformat({ day: '2-digit', month: '2-digit' })
 const kurz = (iso: string): string => kurzerTag.format(ausIso(iso))
 
-/** links: fertige Links auf Tagebuch-Einträge des Tages */
-export const neueTagesnotiz = (iso: string, links: readonly string[] = []): string =>
-  links.reduce<string>(
+/** Mit der Vorlage aus Obsidian, wenn es eine gibt. links: fertige Links auf Tagebuch-Einträge des Tages */
+export const neueTagesnotiz = (iso: string, links: readonly string[] = []): string => {
+  const { vorlage } = tagesangaben()
+  const titel = tagesformat()?.schreibe(iso, notizsprache()).split('/').at(-1) ?? iso
+  return links.reduce<string>(
     ergaenzeLink,
-    `---\ntags: [daily]\ndate: ${iso}\n---\n\n# ${iso}\n\n## ${wort('notiz.wasPassiertIst')}\n- \n\n## ${wort('notiz.entscheidungen')}\n- \n\n## ${wort('notiz.offen')}\n- [ ] \n`
+    vorlage
+      ? fuelleVorlage(vorlage, iso, titel, notizsprache())
+      : `---\ntags: [daily]\ndate: ${iso}\n---\n\n# ${titel}\n\n## ${wort('notiz.wasPassiertIst')}\n- \n\n## ${wort('notiz.entscheidungen')}\n- \n\n## ${wort('notiz.offen')}\n- [ ] \n`
   )
+}
 
 /** Trägt einen Link unter "Verknüpfungen" ein, sonst ändert sich nichts. Steht er schon in der Notiz, bleibt alles gleich. */
 export function ergaenzeLink(text: string, link: string): string {
@@ -107,14 +116,17 @@ export function baueHeute(texte: ReadonlyMap<string, string>, heute: string): He
     .sort((a, b) => b.datum.localeCompare(a.datum))
 
   // Neueste Tagesnotiz, in der noch etwas offen ist. Eine frisch angelegte leere Notiz zählt dadurch nicht.
-  let weitermachen: Aufgabe | null = null
-  for (const { notiz } of tage) {
-    weitermachen =
-      liesAufgaben(notiz.pfad, notiz.zeilen).find((a) => istOffen(a) && weitermuster.test(a.text)) ??
-      tagesaufgaben(notiz).find(istOffen) ??
-      null
-    if (weitermachen) break
+  // Der eigene Merker aus der letzten Woche geht vor, auch wenn heute schon eine neue Aufgabe dazukam.
+  const suche = (liste: typeof tage, finde: (n: Notiz) => Aufgabe | undefined): Aufgabe | null => {
+    for (const { notiz } of liste) {
+      const a = finde(notiz)
+      if (a) return a
+    }
+    return null
   }
+  const weitermachen =
+    suche(tage.slice(0, 7), (n) => liesAufgaben(n.pfad, n.zeilen).find((a) => istOffen(a) && weitermuster.test(a.text))) ??
+    suche(tage, (n) => tagesaufgaben(n).find(istOffen))
 
   const grenze = ausIso(heute)
   grenze.setDate(grenze.getDate() - 7)
@@ -134,9 +146,21 @@ export function baueHeute(texte: ReadonlyMap<string, string>, heute: string): He
   ]
 
   const nichtLeer = (g: Aufgabengruppe): boolean => g.aufgaben.length > 0
+  const zuSpaet = (a: Aufgabe): boolean => (liesFaelligkeit(a.text)?.tag ?? heute) < heute
+  const ueberfaellig = notizen
+    .filter((n) => !!tagesdatum(n.pfad) || inInbox(n.pfad) || (istProjekt(n.pfad) && ['', 'aktiv'].includes(liesZustand(n.wert('status')))))
+    .map((n) => ({
+      name: tagesdatum(n.pfad) ? t('heute.tagesnotizVom', { tag: kurz(tagesdatum(n.pfad)) }) : istProjekt(n.pfad) ? projektname(n.pfad) : anzeigename(n.pfad),
+      pfad: n.pfad,
+      aufgaben: (tagesdatum(n.pfad) ? tagesaufgaben(n) : liesAufgaben(n.pfad, n.zeilen)).filter((a) => istOffen(a) && zuSpaet(a))
+    }))
+    .filter(nichtLeer)
+  // Was oben als überfällig steht, kommt darunter nicht noch einmal.
+  const ohneSpaete = (g: Aufgabengruppe): Aufgabengruppe => ({ ...g, aufgaben: g.aufgaben.filter((a) => a.erledigt || !ueberfaellig.some((u) => u.pfad === a.pfad && u.aufgaben.some((b) => b.zeile === a.zeile))) })
   return {
     weitermachen,
-    gruppen: gruppen.filter(nichtLeer),
-    aeltere: tagesgruppen.filter((g) => g.datum < isoTag(grenze)).filter(nichtLeer)
+    ueberfaellig,
+    gruppen: gruppen.map(ohneSpaete).filter(nichtLeer),
+    aeltere: tagesgruppen.filter((g) => g.datum < isoTag(grenze)).map(ohneSpaete).filter(nichtLeer)
   }
 }

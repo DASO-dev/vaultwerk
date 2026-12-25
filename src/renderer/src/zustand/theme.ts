@@ -19,7 +19,7 @@ let entwurf: Entwurf | null = liesEntwurf()
 /** Nach einem Neuladen des Fensters geht es weiter, nach einem Neustart der App nicht. */
 function liesEntwurf(): Entwurf | null {
   try {
-    return JSON.parse(sessionStorage.getItem(FACH) ?? 'null') as Entwurf | null
+    return JSON.parse(localStorage.getItem(FACH) ?? 'null') as Entwurf | null
   } catch {
     return null
   }
@@ -62,8 +62,9 @@ window.dashboard.beiAussehen((neu) => {
 export function setzeEntwurf(theme: Theme | null): void {
   if (!theme && entwurf && entwurf.vorher !== aussehen.erscheinung) void window.dashboard.setzeErscheinung(entwurf.vorher)
   entwurf = theme && { theme, vorher: entwurf?.vorher ?? aussehen.erscheinung }
-  if (entwurf) sessionStorage.setItem(FACH, JSON.stringify(entwurf))
-  else sessionStorage.removeItem(FACH)
+  // Übersteht auch einen Neustart. Verworfen wird nur mit Absicht.
+  if (entwurf) localStorage.setItem(FACH, JSON.stringify(entwurf))
+  else localStorage.removeItem(FACH)
   zeige()
 }
 

@@ -1,0 +1,107 @@
+#app {
+  display: grid;
+  gap: 18px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.weekday {
+  padding-bottom: 4px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.day {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  height: 52px;
+  padding: 0;
+  border-radius: min(10px, var(--vw-radius));
+  background: none;
+  font-weight: 400;
+}
+
+.day:hover {
+  background: var(--vw-hover);
+}
+
+.other {
+  color: var(--vw-text-muted);
+}
+
+.today {
+  box-shadow: inset 0 0 0 1.5px var(--vw-accent);
+  font-weight: 700;
+}
+
+.day[aria-pressed='true'] {
+  background: var(--vw-accent);
+  color: var(--vw-on-accent);
+}
+
+.dots {
+  display: flex;
+  gap: 3px;
+  height: 5px;
+}
+
+.dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--vw-accent);
+}
+
+.dots .due {
+  background: var(--vw-warning);
+}
+
+.day[aria-pressed='true'] .dots i {
+  background: currentColor;
+}
+
+h3 {
+  margin: 8px 0 2px;
+  color: var(--vw-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  height: auto;
+  padding: 3px 0;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+}
+
+.link:hover {
+  color: var(--vw-accent);
+}

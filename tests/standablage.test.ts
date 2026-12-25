@@ -102,17 +102,20 @@ it('nimmt nur Zugänge, mit denen das Ablegen klappt', async () => {
   expect(await a.verbinde(ZUGANG)).toBe('leer')
 })
 
-it('merkt, wenn der Zugang abgelaufen ist, und behält den Schlüssel des iPhones', async () => {
+it('merkt, wenn der Zugang abgelaufen ist, und wechselt beim neuen Verbinden den Schlüssel', async () => {
   const { a, lage, abgelaufen } = baue()
   await a.verbinde(ZUGANG)
   const schluessel = await a.schluessel()
   Object.assign(lage, { get: 401, staende: [{ ...APP, offen: 1 }] })
   await a.gleicheAb()
   expect(await a.stand()).toBe('abgelaufen')
+  // Klappt es nicht, gilt der alte weiter.
+  expect(await a.verbinde(ZUGANG)).toBe('zugang')
+  expect(await a.schluessel()).toBe(schluessel)
   expect(abgelaufen).toHaveBeenCalledOnce()
   lage.get = 200
   expect(await a.verbinde(ZUGANG)).toBe('an')
-  expect(await a.schluessel()).toBe(schluessel)
+  expect(await a.schluessel()).not.toBe(schluessel)
 })
 
 it('lässt den Stand stehen, wenn der Vault nicht lesbar ist oder die Ablage aus ist', async () => {

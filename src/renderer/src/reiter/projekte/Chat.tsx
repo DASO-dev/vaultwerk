@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { aufgabenIn, NACHRICHT, type Chat as Gespraech, type Chatart, type Chatnachricht } from '../../../../shared/chat'
 import { einzeilig, fuegeEin, SCHRITTE } from '../../../../shared/einsortieren'
 import type { Projekt } from '../../../../shared/projekte'
@@ -9,6 +9,8 @@ import { Symbol } from '../../bausteine/Symbol'
 import type { NotizKontext } from '../../notiz/kontext'
 import { useChats } from '../../zustand/chats'
 import { dokumente } from '../../zustand/dokumente'
+import { mitVertrauen } from '../../zustand/vertrauen'
+import { insFeld } from '../../bausteine/feld'
 import { Schritte } from './Claudelauf'
 
 interface Eigenschaften {
@@ -25,10 +27,33 @@ const entwuerfe = new Map<string, string>()
 /** Zuletzt offenes Gespräch je Projekt, leer für ein neues */
 const offen = new Map<string, string>()
 
+/** Gelöschte Gespräche verschwinden sofort und sind erst nach einer Bedenkzeit wirklich weg. */
+const BEDENKZEIT = 10_000
+let geloescht: ReadonlyMap<string, ReturnType<typeof setTimeout>> = new Map()
+const loeschhoerer = new Set<() => void>()
+const beiGeloescht = (h: () => void): (() => void) => {
+  loeschhoerer.add(h)
+  return () => loeschhoerer.delete(h)
+}
+function merkeGeloescht(neu: typeof geloescht): void {
+  geloescht = neu
+  for (const h of loeschhoerer) h()
+}
+function holeZurueck(id: string): void {
+  clearTimeout(geloescht.get(id))
+  merkeGeloescht(new Map([...geloescht].filter(([x]) => x !== id)))
+}
+function loescheGleich(id: string): void {
+  const uhr = setTimeout(() => void window.dashboard.loescheChat(id).finally(() => holeZurueck(id)), BEDENKZEIT)
+  merkeGeloescht(new Map(geloescht).set(id, uhr))
+}
+
 /** Gespräch mit Claude über ein Projekt */
 export function Chat({ projekt, mitCode, kontext, melde }: Eigenschaften) {
   const alle = useChats()
-  const chats = useMemo(() => alle.filter((c) => c.projekt === projekt.pfad).sort((a, b) => b.zuletzt - a.zuletzt), [alle, projekt.pfad])
+  const weg = useSyncExternalStore(beiGeloescht, () => geloescht)
+  const chats = useMemo(() => alle.filter((c) => c.projekt === projekt.pfad && !weg.has(c.id)).sort((a, b) => b.zuletzt - a.zuletzt), [alle, weg, projekt.pfad])
+  const zurueckholbar = alle.filter((c) => c.projekt === projekt.pfad && weg.has(c.id)).at(-1)
   const [gewaehlt, setGewaehlt] = useState<string | null>(() => offen.get(projekt.pfad) ?? null)
   const waehle = (id: string): void => {
     offen.set(projekt.pfad, id)
@@ -42,7 +67,7 @@ export function Chat({ projekt, mitCode, kontext, melde }: Eigenschaften) {
   const sende = async (text: string): Promise<boolean> => {
     // Ein Gespräch ohne Code lässt sich nicht im Code-Ordner fortsetzen.
     const passt = chat && (chat.art === 'reden') === (art === 'reden')
-    const e = await window.dashboard.sendeChat(passt ? chat.id : '', projekt.pfad, text, art).catch(() => ({ art: 'fehler' as const, text: t('claude.startFehler') }))
+    const e = await mitVertrauen(() => window.dashboard.sendeChat(passt ? chat.id : '', projekt.pfad, text, art)).catch(() => ({ art: 'fehler' as const, text: t('claude.startFehler') }))
     if (e.art === 'fehler') {
       melde(e.text)
       return false
@@ -53,6 +78,20 @@ export function Chat({ projekt, mitCode, kontext, melde }: Eigenschaften) {
 
   return (
     <section className="chat" aria-label={t('chat.titel')}>
+      {zurueckholbar && (
+        <p className="chat-geloescht" role="status">
+          {t('chat.geloescht')}{' '}
+          <button
+            className="mehr"
+            onClick={() => {
+              holeZurueck(zurueckholbar.id)
+              waehle(zurueckholbar.id)
+            }}
+          >
+            {t('dump.rueckgaengig')}
+          </button>
+        </p>
+      )}
       {chats.length > 0 && (
         <div className="chat-kopf">
           <select aria-label={t('chat.fruehere')} value={chat?.id ?? ''} onChange={(e) => waehle(e.target.value)}>
@@ -81,10 +120,10 @@ export function Chat({ projekt, mitCode, kontext, melde }: Eigenschaften) {
               onClick={() => {
                 offen.delete(projekt.pfad)
                 setGewaehlt(null)
-                void window.dashboard.loescheChat(chat.id).then(() => melde(t('chat.geloescht')))
+                loescheGleich(chat.id)
               }}
             >
-              <Symbol name="kreuz" groesse={16} />
+              <Symbol name="papierkorb" groesse={16} />
             </button>
           )}
         </div>
@@ -253,6 +292,7 @@ function Eingabe({ merkmal, laeuft, sende, recht, setzeRecht }: EingabeEigenscha
   return (
     <form
       className="chat-eingabe"
+      onMouseDown={(e) => insFeld(e, feld.current)}
       onSubmit={(e) => {
         e.preventDefault()
         void los()
@@ -272,6 +312,7 @@ function Eingabe({ merkmal, laeuft, sende, recht, setzeRecht }: EingabeEigenscha
           void los()
         }}
       />
+      {recht === 'aendern' && <p className="leise chat-hinweis">{t('chat.aendernHinweis')}</p>}
       <div className="chat-fuss">
         {recht && (
           <div className="umschalter" role="radiogroup" aria-label={t('chat.rechte')}>

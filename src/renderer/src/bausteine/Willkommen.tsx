@@ -4,9 +4,11 @@ import { KEIN_ZUGRIFF, type Claudestand, type Kalenderstatus, type Mitteilungsst
 import type { Vault } from '../zustand/vault'
 import { Sprachwahl } from './Sprachwahl'
 import { Symbol, type Symbolname } from './Symbol'
-import { t } from '../../../shared/sprache'
+import { sprache, t } from '../../../shared/sprache'
 
-const ANLEITUNG = 'https://code.claude.com/docs/en/setup'
+/** Aus der Anleitung von Anthropic. Die App startet die Zeile nie selbst. */
+const INSTALLIEREN = 'curl -fsSL https://claude.ai/install.sh | bash'
+const anleitung = (): string => `https://code.claude.com/docs/${sprache() === 'de' ? 'de' : 'en'}/setup`
 
 interface Eigenschaften {
   vault: Vault
@@ -118,10 +120,12 @@ interface Punkteigenschaften {
   /** Statt Kreis und Haken, wo es nichts zu erledigen gibt */
   symbol?: Symbolname
   hinweis?: string
+  /** Steht in voller Breite darunter */
+  unten?: ReactNode
   children?: ReactNode
 }
 
-function Punkt({ titel, text, fertig, symbol, hinweis, children }: Punkteigenschaften) {
+function Punkt({ titel, text, fertig, symbol, hinweis, unten, children }: Punkteigenschaften) {
   return (
     <li data-fertig={fertig || undefined}>
       {symbol ? (
@@ -139,6 +143,7 @@ function Punkt({ titel, text, fertig, symbol, hinweis, children }: Punkteigensch
         </p>
       </div>
       <div className="willkommen-knoepfe">{children}</div>
+      {unten}
     </li>
   )
 }
@@ -213,12 +218,8 @@ function Claudepunkt() {
       fertig={stand === 'bereit' || probe.ergebnis === ''}
       text={probe.ergebnis === '' ? t('willkommen.claudeAntwort') : claudeText[stand]}
       hinweis={probe.ergebnis ?? ''}
+      unten={stand === 'fehlt' && <Claudeschritte />}
     >
-      {stand === 'fehlt' && (
-        <button className="nebenknopf" onClick={() => void window.dashboard.oeffneWebseite(ANLEITUNG)}>
-          {t('willkommen.anleitung')}
-        </button>
-      )}
       {stand === 'abgemeldet' && (
         <button
           className="knopf"
@@ -240,6 +241,41 @@ function Claudepunkt() {
         </button>
       )}
     </Punkt>
+  )
+}
+
+/** So kommt Claude Code auf den Mac. Beim Zurückkommen sieht die Karte von selbst nach, ob es da ist. */
+function Claudeschritte() {
+  const [kopiert, setKopiert] = useState(false)
+  const kopiere = (): void =>
+    void navigator.clipboard.writeText(INSTALLIEREN).then(() => {
+      setKopiert(true)
+      setTimeout(() => setKopiert(false), 2000)
+    })
+  return (
+    <div className="claude-schritte">
+      <ol>
+        <li>
+          {t('willkommen.schrittKopieren')}
+          <div className="terminalzeile">
+            <code>{INSTALLIEREN}</code>
+            <button className="nebenknopf" onClick={kopiere}>
+              {kopiert ? t('chat.kopiert') : t('chat.kopieren')}
+            </button>
+          </div>
+        </li>
+        <li>
+          {t('willkommen.schrittTerminal')}
+          <button className="nebenknopf" onClick={() => void window.dashboard.oeffneTerminal()}>
+            {t('willkommen.terminalOeffnen')}
+          </button>
+        </li>
+        <li>{t('willkommen.schrittZurueck')}</li>
+      </ol>
+      <button className="mehr" onClick={() => void window.dashboard.oeffneWebseite(anleitung())}>
+        {t('willkommen.anleitung')}
+      </button>
+    </div>
   )
 }
 

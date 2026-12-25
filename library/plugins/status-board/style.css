@@ -1,0 +1,74 @@
+#app {
+  display: grid;
+  gap: 18px;
+}
+
+.board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(210px, 1fr);
+  align-items: start;
+  gap: 14px;
+  padding-bottom: 10px;
+  overflow-x: auto;
+}
+
+.column {
+  display: grid;
+  gap: 10px;
+  min-height: 160px;
+  align-content: start;
+  padding: 12px;
+  border-radius: var(--vw-radius);
+  background: var(--vw-hover);
+}
+
+.column.over {
+  outline: 2px solid var(--vw-accent);
+}
+
+.column h2 {
+  margin: 0;
+}
+
+article.card {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+article .link {
+  font-weight: 500;
+}
+
+select {
+  width: 100%;
+  padding: 3px 6px;
+  font-size: 13px;
+}
+
+pre {
+  margin: 6px 0 0;
+  text-align: left;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.link {
+  height: auto;
+  padding: 3px 0;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+}
+
+.link:hover {
+  color: var(--vw-accent);
+}

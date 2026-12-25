@@ -123,7 +123,7 @@ function ersterAbsatz({ zeilen }: Notiz): string {
   const von = zeilen.findIndex(istText)
   if (von < 0) return ''
   const laenge = zeilen.slice(von).findIndex((z) => !istText(z))
-  return zeilen.slice(von, laenge < 0 ? undefined : von + laenge).join(' ').replace(/\s+/g, ' ').trim()
+  return zeilen.slice(von, laenge < 0 ? undefined : von + laenge).map((z) => z.replace(/\s+/g, ' ').trim()).join('\n')
 }
 
 const fertigmuster = new RegExp(muster('notiz.fertigWenn'), 'i')
@@ -197,8 +197,8 @@ export function baueProjekte(texte: ReadonlyMap<string, string>, aufloesen: (zie
       const etappen = liesEtappen(notiz)
       const ideen = liesIdeen(notiz)
       const schritte = schritteAus(notiz)
-      // In fremden Notizen stehen Aufgaben irgendwo, nicht unter einer bestimmten Überschrift.
-      const verteilt = uebernommen ? alle.filter((a) => ![...etappen.flatMap((e) => e.aufgaben), ...schritte, ...ideen.spaeter].some((b) => b.zeile === a.zeile)) : []
+      // Aufgaben stehen auch unter anderen Überschriften, zum Beispiel "Todo".
+      const verteilt = alle.filter((a) => ![...etappen.flatMap((e) => e.aufgaben), ...schritte, ...ideen.spaeter].some((b) => b.zeile === a.zeile))
       const typ = (notiz.wert('typ') || notiz.wert('type')).trim()
       return {
         pfad: notiz.pfad,
@@ -206,7 +206,7 @@ export function baueProjekte(texte: ReadonlyMap<string, string>, aufloesen: (zie
         ordner,
         status: liesZustand(notiz.wert('status')),
         typ: typen[typ.toLowerCase()] ?? (typ && !heisst(typ, 'notiz.markeProjekt') ? typ : !typ && notiz.tags.includes('coding') ? 'Coding' : t('projekte.typProjekt')),
-        ziel: (abschnittsZeilen(notiz, 'Ziel').join(' ').replace(/\s+/g, ' ').trim() || (uebernommen ? ersterAbsatz(notiz) : '')).slice(0, uebernommen ? 400 : undefined),
+        ziel: (abschnittsZeilen(notiz, 'Ziel').map((z) => z.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n') || (uebernommen ? ersterAbsatz(notiz) : '')).slice(0, uebernommen ? 400 : undefined),
         eckdaten: punkte(abschnittsZeilen(notiz, 'Eckdaten')),
         etappen,
         schritte: [...schritte, ...verteilt],

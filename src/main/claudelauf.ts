@@ -9,6 +9,7 @@ import { deuteFehler, findeClaude, umgebung } from './claude'
 import type { Ablagefach } from './einstellungen'
 import { codeAus, findeOrdner } from './projekt'
 import { t } from '../shared/sprache'
+import { beschreibeOrdner } from './vertrauen'
 
 const HOECHSTENS = 40
 const FACH = 'laeufe'
@@ -25,6 +26,8 @@ interface Umfeld {
   /** Prüfungen dürfen nur in diesem Ordner arbeiten, nie in echten Projekten. */
   nurIn?: string
   finde?: () => Promise<string | null>
+  /** Hat jemand zugestimmt, dass Claude in diesem Ordner arbeitet? */
+  vertraut: (ordner: string) => Promise<boolean>
   /** Ändert gerade ein Gespräch etwas in diesem Ordner? Dann warten die Aufgaben. */
   belegt?: (ordner: string) => boolean
 }
@@ -87,6 +90,7 @@ export class Claudelaeufe {
     const ordner = await this.pruefeOrdner(auftrag.code)
     if (typeof ordner !== 'string') return ordner
     if (!(await this.finde())) return fehler(t('claude.nichtDa'))
+    if (!(await this.umfeld.vertraut(ordner))) return beschreibeOrdner(ordner)
     // Ab hier ohne Warten: Zwei schnelle Klicks sollen nicht beide durchkommen.
     if (this.sicht().some((l) => l.quelle === quelle && l.kern === kern && l.zeile === auftrag.zeile && (l.stand === 'laeuft' || l.stand === 'wartet'))) {
       return fehler(t('lauf.schonDa'))
@@ -136,6 +140,7 @@ export class Claudelaeufe {
     const ordner = await this.pruefeOrdner(vorher.ordner)
     if (typeof ordner !== 'string') return ordner
     if (!(await this.finde())) return fehler(t('claude.nichtDa'))
+    if (!(await this.umfeld.vertraut(ordner))) return beschreibeOrdner(ordner)
     const alt = this.sicht().find((l) => l.id === id)
     if (!alt || alt.stand === 'laeuft' || alt.stand === 'wartet') return fehler(t('lauf.schonDa'))
     // Was Claude zuletzt gesagt hat, bleibt im Verlauf stehen.

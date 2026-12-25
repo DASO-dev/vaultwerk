@@ -1,3 +1,5 @@
+import { nichtDabei } from '../../../shared/graph'
+import { Fehlende } from '../bausteine/Fehlende'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Vektor } from '../../../shared/gehirn'
 import { baueHirn, verlauf, type Hirn } from '../../../shared/hirn'
@@ -63,6 +65,10 @@ export function Gehirn({ texte, vault, oeffne }: Eigenschaften) {
     () => baueHirn(texte, (p) => nachPfad.get(p)?.geaendert ?? 0, kontext.aufloesen),
     [texte, nachPfad, kontext]
   )
+  const fehlt = useMemo(() => {
+    const da = new Set(hirn.zellen.map((z) => z.pfad))
+    return nichtDabei(texte.keys(), (p) => da.has(p))
+  }, [hirn, texte])
   const folge = useMemo(() => verlauf(hirn), [hirn])
   const halter = useRef<HTMLDivElement>(null)
   const szene = useRef<Hirnszene | null>(null)
@@ -178,6 +184,7 @@ export function Gehirn({ texte, vault, oeffne }: Eigenschaften) {
                 {t('graph.notizen', { n: hirn.zellen.length })}, {t('gehirn.verbindungen', { n: hirn.bahnen.length })}
               </h2>
               <p className="matt">{t('gehirn.text')}</p>
+              <Fehlende fehlt={fehlt} />
               {gedanken.length > 0 && (
                 <section>
                   <h3>{t('gehirn.einsortiert')}</h3>

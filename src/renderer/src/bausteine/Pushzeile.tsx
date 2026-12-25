@@ -6,6 +6,8 @@ import { Standzeile } from './Standzeile'
 import { t } from '../../../shared/sprache'
 
 const TITEL = t('push.titel')
+/** Vorher braucht es eigene Repositories bei GitHub. Das steht dort Schritt für Schritt. */
+const ANLEITUNG = 'https://github.com/DASO-dev/vaultwerk/blob/main/docs/iphone.md'
 
 const text: Record<Pushstand, string> = {
   neu: t('push.aus'),
@@ -77,6 +79,12 @@ export function Pushzeile({ stand, setze }: { stand: Pushstand; setze: (neu: Pus
           }}
         >
           <ol>
+            <li>
+              {t('push.schritt0')}
+              <button type="button" className="nebenknopf" onClick={() => void window.dashboard.oeffneWebseite(ANLEITUNG)}>
+                {t('push.anleitung')}
+              </button>
+            </li>
             <li>
               {t('push.schritt1')}
               <button

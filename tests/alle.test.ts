@@ -36,7 +36,7 @@ afterEach(() => {
 
 it('liest jeden Vault mit seinem eigenen Aufbau und stellt danach den offenen wieder her', async () => {
   const [a, b, weg] = await new AlleVaults(orte).lies('2026-12-24')
-  expect([a!.weitermachen?.text, a!.gruppen.flatMap((g) => g.aufgaben.map((x) => x.text)), a!.projekte.map((p) => [p.name, p.schritt]), a!.termine.map((x) => x.titel)]).toEqual([
+  expect([a!.weitermachen?.text, a!.gruppen.flatMap((g) => g.aufgaben.filter((x) => !x.erledigt).map((x) => x.text)), a!.projekte.map((p) => [p.name, p.schritt]), a!.termine.map((x) => x.titel)]).toEqual([
     '**Hier weitermachen:** Erstes', ['**Hier weitermachen:** Erstes', 'Gleicher Text'], [['Haus', 'Dach']], ['Bau']
   ])
   expect([b!.gruppen.flatMap((g) => g.aufgaben.map((x) => x.text)), b!.projekte.map((p) => [p.name, p.schritt])]).toEqual([['Gleicher Text'], [['Boat', 'Paint']]])
@@ -53,7 +53,8 @@ it('hakt im richtigen Vault ab und sichert dort', async () => {
   expect(readFileSync(join(o, 'b/Daily/2026-12-24.md'), 'utf8')).toBe('## Open\n- [x] Gleicher Text\n')
   expect(readFileSync(join(o, 'a/05 Daily Notes/2026-12-23.md'), 'utf8')).toContain('- [ ] Gleicher Text')
   expect([readdirSync(join(o, 'backups')), existsSync(join(o, 'backups/b', readdirSync(join(o, 'backups/b'))[0]!, 'Daily/2026-12-24.md'))]).toEqual([['b'], true])
-  expect((await alle.lies('2026-12-24'))[1]!.gruppen).toEqual([])
+  // Abgehaktes bleibt dabei, damit es sich auf der Seite zurücknehmen lässt.
+  expect((await alle.lies('2026-12-24'))[1]!.gruppen[0]!.aufgaben.map((x) => x.erledigt)).toEqual([true])
   expect(await alle.hakeAb('zwei', aufgabe.pfad, aufgabe, false)).toBe(true)
 
   expect(await alle.hakeAb('fremd', aufgabe.pfad, aufgabe, true)).toBe(false)

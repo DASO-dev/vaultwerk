@@ -26,7 +26,14 @@ export class Pluginablage {
 
   schalte(id: string, an: boolean): void {
     if (!findePlugin(id)) throw new Error('Unbekanntes Plugin')
-    this.aendere(id, (alt) => ({ ...alt, an }))
+    this.aendere(id, ({ weg: _, ...alt }) => ({ ...alt, an }))
+  }
+
+  /** Ein mitgeliefertes Plugin zurück in die Bibliothek. false, wenn es dort nicht hingehört */
+  legeZurueck(id: string): boolean {
+    if (!findePlugin(id)?.bibliothek) return false
+    this.aendere(id, ({ an: _, ...alt }) => ({ ...alt, weg: true }))
+    return true
   }
 
   setzeWert(id: string, feld: string, wert: unknown): boolean {

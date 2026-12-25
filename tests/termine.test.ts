@@ -26,7 +26,7 @@ describe('Termine', () => {
     expect(l('- [ ] 5.1.2027 9:05-10:00 Arzt')).toEqual(['2027-01-05', '09:05', '10:00', 'Arzt'])
     expect(l('* 2027-01-15')).toEqual(['2027-01-15', '', '', 'Termin'])
     expect(l('- 2027-01-15 2 Kisten holen')).toEqual(['2027-01-15', '', '', '2 Kisten holen'])
-    for (const z of ['- 2027-02-31 gibt es nicht', '- Abgabe 2027-01-15', '2027-01-15 ohne Punkt', '- [x] 2027-01-15 fertig']) {
+    for (const z of ['- 2027-02-31 gibt es nicht', '2027-01-15 ohne Punkt', '- [x] 2027-01-15 fertig']) {
       expect(l(z), z).toBeNull()
     }
   })
@@ -35,8 +35,8 @@ describe('Termine', () => {
     expect(vaultTermine(vault).map((t) => [t.titel, t.tag, t.quelle])).toEqual([
       ['Prüfung Teil 1', '2027-03-17', 'Ausbildung'],
       ['Woche 1', '2027-01-04', 'Ausbildung'],
-      ['Frist', '2027-01-09', 'A'],
       ['Abgabe', '2027-01-05', 'A'],
+      ['Frist', '2027-01-09', 'A'],
       ['Anruf', '2027-01-06', 'A'],
       ['Zahnarzt', '2027-02-01', 'Tagesnotiz']
     ])

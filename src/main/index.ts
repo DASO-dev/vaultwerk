@@ -1,5 +1,5 @@
 import '../plugins'
-import type { Pluginpaket } from '../shared/fremdplugins'
+import { istPluginpfad, type Pluginpaket, type Pluginquelle } from '../shared/fremdplugins'
 import { app, BrowserWindow, clipboard, dialog, ipcMain, nativeTheme, screen, session, shell } from 'electron'
 import { readFile, stat, writeFile } from 'node:fs/promises'
 import { basename, join, relative } from 'node:path'
@@ -20,7 +20,8 @@ import { Ablage } from './vault/ablage'
 import type { Haken } from '../shared/aufgaben'
 import { Claudelaeufe, pruefeCodeordner } from './claudelauf'
 import { skillbeschreibung, type Skillinhalt } from '../shared/skills'
-import { liesSkillordner, Skills } from './skills'
+import { liesSkillordner, pruefeSkilldateien, Skills } from './skills'
+import { ladeVonLink } from './vonlink'
 import { Einrichtung, liesWunsch } from './einrichtung'
 import { Ablagefach } from './einstellungen'
 import { Extras } from './extras'
@@ -34,7 +35,7 @@ import { Fremdplugins, liesPluginordner, pruefePaket } from './fremdplugins'
 import { pluginPreload, Pluginraum, sperreFuerPlugins } from './pluginraum'
 import { liesPluginstandDatei, Pluginablage } from './pluginstaende'
 import { pluginstaende } from '../shared/plugins'
-import { alsCode, codeAus, oeffneAnmeldung, oeffneTerminal } from './projekt'
+import { alsCode, codeAus, oeffneAnmeldung, oeffneTerminal, zeigeTerminal } from './projekt'
 import { kontoAus, meldungenSeite } from '../shared/github'
 import { Push, sendeInsNetz } from './push'
 import { rufeGithub, Standablage } from './standablage'
@@ -44,6 +45,7 @@ import { mitgelieferteThemes, neueKennung, STANDARD_THEME } from '../shared/them
 import { HOECHSTENS, liesAussehen, liesThemetext, Themeablage } from './themes'
 import { meldeProtokollAn, starteVault } from './vault/dienst'
 import { HAUPT, Vaultliste } from './vaults'
+import { Vertrauen } from './vertrauen'
 import { istErsetzt } from './version'
 import { holeAusNetz, Wetterdienst } from './wetter'
 
@@ -70,12 +72,19 @@ const eigen = (name: string, id = VAULT_ID): string => (id === HAUPT ? name : `$
 /** Ordner für neue Code-Projekte, ab dem Benutzerordner */
 const CODE = ECHT ? 'Developer' : relative(app.getPath('home'), process.env['CODEORT'] ?? join(__dirname, '../../demo-code'))
 
+// Die Fenster laden nichts aus dem Internet, das macht nur der Hauptprozess. Ohne Namensauflösung kann auch ein Plugin
+// über den Namen eines Servers nichts verraten.
+app.commandLine.appendSwitch('host-resolver-rules', 'MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1')
+
 const einrichtung = new Einrichtung(join(app.getPath('userData'), `${eigen('vault-aufbau')}.json`))
 setzeAufbau(einrichtung.aufbau)
 // Zuerst, damit wirklich jeder Befehl gesperrt ist.
 sperreFuerPlugins()
 const fremde = new Fremdplugins(join(app.getPath('userData'), 'plugins'), app.getVersion())
 const plugins = new Pluginablage(join(app.getPath('userData'), `${eigen('plugins')}.json`))
+
+/** Ordner, in denen Claude arbeiten darf. Gilt für alle Vaults. */
+const vertrauen = new Vertrauen(new Ablagefach(join(app.getPath('userData'), 'vertraute-ordner.json')))
 
 meldeProtokollAn()
 
@@ -176,6 +185,9 @@ function starteUmfeld(fach: Ablagefach): void {
   ipcMain.handle('claude:anmelden', async () => {
     const claude = await findeClaude()
     if (claude && !nachgestellt) await oeffneAnmeldung(claude, join(app.getPath('userData'), 'start'))
+  })
+  ipcMain.handle('claude:terminal', async () => {
+    if (!nachgestellt) await zeigeTerminal()
   })
   ipcMain.handle('claude:probe', () => probiere(arbeitsordner, beispiel))
   ipcMain.handle('vorlage:entwerfen', (_, antworten: unknown, entwurf: unknown, hinweis: unknown) => entwirf(antworten, entwurf, hinweis, arbeitsordner, beispiel))
@@ -285,6 +297,9 @@ function starteAlle(offene: Ablage): void {
   ipcMain.handle('alle:abhaken', (_, id: unknown, pfad: unknown, haken: Haken, an: unknown) => alle.hakeAb(String(id), String(pfad), haken, an === true))
 }
 
+/** Für Links zu GitHub. Prüfungen gehen nur ins Internet, wenn sie es ausdrücklich wollen. */
+const LINKNETZ = ECHT || process.env['LINKNETZ'] === '1' ? holeDatei : null
+
 /** Skills von Claude Code, allgemein und pro Projekt */
 function starteSkills(fach: Ablagefach, liesText: (pfad: string) => Promise<string | null>): void {
   const skills = new Skills({
@@ -302,7 +317,9 @@ function starteSkills(fach: Ablagefach, liesText: (pfad: string) => Promise<stri
     return ordner
   }
   ipcMain.handle('skill:liste', async (_, projekt: unknown) => skills.liste(await codeVon(projekt)))
-  ipcMain.handle('skill:lesen', async (_, projekt: unknown, name: unknown) => skills.lies(await codeVon(projekt), String(name)))
+  ipcMain.handle('skill:lesen', async (_, projekt: unknown, name: unknown, ort: unknown, quelle: unknown) =>
+    skills.lies(await codeVon(projekt), String(name), (['projekt', 'alle', 'plugin', 'konto'] as const).find((o) => o === ort), String(quelle ?? ''))
+  )
   ipcMain.handle('skill:schalten', async (_, projekt: unknown, name: unknown, an: unknown) => {
     const code = await codeVon(projekt)
     if (!code) throw new Error('Kein Projekt')
@@ -313,6 +330,14 @@ function starteSkills(fach: Ablagefach, liesText: (pfad: string) => Promise<stri
     if (!ordner) return { inhalt: null, fehler: '' }
     return liesSkillordner(ordner).then((inhalt) => ({ inhalt, fehler: '' }), (e: Error) => ({ inhalt: null, fehler: e.message }))
   })
+  ipcMain.handle('skill:link', async (_, link: unknown, pfad: unknown) => {
+    try {
+      const e = await ladeVonLink(String(link), 'SKILL.md', typeof pfad === 'string' ? pfad : null, LINKNETZ)
+      return e.art === 'auswahl' ? { inhalt: null, funde: e.funde, fehler: '' } : { inhalt: pruefeSkilldateien(e.name, e.dateien), funde: [], fehler: '' }
+    } catch (e) {
+      return { inhalt: null, funde: [], fehler: (e as Error).message }
+    }
+  })
   ipcMain.handle('skill:hinzufuegen', async (_, projekt: unknown, inhalt: Skillinhalt) => skills.fuegeHinzu(await codeVon(projekt), inhalt))
   ipcMain.handle('skill:entfernen', async (_, projekt: unknown, name: unknown) => skills.entferne(await codeVon(projekt), String(name)))
 }
@@ -320,13 +345,13 @@ function starteSkills(fach: Ablagefach, liesText: (pfad: string) => Promise<stri
 /** Bibliothek, dazu das Installieren und Entfernen von Plugins */
 function starteBibliothek(raum: Pluginraum): void {
   const dienst = new Bibliotheksdienst(
-    app.isPackaged ? join(process.resourcesPath, 'bibliothek') : join(__dirname, '../../bibliothek'),
+    app.isPackaged ? join(process.resourcesPath, 'library') : join(__dirname, '../../library'),
     ECHT ? holeDatei : null
   )
   // Angebote bleiben hier. Die Oberfläche nennt nur die Nummer, damit installiert wird, was geprüft wurde.
-  const angebote = new Map<number, { paket: Pluginpaket; quelle: 'bibliothek' | 'ordner' }>()
+  const angebote = new Map<number, { paket: Pluginpaket; quelle: Pluginquelle }>()
   let nummer = 0
-  const biete = (paket: Pluginpaket, quelle: 'bibliothek' | 'ordner'): { angebot: Pluginangebot; fehler: string } => {
+  const biete = (paket: Pluginpaket, quelle: Pluginquelle): { angebot: Pluginangebot; fehler: string } => {
     const nr = ++nummer
     angebote.clear()
     angebote.set(nr, { paket, quelle })
@@ -351,6 +376,17 @@ function starteBibliothek(raum: Pluginraum): void {
       return scheitert(e)
     }
   })
+  ipcMain.handle('fremd:link', async (_, link: unknown, pfad: unknown) => {
+    try {
+      const e = await ladeVonLink(String(link), 'plugin.json', typeof pfad === 'string' ? pfad : null, LINKNETZ)
+      if (e.art === 'auswahl') return { angebot: null, funde: e.funde, fehler: '' }
+      // In einem Repository liegt oft mehr als das Plugin selbst.
+      const dateien = e.dateien.filter((d) => istPluginpfad(d.pfad)).map((d) => ({ pfad: d.pfad, inhalt: Buffer.from(d.daten).toString('base64') }))
+      return { ...biete(pruefePaket(dateien, app.getVersion()), 'link'), funde: [] }
+    } catch (e) {
+      return { ...scheitert(e), funde: [] }
+    }
+  })
   ipcMain.handle('fremd:installieren', (_, nr: unknown): string => {
     const a = angebote.get(Number(nr))
     if (!a) return t('fremd.fehler')
@@ -365,6 +401,7 @@ function starteBibliothek(raum: Pluginraum): void {
     return ''
   })
   ipcMain.handle('fremd:entfernen', async (_, id: unknown) => {
+    if (plugins.legeZurueck(String(id))) return ladeNeu()
     fremde.entferne(String(id))
     plugins.vergiss(String(id))
     await raum.vergiss(String(id))
@@ -476,6 +513,7 @@ function starteLaeufe(
     },
     beendet: sagBescheid,
     belegt: (ordner) => chats.aendertIn(ordner),
+    vertraut: (ordner) => vertrauen.gilt(ordner),
     ...(ECHT ? {} : { nurIn: join(app.getPath('home'), CODE) }),
     // Nur für Prüfungen: ein nachgestelltes Claude Code
     ...(ersatz ? { finde: () => Promise.resolve(ersatz) } : {})
@@ -489,9 +527,16 @@ function starteLaeufe(
     // Wer zuschaut, sieht die Antwort schon.
     beendet: (chat) => void (fenster?.isFocused() || sagBescheid(alsLauf(chat))),
     belegt: (ordner) => laeufe.arbeitetIn(ordner),
+    vertraut: (ordner) => vertrauen.gilt(ordner),
     frei: () => laeufe.weiter(),
     ...(ECHT ? {} : { nurIn: join(app.getPath('home'), CODE) }),
     ...(ersatz ? { finde: () => Promise.resolve(ersatz) } : {})
+  })
+  ipcMain.handle('vertrauen:liste', () => vertrauen.liste())
+  ipcMain.handle('vertrauen:geben', (_, ordner: unknown) => vertrauen.gib(String(ordner)))
+  ipcMain.handle('vertrauen:nehmen', async (_, ordner: unknown) => {
+    await vertrauen.nimm(String(ordner))
+    return vertrauen.liste()
   })
   ipcMain.handle('chat:liste', () => chats.liste())
   ipcMain.handle('chat:senden', async (_, id: unknown, projekt: unknown, text: unknown, art: unknown) => {
@@ -698,6 +743,8 @@ if (!app.requestSingleInstanceLock()) {
     const { bestand, ablage, zaehleOffen, liesProjekte, liesText } = starteVault(
       VAULT,
       CODE,
+      // Was die App gerade selbst angelegt hat, ist kein fremder Ordner.
+      (ordner) => vertrauen.gib(ordner),
       join(app.getPath('userData'), 'backups', eigen(basename(VAULT))),
       session.fromPartition(PARTITION),
       (aenderung) => {

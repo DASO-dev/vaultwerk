@@ -13,19 +13,25 @@ export interface Stand {
 }
 
 const WARTEZEIT = 1000
+const SPAETESTENS = 8000
 
 /** Eine geöffnete Notiz. Kennt den getippten Text und die Version, auf der er beruht. */
 export class Dokument {
   stand: Stand = { zustand: 'laedt', text: '', schreibbar: false, fremd: null }
   private version: string | null = null
   private gespeichert = ''
+  private aufgehoben: string | null = null
+  private hebtAuf: Promise<boolean> = Promise.resolve(false)
+  /** Seit wann etwas ungespeichert ist */
+  private seit = 0
   private uhr: ReturnType<typeof setTimeout> | null = null
   private laufend: Promise<void> | null = null
   private readonly hoerer = new Set<() => void>()
 
   constructor(
     readonly pfad: string,
-    private readonly platte: Platte
+    private readonly platte: Platte,
+    private readonly beiWechsel: () => void = () => undefined
   ) {}
 
   readonly abonniere = (rueckruf: () => void): (() => void) => {
@@ -41,8 +47,20 @@ export class Dokument {
     return this.hoerer.size > 0
   }
 
+  /** Braucht einen Menschen: Konflikt, oder das Speichern scheitert */
+  get haengt(): boolean {
+    return this.offen && ['konflikt', 'fehler'].includes(this.stand.zustand)
+  }
+
   private setze(teil: Partial<Stand>): void {
     this.stand = { ...this.stand, ...teil }
+    // Der eigene Text soll auch einen Absturz überstehen, bis jemand entschieden hat.
+    if (this.haengt && this.aufgehoben !== this.stand.text) {
+      const { text } = this.stand
+      this.aufgehoben = text
+      this.hebtAuf = this.platte.hebeAuf(this.pfad, text).then(() => true, () => false)
+    }
+    this.beiWechsel()
     for (const h of this.hoerer) h()
   }
 
@@ -69,6 +87,11 @@ export class Dokument {
     }
     // Während des Lesens kann getippt oder gespeichert worden sein.
     if (this.laufend) return this.pruefe()
+    if (g && g.version === this.version && this.stand.zustand === 'konflikt') {
+      // Die Datei ist wieder, wie sie war, zum Beispiel nach einem Umbenennen und zurück.
+      this.setze({ zustand: 'geaendert', fremd: null })
+      return this.sichere()
+    }
     if (g && g.version === this.version && this.stand.zustand !== 'weg') {
       if (this.stand.zustand === 'laedt' || (this.stand.zustand === 'fehler' && !this.offen)) this.uebernimm(g)
       return
@@ -88,8 +111,10 @@ export class Dokument {
     if (!this.stand.schreibbar || text === this.stand.text) return
     if (this.stand.zustand === 'konflikt') return
     this.setze({ zustand: 'geaendert', text })
+    if (!this.uhr) this.seit = Date.now()
     this.haltUhr()
-    this.uhr = setTimeout(() => void this.sichere(), WARTEZEIT)
+    // Wer ohne Pause schreibt, wird trotzdem alle paar Sekunden gespeichert.
+    this.uhr = setTimeout(() => void this.sichere(), Math.max(0, Math.min(WARTEZEIT, this.seit + SPAETESTENS - Date.now())))
   }
 
   /** Speichert sofort. Kehrt zurück, wenn alles auf der Platte ist oder ein Mensch entscheiden muss. */
@@ -163,7 +188,7 @@ export class Dokument {
     const { zustand, fremd, text } = this.stand
     if (zustand !== 'konflikt') return
     // Scheitert das Aufheben, bleibt der Konflikt offen und nichts geht verloren.
-    await this.platte.hebeAuf(this.pfad, text)
+    if (this.aufgehoben !== text || !(await this.hebtAuf)) await this.platte.hebeAuf(this.pfad, text)
     if (fremd) this.uebernimm(fremd)
     else {
       this.version = null
@@ -178,12 +203,26 @@ export class Dokument {
 export class Dokumente {
   private readonly alle = new Map<string, Dokument>()
   private kette: Promise<unknown> = Promise.resolve()
+  private readonly hoerer = new Set<() => void>()
+  /** Notizen, die auf eine Entscheidung warten. Dieselbe Liste, solange sich nichts ändert */
+  haengende: readonly string[] = []
 
   constructor(private readonly platte: Platte) {}
 
+  readonly abonniere = (rueckruf: () => void): (() => void) => {
+    this.hoerer.add(rueckruf)
+    return () => this.hoerer.delete(rueckruf)
+  }
+  private readonly melde = (): void => {
+    const neu = [...this.alle.values()].filter((d) => d.haengt).map((d) => d.pfad)
+    if (neu.join('\n') === this.haengende.join('\n')) return
+    this.haengende = neu
+    for (const h of this.hoerer) h()
+  }
+
   hole(pfad: string): Dokument {
     let d = this.alle.get(pfad)
-    if (!d) this.alle.set(pfad, (d = new Dokument(pfad, this.platte)))
+    if (!d) this.alle.set(pfad, (d = new Dokument(pfad, this.platte, this.melde)))
     return d
   }
 

@@ -1,5 +1,5 @@
 import { aufbau } from './aufbau'
-import { findePlugin, PLUGIN_ID, plugins, aktivePlugins } from './plugins'
+import { findePlugin, PLUGIN_ID, plugins, aktivePlugins, istGeholt } from './plugins'
 import { t } from './sprache'
 import { kernreiter, type Kernreiter, type Pluginreiter, type Reiter } from './schnittstelle'
 
@@ -67,6 +67,7 @@ export function liesOrdnung(roh: unknown): Ordnung {
 export function reiterOrdner(reiter: Reiter): string[] | null {
   const { inbox, projekte, bereiche, ressourcen, tagesnotizen, weitere } = aufbau()
   const plugin = pluginVon(reiter)
+  if (plugin && istGeholt(plugin)) return null
   if (plugin) return findePlugin(plugin)?.ordner?.().filter(Boolean) ?? null
   const alle: Partial<Record<Kernreiter, string[]>> = {
     heute: [tagesnotizen, projekte, inbox],

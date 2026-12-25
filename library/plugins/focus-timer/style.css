@@ -1,0 +1,76 @@
+#app {
+  display: grid;
+  gap: 18px;
+}
+
+.timer {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: 32px 20px 20px;
+}
+
+.timer button {
+  height: 34px;
+  padding: 0 24px;
+}
+
+.timer p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.ring {
+  display: grid;
+  place-items: center;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: conic-gradient(var(--vw-accent) var(--part, 0%), var(--vw-hover) 0);
+  mask: radial-gradient(circle at center, #000 0 89px, transparent 90px 96px, #000 97px);
+}
+
+.ring div {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: var(--vw-card);
+}
+
+.ring strong {
+  font-size: 44px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+.bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  text-align: center;
+}
+
+.bars div {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.bars span {
+  display: flex;
+  align-items: end;
+  width: 100%;
+  max-width: 36px;
+  height: 70px;
+}
+
+.bars i {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px;
+  background: var(--vw-accent);
+}

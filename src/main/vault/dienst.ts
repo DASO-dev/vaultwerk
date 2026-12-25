@@ -1,3 +1,5 @@
+import { setzeTagesangaben, tagesangaben } from '../../shared/tagesformat'
+import { liesTagesangaben } from './tagesangaben'
 import { app, ipcMain, protocol, shell, type Session } from 'electron'
 import { readFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
@@ -48,6 +50,7 @@ export function meldeProtokollAn(): void {
 export function starteVault(
   wurzel: string,
   code: string,
+  neuerCode: (ordner: string) => Promise<unknown>,
   sicherungen: string,
   sitzung: Session,
   melde: (aenderung: VaultAenderung) => void
@@ -61,9 +64,10 @@ export function starteVault(
   const ablage = new Ablage(wurzel, sicherungen)
   const bestand = new Bestand(wurzel, melde)
   let bereit: Promise<void> | null = null
+  const liesAngaben = async (): Promise<void> => setzeTagesangaben(await liesTagesangaben(wurzel))
   // Nach einem Fehler startet der nächste Aufruf einen neuen Versuch.
   const starte = (): Promise<void> =>
-    (bereit ??= bestand.starte().catch((fehler: NodeJS.ErrnoException) => {
+    (bereit ??= bestand.starte().then(liesAngaben).catch((fehler: NodeJS.ErrnoException) => {
       bereit = null
       throw new Error(fehler.code === 'EPERM' || fehler.code === 'EACCES' ? KEIN_ZUGRIFF : 'Vault nicht lesbar', { cause: fehler })
     }))
@@ -75,7 +79,9 @@ export function starteVault(
 
   ipcMain.handle('vault:laden', async (): Promise<VaultStand> => {
     await starte()
-    return { name: basename(wurzel), eintraege: bestand.eintraege }
+    // Noch einmal, falls sich in Obsidian inzwischen etwas geändert hat.
+    await liesAngaben()
+    return { name: basename(wurzel), tagesangaben: tagesangaben(), eintraege: bestand.eintraege }
   })
 
   void ablage.raeumeAuf().catch((fehler) => console.error('Sicherungen nicht aufgeräumt', fehler))
@@ -103,7 +109,7 @@ export function starteVault(
 
   ipcMain.handle('app:webseite', async (_, url: unknown) => {
     const { protocol: art, href } = new URL(String(url))
-    if (art !== 'https:' && art !== 'http:') throw new Error('Adresse nicht erlaubt')
+    if (!['https:', 'http:', 'mailto:'].includes(art)) throw new Error('Adresse nicht erlaubt')
     await shell.openExternal(href)
   })
 
@@ -142,6 +148,7 @@ export function starteVault(
         return { art: 'fehler', text: t('anlegen.vorlageGeaendert'), entstanden: [] }
       }
       const ergebnis = await legeProjektAn(wurzel, codeOrdner, plan)
+      if (ergebnis.art === 'angelegt' && plan.kennung) await neuerCode(join(codeOrdner, plan.kennung))
       await bestand.gleicheAb()
       return ergebnis
     }

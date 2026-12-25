@@ -11,6 +11,8 @@ Plugins in this folder are part of the app. They are reviewed, built with it and
 | `plugin.ts` | Registers the plugin: id, name, icon, folders it needs, settings, tasks and dates. Runs in the main process too, so no React here. |
 | `ansicht.tsx` | Exports the tab (`Ansicht`) and optionally the card for Today (`Heutekarte`). |
 
+With `bibliothek: 'learning'` the plugin is listed in the library and people add or remove it there. Without it, it is on as soon as its folder exists. `ausbildung` uses both: it appears by itself in vaults that have its folder.
+
 The folder name is the id: lowercase letters, digits and hyphens.
 
 ## Smallest plugin
@@ -43,7 +45,7 @@ export default { Ansicht: Hello } satisfies Reiteransicht
 ## Rules
 
 - Read notes with `useTexte`, change them only with `dokumente.aendere`. That way backups and conflicts keep working.
-- Keep code and styles in your folder. The core never mentions a plugin by name.
+- Keep code and styles in your folder. The core should not need to know a plugin by name.
 - Anything that changes notes needs a test.
 - The app has to work the same when your plugin is off.
 

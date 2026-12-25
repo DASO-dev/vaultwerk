@@ -28,6 +28,11 @@ export interface Plugin {
   ordner?: () => string[]
   /** Gilt, solange niemand etwas gewählt hat. Mitgelieferte sind an, sobald ihr Ordner da ist. */
   anfangsAn?: boolean
+  /**
+   * Mitgeliefert, steht aber in der Bibliothek und lässt sich holen und entfernen. Für Plugins, die nur wenige brauchen,
+   * die aber mehr können müssen als ein abgeschottetes. Der Wert ist die Gruppe in der Bibliothek.
+   */
+  bibliothek?: string
   /** Nachträglich installiert. Läuft abgeschottet, siehe src/main/pluginraum.ts */
   fremd?: boolean
 
@@ -44,6 +49,8 @@ export interface Plugin {
 export interface Pluginstand {
   /** Fehlt, solange niemand etwas gewählt hat */
   an?: boolean
+  /** Aus der Bibliothek geholt und wieder entfernt. Die Einstellungen bleiben, falls es zurückkommt. */
+  weg?: true
   werte?: Record<string, string>
 }
 export type Pluginstaende = Record<string, Pluginstand>
@@ -70,13 +77,18 @@ export const pluginstaende = (): Pluginstaende => staende
 
 /** Alles, was es in der Sprache der App gibt, auch Ausgeschaltetes */
 export const plugins = (): Plugin[] => [...alle.values()].filter((p) => p.sprachen?.includes(sprache()) ?? true)
+/** Von Hand eingeschaltet, zum Beispiel aus der Bibliothek geholt. Dann zeigt es sich auch ohne seinen Ordner und hilft weiter. */
+export const istGeholt = (id: string): boolean => staende[id]?.an === true && !staende[id].weg
 /**
- * Was auf der Seite der Plugins steht. Mitgelieferte sind auf bestimmte Unterlagen zugeschnitten. Fehlt deren Ordner im
- * Vault, kann niemand etwas damit anfangen, dann erscheinen sie nicht.
+ * Was auf der Seite der Plugins steht. Mitgelieferte sind auf bestimmte Unterlagen zugeschnitten. Ohne deren Ordner
+ * erscheinen sie erst, wenn jemand sie aus der Bibliothek holt.
  */
-export const passendePlugins = (hatOrdner: (pfad: string) => boolean): Plugin[] => plugins().filter((p) => p.fremd || !p.ordner || p.ordner().some(hatOrdner))
+export const passendePlugins = (hatOrdner: (pfad: string) => boolean): Plugin[] =>
+  plugins().filter((p) => p.fremd || (!staende[p.id]?.weg && (!p.ordner || istGeholt(p.id) || p.ordner().some(hatOrdner))))
+/** Mitgelieferte Plugins, die in der Bibliothek stehen */
+export const bibliotheksplugins = (): Plugin[] => plugins().filter((p) => p.bibliothek)
 export const findePlugin = (id: string): Plugin | undefined => plugins().find((p) => p.id === id)
-export const istAn = (p: Plugin): boolean => staende[p.id]?.an ?? p.anfangsAn ?? true
+export const istAn = (p: Plugin): boolean => !staende[p.id]?.weg && (staende[p.id]?.an ?? p.anfangsAn ?? true)
 export const aktivePlugins = (): Plugin[] => plugins().filter(istAn)
 
 /** Wert einer Einstellung, sonst die Vorgabe des Plugins */
@@ -99,9 +111,9 @@ export function liesPluginstaende(roh: unknown): Pluginstaende {
   return Object.fromEntries(
     Object.entries(roh as Record<string, unknown>).flatMap(([id, wert]): [string, Pluginstand][] => {
       if (!PLUGIN_ID.test(id) || !wert || typeof wert !== 'object') return []
-      const { an, werte } = wert as { an?: unknown; werte?: unknown }
+      const { an, weg, werte } = wert as { an?: unknown; weg?: unknown; werte?: unknown }
       const paare = werte && typeof werte === 'object' ? Object.entries(werte).filter((p): p is [string, string] => typeof p[1] === 'string') : []
-      return [[id, { ...(typeof an === 'boolean' ? { an } : {}), ...(paare.length ? { werte: Object.fromEntries(paare) } : {}) }]]
+      return [[id, { ...(typeof an === 'boolean' ? { an } : {}), ...(weg === true ? { weg: true as const } : {}), ...(paare.length ? { werte: Object.fromEntries(paare) } : {}) }]]
     })
   )
 }

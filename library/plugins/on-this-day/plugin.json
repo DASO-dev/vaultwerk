@@ -1,0 +1,20 @@
+{
+  "id": "on-this-day",
+  "name": {
+    "en": "On this day",
+    "de": "An diesem Tag"
+  },
+  "description": {
+    "en": "Shows what you wrote a week, a month or a year ago.",
+    "de": "Zeigt, was du vor einer Woche, einem Monat oder einem Jahr geschrieben hast."
+  },
+  "version": "1.0.0",
+  "author": "DASO",
+  "icon": "verlauf",
+  "category": "rediscover",
+  "minApp": "1.26.0",
+  "permissions": [
+    "notes.read"
+  ],
+  "settings": []
+}

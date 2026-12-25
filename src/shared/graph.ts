@@ -1,7 +1,7 @@
 import { liesAbschnitte, textzeilen } from './aufgaben'
 import { aufbau, istProjekt, projektname, inVorlagen, unter } from './aufbau'
 import { liesNotiz } from './heute'
-import { wikilinkMuster, zerlegeWikilink, type Aufloesung } from './links'
+import { verweise, wikilinkMuster, type Aufloesung } from './links'
 import { bedeutet, liesZustand } from './notizwoerter'
 import { anzeigename, dateiname, normal, ordnerVon } from './pfad'
 import { lesbar } from './suche'
@@ -75,13 +75,18 @@ export interface Netz {
   themen: { id: string; art: Themenart; name: string }[]
 }
 
-export const themaVon = (pfad: string): { id: string; art: Themenart; name: string } | null => {
+/** gibt: Kennt der Vault diese Notiz? Ein Ordner ohne eigene Projektnotiz ist kein Projekt, genau wie in der Projektliste. */
+export const themaVon = (pfad: string, gibt: (notiz: string) => boolean = () => true): { id: string; art: Themenart; name: string } | null => {
   const { projekte, bereiche, ressourcen, inbox, tagesnotizen, weitere } = aufbau()
   // Übernommene Projekte dürfen überall liegen und gehen vor.
   const wahl = weitere.find((w) => pfad === w.notiz || (w.ordner && pfad.startsWith(`${w.ordner}/`)))
   if (wahl) return { id: wahl.ordner || wahl.notiz, art: 'projekt', name: projektname(wahl.notiz) }
   const p = unter(pfad, projekte)
-  if (p) return p.length === 1 && !istProjekt(pfad) ? null : { id: `${projekte}/${p[0]}`, art: 'projekt', name: anzeigename(p[0]!) }
+  if (p) {
+    if (p.length === 1) return istProjekt(pfad) ? { id: `${projekte}/${p[0]}`, art: 'projekt', name: anzeigename(p[0]!) } : null
+    const haupt = `${projekte}/${p[0]}/${p[0]}.md`
+    return { id: `${projekte}/${p[0]}`, art: gibt(haupt) && istProjekt(haupt) ? 'projekt' : 'wissen', name: p[0]! }
+  }
   const b = unter(pfad, bereiche)
   if (b) return b.length > 1 ? { id: `${bereiche}/${b[0]}`, art: 'bereich', name: b[0]! } : null
   const r = unter(pfad, ressourcen)
@@ -106,10 +111,12 @@ export function baueNetz(
   geaendert: (pfad: string) => number,
   aufloesen: (ziel: string) => Aufloesung
 ): Netz {
+  const alleNamen = new Set([...texte.keys()].map(normal))
+  const gibt = (notiz: string): boolean => alleNamen.has(normal(notiz))
   const notizen = new Map<string, { geaendert: number }>()
   const themen = new Map<string, { id: string; art: Themenart; name: string }>()
   for (const [pfad, text] of texte) {
-    const t = themaVon(pfad)
+    const t = themaVon(pfad, gibt)
     if (!t) continue
     if (istProjekt(pfad) && liesZustand(liesNotiz(pfad, text).wert('status')) === 'abgeschlossen') continue
     notizen.set(pfad, { geaendert: geaendert(pfad) })
@@ -138,11 +145,10 @@ export function baueNetz(
       if (!roh.trim()) return
       const zeile = lesbar(roh)
       const verlinkt = new Set<string>()
-      for (const [, , inhalt = ''] of roh.matchAll(wikilinkMuster)) {
-        const z = aufloesen(zerlegeWikilink(inhalt).ziel)
-        if (z.art !== 'gefunden' || !notizen.has(z.pfad) || z.pfad === pfad || verlinkt.has(z.pfad)) continue
-        verlinkt.add(z.pfad)
-        links.push({ von: pfad, nach: z.pfad, grund: { art: liste.has(i) ? 'liste' : 'text', pfad, zeile } })
+      for (const nach of verweise(roh, pfad, aufloesen)) {
+        if (!notizen.has(nach) || nach === pfad) continue
+        verlinkt.add(nach)
+        links.push({ von: pfad, nach, grund: { art: liste.has(i) ? 'liste' : 'text', pfad, zeile } })
       }
       if (liste.has(i)) return
       const ohneLinks = roh.replace(wikilinkMuster, ' ')
@@ -281,7 +287,7 @@ function nachbarn(netz: Netz, innen: readonly Knoten[], pfad: string): Knoten[] 
   return [...gewicht]
     .sort(([a, x], [b, y]) => y - x || a.localeCompare(b, 'de'))
     .slice(0, Math.min(14, HOECHSTENS - innen.length))
-    .map(([id]) => ({ ...alsKnoten(netz, id, themaVon(id)!.art, t('graph.verbundenMit')), aussen: true }))
+    .map(([id]) => ({ ...alsKnoten(netz, id, netz.themen.find((x) => x.id === id)?.art ?? themaVon(id)!.art, t('graph.verbundenMit')), aussen: true }))
 }
 
 export interface Punkt {
@@ -426,4 +432,15 @@ export function pruefeVorschlaege(roh: unknown, ids: readonly string[], verbunde
     gesehen.add(`${von}\n${nach}`)
     return [{ von, nach, grund }]
   })
+}
+
+/** Notizen, die eine Ansicht nicht zeigt, nach ihrem Ordner ganz oben. Sonst sähe es so aus, als fehlten sie im Vault. */
+export function nichtDabei(alle: Iterable<string>, gezeigt: (pfad: string) => boolean): { ordner: string; anzahl: number }[] {
+  const zahl = new Map<string, number>()
+  for (const pfad of alle) {
+    if (gezeigt(pfad)) continue
+    const oben = pfad.includes('/') ? pfad.split('/')[0]! : ''
+    zahl.set(oben, (zahl.get(oben) ?? 0) + 1)
+  }
+  return [...zahl].map(([ordner, anzahl]) => ({ ordner, anzahl })).sort((a, b) => b.anzahl - a.anzahl)
 }

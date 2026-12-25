@@ -1,0 +1,15 @@
+{
+  "id": "vault-stats",
+  "name": { "en": "Vault in numbers", "de": "Vault in Zahlen" },
+  "description": {
+    "en": "Counts notes and words, shows which days you wrote on and finds notes nothing links to.",
+    "de": "Zählt Notizen und Wörter, zeigt, an welchen Tagen du geschrieben hast, und findet Notizen, auf die nichts verlinkt."
+  },
+  "version": "1.0.0",
+  "author": "DASO",
+  "icon": "balken",
+  "category": "overview",
+  "minApp": "1.26.0",
+  "permissions": ["notes.read"],
+  "settings": []
+}

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { merkeTagesmuster } from '../../../shared/aufbau'
 import { baueAufloeser } from '../../../shared/links'
+import { setzeTagesangaben } from '../../../shared/tagesformat'
 import type { Eintrag } from '../../../shared/schnittstelle'
 import type { NotizKontext } from '../notiz/kontext'
 import { baueBaum, type Knoten } from './baum'
@@ -25,6 +27,7 @@ export function useVault(): Vault {
     window.dashboard
       .ladeVault()
       .then((v) => {
+        setzeTagesangaben(v.tagesangaben)
         setName(v.name)
         setEintraege(v.eintraege)
         setFehler('')
@@ -55,6 +58,7 @@ export function useVault(): Vault {
   )
   const kontext = useMemo((): NotizKontext => {
     const zeiten = new Map(liste.map((e) => [e.pfad, e.geaendert]))
+    merkeTagesmuster(liste.filter((e) => e.art === 'notiz').map((e) => e.pfad))
     const dateien = liste.filter((e) => e.art !== 'ordner').map((e) => e.pfad)
     return { aufloesen: baueAufloeser(liste), stand: (pfad) => zeiten.get(pfad) ?? 0, dateien: () => dateien }
     // liste gehört absichtlich nicht dazu, siehe oben.

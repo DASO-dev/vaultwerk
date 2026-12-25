@@ -15,6 +15,8 @@ export interface Manifest {
   version: string
   author: string
   icon: string
+  /** Gruppe in der Bibliothek, zum Beispiel "focus" */
+  category: string
   /** Kleinste Version von Vaultwerk, mit der es läuft */
   minApp: string
   permissions: Recht[]
@@ -33,9 +35,11 @@ export interface Pluginpaket {
   dateien: Plugindatei[]
 }
 
+export type Pluginquelle = 'bibliothek' | 'ordner' | 'link'
+
 export interface InstalliertesPlugin {
   manifest: Manifest
-  quelle: 'bibliothek' | 'ordner'
+  quelle: Pluginquelle
 }
 
 const VERSION = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/
@@ -76,6 +80,7 @@ export function liesManifest(roh: unknown): Manifest | null {
     version: r['version'],
     author: typeof r['author'] === 'string' ? r['author'].replace(/\s+/g, ' ').trim().slice(0, 60) : '',
     icon: typeof r['icon'] === 'string' ? r['icon'].slice(0, 30) : 'plugin',
+    category: typeof r['category'] === 'string' && /^[a-z]{1,20}$/.test(r['category']) ? r['category'] : '',
     minApp: typeof r['minApp'] === 'string' && VERSION.test(r['minApp']) ? r['minApp'] : '1.0.0',
     // Immer in derselben Reihenfolge, damit sich zwei Fassungen vergleichen lassen
     permissions: rechte.filter((x) => verlangt.includes(x)),

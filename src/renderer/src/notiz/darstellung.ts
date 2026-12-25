@@ -3,14 +3,31 @@ import { StateEffect, StateField, type EditorState, type Extension, type Range }
 import { Decoration, EditorView, type DecorationSet } from '@codemirror/view'
 import type { SyntaxNodeRef } from '@lezer/common'
 import { istErledigtesZeichen } from '../../../shared/aufgaben'
-import { wikilinkMuster, zerlegeWikilink } from '../../../shared/links'
+import { loeseAdresse, wikilinkMuster, zerlegeWikilink, zielAusAdresse } from '../../../shared/links'
 import { liesKopf } from '../../../shared/markdown'
 import { lesbar } from '../../../shared/suche'
-import { Aufgabe, Einbettung, Tabelle, Zeichen } from './bausteine'
-import { notizKontext } from './kontext'
+import { Aufgabe, Einbettung, Klappe, Netzbild, Tabelle, Zeichen } from './bausteine'
+import { notizKontext, notizpfad } from './kontext'
 import { t } from '../../../shared/sprache'
 
+/** Die Arten aus Obsidian mit ihren Zweitnamen. Jede hat einen Namen und über das CSS eine Farbe. */
+const gleichbedeutend: Record<string, string> = {
+  summary: 'abstract', tldr: 'abstract', hint: 'tip', important: 'tip', check: 'success', done: 'success', help: 'question', faq: 'question',
+  caution: 'warning', attention: 'warning', fail: 'failure', missing: 'failure', error: 'danger', cite: 'quote'
+}
 const calloutNamen: Record<string, string> = {
+  note: t('kasten.notiz'),
+  abstract: t('kasten.kurzfassung'),
+  info: t('kasten.info'),
+  todo: t('kasten.zuTun'),
+  tip: t('kasten.tipp'),
+  success: t('kasten.erledigt'),
+  question: t('kasten.frage'),
+  failure: t('kasten.fehlgeschlagen'),
+  danger: t('kasten.gefahr'),
+  bug: t('kasten.fehler'),
+  example: t('kasten.beispiel'),
+  quote: t('kasten.zitat'),
   ziel: t('kasten.ziel'),
   material: t('kasten.material'),
   antwort: t('kasten.antwort'),
@@ -18,7 +35,8 @@ const calloutNamen: Record<string, string> = {
   tabelle: t('kasten.tabelle'),
   warning: t('kasten.achtung')
 }
-const calloutMuster = /^([\s>]*)\[!([\w-]+)\][+-]?[ \t]*/
+const calloutMuster = /^([\s>]*)\[!([\w-]+)(?:\|[^\]]*)?\]([+-]?)[ \t]*/
+const calloutArt = (typ: string): string => gleichbedeutend[typ.toLowerCase()] ?? typ.toLowerCase()
 
 const verstecke = Decoration.replace({})
 const stile: Record<string, Decoration> = {
@@ -32,6 +50,19 @@ interface Bereich {
   from: number
   to: number
 }
+
+/** Von Hand auf- oder zugeklappte Kästen, nach dem Anfang ihrer ersten Zeile */
+export const klappe = StateEffect.define<number>({ map: (pos, tr) => tr.mapPos(pos) })
+const umgeklappt = StateField.define<ReadonlySet<number>>({
+  create: () => new Set(),
+  update: (alt, tr) => {
+    const effekte = tr.effects.filter((e) => e.is(klappe))
+    if (!effekte.length && (!tr.docChanged || !alt.size)) return alt
+    const neu = new Set([...alt].map((p) => tr.changes.mapPos(p)))
+    for (const e of effekte) if (!neu.delete(e.value)) neu.add(e.value)
+    return neu
+  }
+})
 
 const setzeFokus = StateEffect.define<boolean>()
 const fokus = StateField.define<boolean>({
@@ -67,6 +98,9 @@ function berechne(state: EditorState): DecorationSet {
   /** Hier wird nichts anderes formatiert: Code und Tabellen */
   const code: Bereich[] = []
   const tabellen: Bereich[] = []
+  /** Inhalt zugeklappter Kästen */
+  const zugeklappt: Bereich[] = []
+  const pfad = state.facet(notizpfad)
 
   const zeile = (pos: number, attribute: Record<string, string>): void => {
     funde.push(Decoration.line({ attributes: attribute }).range(doc.lineAt(pos).from))
@@ -77,11 +111,23 @@ function berechne(state: EditorState): DecorationSet {
   const samtLeerzeichen = (to: number): number => (text[to] === ' ' ? to + 1 : to)
 
   const zitat = (n: SyntaxNodeRef): void => {
-    if (n.node.parent?.name === 'Blockquote') return
     const erste = doc.lineAt(n.from)
-    const letzte = doc.lineAt(n.to)
+    let letzte = doc.lineAt(n.to)
     const callout = calloutMuster.exec(erste.text)
-    const typ = callout?.[2]?.toLowerCase()
+    const typ = callout && calloutArt(callout[2]!)
+    if (n.node.parent?.name === 'Blockquote') {
+      // Ein Kasten im Kasten bekommt nur seinen Namen, die Farbe kommt vom äußeren.
+      if (callout && typ) ersetze(erste.from + callout[1]!.length, erste.from + callout[0].length, Decoration.replace({ widget: new Zeichen('nl-callout-art', calloutNamen[typ] ?? typ) }))
+      return
+    }
+    if (callout?.[3] && letzte.number > erste.number) {
+      const zu = (callout[3] === '-') !== state.field(umgeklappt).has(erste.from) && !istAktiv(erste.from, letzte.to)
+      funde.push(Decoration.widget({ widget: new Klappe(zu), side: 1 }).range(erste.to))
+      if (zu) {
+        zugeklappt.push({ from: doc.line(erste.number + 1).from, to: letzte.to })
+        letzte = erste
+      }
+    }
     for (let nr = erste.number; nr <= letzte.number; nr++) {
       const klassen = [callout ? `nl-callout nl-callout-${typ}` : 'nl-zitat']
       if (nr === erste.number) klassen.push(callout ? 'nl-erste nl-callout-titel' : 'nl-erste')
@@ -185,6 +231,22 @@ function berechne(state: EditorState): DecorationSet {
             code.push({ from: n.from, to: n.to })
           } else tabellen.push({ from: doc.lineAt(n.from).from, to: doc.lineAt(n.to).to })
           return false
+        case 'Autolink':
+          for (const marke of n.node.getChildren('LinkMark')) ersetze(marke.from, marke.to)
+          break
+        case 'Image': {
+          const url = n.node.getChild('URL')
+          const marken = n.node.getChildren('LinkMark')
+          if (!url || marken.length < 2) return false
+          const adresse = text.slice(url.from, url.to)
+          // In Obsidian steht die Breite im Text: ![Plan|300](Plan.png)
+          const [alt = '', breite] = text.slice(marken[0]!.to, marken[1]!.from).split('|')
+          const ziel = zielAusAdresse(adresse, pfad)
+          ersetze(n.from, n.to, Decoration.replace({
+            widget: ziel ? new Einbettung(`${loeseAdresse(ziel, adresse, kontext.aufloesen)}${breite ? `|${breite}` : ''}`, kontext) : new Netzbild(adresse, alt)
+          }))
+          return false
+        }
         case 'Link': {
           const url = n.node.getChild('URL')
           const marken = n.node.getChildren('LinkMark')
@@ -235,9 +297,24 @@ function berechne(state: EditorState): DecorationSet {
     )
   }
 
+  // Schreibweisen von Obsidian, die der Markdown-Leser nicht kennt
+  const frei = (from: number, to: number): boolean => from >= kopfEnde && ![...code, ...tabellen].some((b) => from < b.to && to > b.from)
+  for (const t of text.matchAll(/==(?=\S)([^\n]*?\S)==/g)) {
+    const [from, to] = [t.index, t.index + t[0].length]
+    if (!frei(from, to)) continue
+    ersetze(from, from + 2)
+    ersetze(to - 2, to)
+    funde.push(Decoration.mark({ class: 'nl-markiert' }).range(from + 2, to - 2))
+  }
+  for (const t of text.matchAll(/%%[\s\S]*?%%/g)) if (frei(t.index, t.index + t[0].length)) funde.push(Decoration.mark({ class: 'nl-kommentar' }).range(t.index, t.index + t[0].length))
+  for (const t of text.matchAll(/(?<![^\s(])#(?=[\p{N}_/-]*\p{L})[\p{L}\p{N}_/-]+/gu)) if (frei(t.index, t.index + t[0].length)) funde.push(Decoration.mark({ class: 'nl-tag' }).range(t.index, t.index + t[0].length))
+  for (const t of text.matchAll(/\[\^[^\]\s]+\](?!:)/g)) if (frei(t.index, t.index + t[0].length)) funde.push(Decoration.mark({ class: 'nl-fussnote' }).range(t.index, t.index + t[0].length))
+  for (const t of text.matchAll(/(?<=\S)[ \t]+\^[\w-]+$/gm)) if (frei(t.index, t.index + t[0].length)) ersetze(t.index, t.index + t[0].length)
+
   // Alles innerhalb einer Tabelle übernimmt der Tabellen-Baustein.
-  const ergebnis = funde.filter((f) => !tabellen.some((t) => f.from >= t.from && f.to <= t.to))
-  for (const t of tabellen) {
+  const ergebnis = funde.filter((f) => ![...tabellen, ...zugeklappt].some((t) => f.from >= t.from && f.to <= t.to))
+  for (const z of zugeklappt) ergebnis.push(Decoration.replace({ block: true }).range(z.from, z.to))
+  for (const t of tabellen.filter((x) => !zugeklappt.some((z) => x.from >= z.from && x.to <= z.to))) {
     ergebnis.push(
       Decoration.replace({ widget: new Tabelle(text.slice(t.from, t.to), kontext), block: true }).range(t.from, t.to)
     )
@@ -250,7 +327,7 @@ const feld = StateField.define<DecorationSet>({
   create: berechne,
   update: (alt, tr) => {
     const { startState: a, state: b } = tr
-    if (tr.docChanged || tr.reconfigured) return berechne(b)
+    if (tr.docChanged || tr.reconfigured || tr.effects.some((e) => e.is(klappe))) return berechne(b)
     const vorher = aktiveZeilen(a)
     const nachher = aktiveZeilen(b)
     const gleich =
@@ -262,6 +339,7 @@ const feld = StateField.define<DecorationSet>({
 
 export const darstellung: Extension = [
   fokus,
+  umgeklappt,
   EditorView.focusChangeEffect.of((_, hatFokus) => setzeFokus.of(hatFokus)),
   feld
 ]

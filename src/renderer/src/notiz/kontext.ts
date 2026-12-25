@@ -14,5 +14,8 @@ export const notizKontext = Facet.define<NotizKontext, NotizKontext>({
   combine: (werte) => werte[0] ?? { aufloesen: () => ({ art: 'fehlt' }), stand: () => 0, dateien: () => [] }
 })
 
+/** Die Notiz selbst, für Links wie "../Work/Tools.md" */
+export const notizpfad = Facet.define<string, string>({ combine: (werte) => werte[0] ?? '' })
+
 export const bildadresse = (pfad: string, stand: number): string =>
   `vault://datei/${pfad.split('/').map(encodeURIComponent).join('/')}?v=${Math.round(stand)}`

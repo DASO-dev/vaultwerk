@@ -21,6 +21,7 @@ const antwort: Record<Ablageergebnis, string> = {
   konto: t('stand.erstGithub')
 }
 
+const ANLEITUNG = 'https://github.com/DASO-dev/vaultwerk/blob/main/docs/iphone.md#5-add-the-project-status-optional'
 const NEUER_ZUGANG = 'https://github.com/settings/personal-access-tokens/new'
 
 /** Legt den Projektstand verschlüsselt bei GitHub ab, damit ihn die Seite auf dem iPhone laden kann. */
@@ -67,6 +68,12 @@ export function Standzeile() {
           }}
         >
           <ol>
+            <li>
+              {t('stand.schritt0')}
+              <button type="button" className="nebenknopf" onClick={() => void window.dashboard.oeffneWebseite(ANLEITUNG)}>
+                {t('push.anleitung')}
+              </button>
+            </li>
             <li>
               {t('stand.schritt1')}
               <button type="button" className="nebenknopf" onClick={() => void window.dashboard.oeffneWebseite(NEUER_ZUGANG)}>

@@ -105,7 +105,8 @@ Text`
   it('lässt Unverändertes und Mehrzeiliges in Ruhe', () => {
     expect(setze('woche', '4')).toBeNull()
     expect(setze('tags', 'a, b c')).toBeNull()
-    expect(setze('liste', 'y')).toBeNull()
+    // Einfache Strichlisten gehen, verschachtelte nicht.
+    expect(setze('liste', 'y, z')).toBe(text.replace('  - x', '  - y\n  - z'))
     expect(setze('notiz', 'y')).toBeNull()
   })
 })

@@ -3,13 +3,15 @@ import { ohneLinks, type Vaultueberblick } from '../../../../shared/alle'
 import { setzeHaken, type Aufgabe } from '../../../../shared/aufgaben'
 import { ausIso, isoTag, ohneVorsatz, type Aufgabengruppe } from '../../../../shared/heute'
 import { datumsformat, t } from '../../../../shared/sprache'
-import { planeTermine } from '../../../../shared/termine'
+import { ausKalender, planeTermine } from '../../../../shared/termine'
 import { tageBis, vorTagen } from '../../../../shared/zeit'
 import { Abhaken } from '../../bausteine/Abhaken'
 import { Inline } from '../../bausteine/Inline'
 import { Karte } from '../../bausteine/Karte'
 import { dokumente } from '../../zustand/dokumente'
 import { useJetzt } from '../../zustand/texte'
+import { useKalender } from '../heute/Kalenderwahl'
+import { zeitspanne } from '../heute/Termine'
 import type { Reitereigenschaften } from '../verzeichnis'
 
 const tagName = datumsformat({ weekday: 'long', day: '2-digit', month: '2-digit' })
@@ -35,13 +37,28 @@ export function Alle({ vault, zeit, oeffne, zuProjekt, melde }: Reitereigenschaf
   // Im offenen Vault gilt eine Änderung sofort.
   useEffect(() => void lies(), [vault.eintraege, lies])
 
+  useEffect(() => {
+    // In der Vaultliste wurde einer herausgenommen.
+    const neu = (): void => void lies()
+    window.addEventListener('vaults', neu)
+    return () => window.removeEventListener('vaults', neu)
+  }, [lies])
+
   const { kontext } = vault
-  const plan = useMemo(() => planeTermine((vaults ?? []).flatMap((v) => v.termine.map((x) => ({ ...x, quelle: `${x.quelle}, ${v.name}` }))), [], heute), [vaults, heute])
+  const { stand: kalender } = useKalender(heute)
+  const plan = useMemo(
+    () => planeTermine((vaults ?? []).flatMap((v) => v.termine.map((x) => ({ ...x, quelle: `${x.quelle}, ${v.name}` }))), ausKalender(kalender?.termine ?? []), heute),
+    [vaults, kalender, heute]
+  )
+  /** Hier Abgehaktes bleibt stehen, bis der Reiter gewechselt wird. So lässt es sich zurücknehmen. */
+  const [frisch, setFrisch] = useState<ReadonlySet<string>>(new Set())
   if (!vaults) return null
 
   const wechsle = (id: string): void =>
     void window.dashboard.wechsleVault(id).then((e) => e.art === 'fehler' && melde(e.text), () => melde(t('vaultwahl.fehler')))
+  const kennung = (v: Vaultueberblick, a: Aufgabe): string => `${v.id}\n${a.pfad}\n${a.kern}`
   const hake = async (v: Vaultueberblick, a: Aufgabe, an: boolean): Promise<boolean> => {
+    setFrisch((alt) => new Set(alt).add(kennung(v, a)))
     // Der offene Vault läuft über den Editor, dort könnte dieselbe Notiz gerade offen sein.
     const ok = v.aktiv ? await dokumente.aendere(a.pfad, (text) => setzeHaken(text, a, an)) : await window.dashboard.hakeInVault(v.id, a.pfad, { zeile: a.zeile, kern: a.kern, erledigt: a.erledigt }, an).catch(() => false)
     if (!ok) melde(t('speicher.hakenFehler'))
@@ -78,18 +95,14 @@ export function Alle({ vault, zeit, oeffne, zuProjekt, melde }: Reitereigenschaf
               }
             >
               {v.fehler && <p className="abweichung">{v.fehler}</p>}
-              {v.weitermachen && (
-                <p className="weiter-text">
-                  <Inline text={ohneLinks(ohneVorsatz(v.weitermachen.text))} kontext={kontext} />
-                </p>
-              )}
-              <Aufgabenliste
-                gruppen={v.gruppen}
+              <Vaultaufgaben
+                v={v}
+                heute={heute}
+                istFrisch={(a) => frisch.has(kennung(v, a))}
                 setze={(a, an) => hake(v, a, an)}
                 zeige={(text) => <Inline text={ohneLinks(text)} kontext={kontext} />}
                 {...(v.aktiv ? { oeffne: (pfad: string) => oeffne(pfad, false) } : {})}
               />
-              {!v.fehler && !v.gruppen.length && <p className="leise">{t('heute.nichtsOffen')}</p>}
             </Karte>
           ))}
         </div>
@@ -101,7 +114,7 @@ export function Alle({ vault, zeit, oeffne, zuProjekt, melde }: Reitereigenschaf
                 <ul>
                   {termine.map((x, i) => (
                     <li key={i}>
-                      <span className="uhrzeit">{x.von && x.tag === tag ? (x.bis ? t('zeit.spanne', { von: x.von, bis: x.bis }) : x.von) : t('termine.ganztaegig')}</span>
+                      <span className="uhrzeit">{zeitspanne(x, tag)}</span>
                       <span>
                         <Inline text={ohneLinks(x.titel)} kontext={kontext} /> <span className="leise">{x.quelle}</span>
                       </span>
@@ -139,6 +152,54 @@ export function Alle({ vault, zeit, oeffne, zuProjekt, melde }: Reitereigenschaf
         </div>
       </div>
     </div>
+  )
+}
+
+interface Vaulteigenschaften extends Omit<Listeneigenschaften, 'gruppen'> {
+  v: Vaultueberblick
+  heute: string
+  istFrisch: (a: Aufgabe) => boolean
+}
+
+/** Dieselben Regeln wie auf Heute: Weitermachen, Überfälliges, die letzten Tage, darunter Älteres */
+function Vaultaufgaben({ v, heute, istFrisch, setze, zeige, oeffne }: Vaulteigenschaften) {
+  const weiter = v.weitermachen
+  const sichtbar = (gruppen: Aufgabengruppe[]): Aufgabengruppe[] =>
+    gruppen
+      .map((g) => ({ ...g, aufgaben: g.aufgaben.filter((a) => (!a.erledigt || istFrisch(a)) && !(weiter?.pfad === g.pfad && weiter.zeile === a.zeile)) }))
+      .filter((g) => g.aufgaben.length)
+  const [ueberfaellig, gruppen, aeltere] = [sichtbar(v.ueberfaellig), sichtbar(v.gruppen), sichtbar(v.aeltere)]
+  const fristen = v.termine.filter((x) => x.frist && x.bisTag < heute)
+  const rest = { setze, zeige, ...(oeffne ? { oeffne } : {}) }
+  return (
+    <>
+      {weiter && (
+        <div className="weiter-text">
+          <Abhaken key={`${weiter.pfad} ${weiter.kern}`} erledigt={weiter.erledigt} setze={(an) => setze(weiter, an)}>
+            {zeige(ohneVorsatz(weiter.text))}
+          </Abhaken>
+        </div>
+      )}
+      {ueberfaellig.length + fristen.length > 0 && (
+        <section className="ueberfaellig">
+          <h3>{t('heute.ueberfaellig')}</h3>
+          {fristen.map((f) => (
+            <p key={f.pfad}>
+              {f.quelle} {t('heute.fristWar', { tag: tagName.format(ausIso(f.bisTag)) })}
+            </p>
+          ))}
+          <Aufgabenliste gruppen={ueberfaellig} {...rest} />
+        </section>
+      )}
+      <Aufgabenliste gruppen={gruppen} {...rest} />
+      {aeltere.length > 0 && (
+        <details className="gruppe aeltere">
+          <summary>{t('heute.aeltere', { n: aeltere.reduce((n, g) => n + g.aufgaben.filter((a) => !a.erledigt).length, 0) })}</summary>
+          <Aufgabenliste gruppen={aeltere} {...rest} />
+        </details>
+      )}
+      {!v.fehler && !weiter && !gruppen.length && !ueberfaellig.length && <p className="leise">{t('heute.nichtsOffen')}</p>}
+    </>
   )
 }
 

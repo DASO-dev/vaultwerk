@@ -1,0 +1,34 @@
+{
+  "id": "all-tasks",
+  "name": {
+    "en": "All tasks",
+    "de": "Alle Aufgaben"
+  },
+  "description": {
+    "en": "Lists every open task in your notes and lets you check it off right there.",
+    "de": "Sammelt alle offenen Aufgaben aus deinen Notizen, abhaken geht gleich dort."
+  },
+  "version": "1.1.0",
+  "author": "DASO",
+  "icon": "haken",
+  "category": "planning",
+  "minApp": "1.26.0",
+  "permissions": [
+    "notes.read",
+    "notes.write"
+  ],
+  "settings": [
+    {
+      "id": "folder",
+      "type": "text",
+      "name": {
+        "en": "Only from this folder",
+        "de": "Nur aus diesem Ordner"
+      },
+      "hint": {
+        "en": "Empty for all notes",
+        "de": "Leer für alle Notizen"
+      }
+    }
+  ]
+}

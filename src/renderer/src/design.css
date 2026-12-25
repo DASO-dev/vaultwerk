@@ -35,6 +35,10 @@
   --thema-projekt: light-dark(#0a66d8, #4a9bf5);
   --thema-bereich: light-dark(#c04a8a, #d65fa8);
   --thema-wissen: light-dark(#8a6d00, #b08d1a);
+  /* Zahlen auf diesen Farben */
+  --auf-projekt: light-dark(#ffffff, #06182c);
+  --auf-bereich: light-dark(#ffffff, #1c0613);
+  --auf-wissen: light-dark(#ffffff, #1a1400);
 
   --radius: 16px;
   --radius-klein: 9px;

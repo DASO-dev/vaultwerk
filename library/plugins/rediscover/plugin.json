@@ -1,0 +1,33 @@
+{
+  "id": "rediscover",
+  "name": {
+    "en": "Rediscover",
+    "de": "Wiederentdecken"
+  },
+  "description": {
+    "en": "Brings back three notes you have not touched for a long time.",
+    "de": "Holt drei Notizen zurück, die du lange nicht angefasst hast."
+  },
+  "version": "1.1.0",
+  "author": "DASO",
+  "icon": "wuerfel",
+  "category": "rediscover",
+  "minApp": "1.26.0",
+  "permissions": [
+    "notes.read"
+  ],
+  "settings": [
+    {
+      "id": "days",
+      "type": "text",
+      "name": {
+        "en": "Untouched for days",
+        "de": "Unberührt seit Tagen"
+      },
+      "hint": {
+        "en": "Normally 60",
+        "de": "Sonst 60"
+      }
+    }
+  ]
+}

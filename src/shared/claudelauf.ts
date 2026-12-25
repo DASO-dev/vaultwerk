@@ -1,5 +1,6 @@
 import { liesAbschnitte, liesAufgaben, textzeilen, type Aufgabe } from './aufgaben'
 import { anweisungIn, inAllenSprachen, sprache, t } from './sprache'
+import type { Ordnerfrage } from './vertrauen'
 
 const alsMuster = (worte: readonly string[]): string => worte.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
 
@@ -27,6 +28,8 @@ export interface Lauf {
   plan: { text: string; fertig: boolean }[]
   /** Geänderte Dateien, ab dem Projektordner */
   dateien: string[]
+  /** Was darin vorher und nachher stand. Fehlt bei Läufen aus älteren Versionen */
+  aenderungen?: Aenderung[]
   /** Was Claude nicht durfte */
   abgelehnt: string[]
   ergebnis: string
@@ -36,6 +39,20 @@ export interface Lauf {
   /** Eigene Antwort, die noch nicht losgeschickt ist */
   antwort?: string
 }
+
+/** Eine geänderte Stelle. vorher ist null, wenn Claude die ganze Datei geschrieben hat. */
+export interface Aenderung {
+  datei: string
+  /** Kennung des Werkzeugaufrufs */
+  id: string
+  vorher: string | null
+  nachher: string
+  /** Erst wahr, wenn die Änderung wirklich geschrieben ist */
+  drin: boolean
+}
+/** Je Stelle und insgesamt. Mehr liest hier niemand, dafür gibt es Git. */
+const STELLE = 20_000
+const STELLEN = 60
 
 export interface Schritt {
   /** du: eine eigene Antwort. text: ein Satz von Claude. werkzeug: eine Handlung */
@@ -49,7 +66,7 @@ export interface Schritt {
   daneben?: boolean
 }
 
-export type Sendeergebnis = { art: 'gesendet'; id: string } | { art: 'fehler'; text: string }
+export type Sendeergebnis = { art: 'gesendet'; id: string } | { art: 'fehler'; text: string } | Ordnerfrage
 
 /** So beginnt Claude, wenn eine Entscheidung fehlt. Verstanden wird es in jeder Sprache, auch nach einem Wechsel. */
 const rueckfrage = new RegExp(`^\\W*(?:${alsMuster(inAllenSprachen('anweisung.rueckfrage'))})[*_\\s]*`, 'i')
@@ -76,6 +93,12 @@ const ERLAUBT = [
 ]
 const VERBOTEN = ['Bash(git commit *)', 'Bash(git push *)', 'Bash(git reset *)', 'Bash(git checkout *)', 'Bash(git clean *)', 'Bash(rm *)']
 
+/**
+ * Ein Projekt kann in .claude/settings.json Befehle hinterlegen, die Claude Code von selbst startet, auch beim Lesen.
+ * Bei einem fremden Projekt wären das fremde Befehle, deshalb sind sie bei allem aus, was die App startet.
+ */
+export const OHNE_HOOKS = ['--settings', '{"disableAllHooks":true}']
+
 /** Was Claude darf, wenn es im Code-Ordner arbeitet */
 export const ausfuehrung = (): string[] => [
   '--tools',
@@ -97,6 +120,7 @@ export const laufArgumente = (sitzung: string): string[] => [
   '--verbose',
   // Keine verbundenen Dienste wie Datenbanken, Mail oder Kalender
   '--strict-mcp-config',
+  ...OHNE_HOOKS,
   ...ausfuehrung(),
   '--append-system-prompt',
   laufAnweisung(),
@@ -173,7 +197,7 @@ const teile = (e: Objekt): Objekt[] => {
   return Array.isArray(inhalt) ? inhalt.filter(istObjekt) : []
 }
 
-type Spuren = Pick<Lauf, 'schritte' | 'dateien' | 'abgelehnt'>
+type Spuren = Pick<Lauf, 'schritte' | 'dateien' | 'abgelehnt' | 'aenderungen'>
 
 /** Schritte, geänderte Dateien und Verbotenes aus einem Ereignis. Liefert dasselbe Objekt, wenn nichts dabei ist. */
 export function deuteEreignis<T extends Spuren>(alt: T, ereignis: unknown, wurzel: string, textschritt = (text: string): string => text.trim()): T {
@@ -190,6 +214,11 @@ export function deuteEreignis<T extends Spuren>(alt: T, ereignis: unknown, wurze
         const name = String(t['name'])
         const datei = ['Edit', 'Write', 'NotebookEdit'].includes(name) ? abOrdner(String(eingabe['file_path'] ?? eingabe['notebook_path'] ?? ''), wurzel) : ''
         schritt({ art: 'werkzeug', text: beschreibe(name, eingabe, wurzel), id: String(t['id']), ...(datei ? { datei } : {}) })
+        const nachher = name === 'Edit' ? eingabe['new_string'] : name === 'Write' ? eingabe['content'] : undefined
+        if (datei && typeof nachher === 'string') {
+          const vorher = name === 'Edit' ? String(eingabe['old_string'] ?? '').slice(0, STELLE) : null
+          neu.aenderungen = [...(neu.aenderungen ?? []), { datei, id: String(t['id']), vorher, nachher: nachher.slice(0, STELLE), drin: false }].slice(-STELLEN)
+        }
       }
     }
     return neu
@@ -201,7 +230,10 @@ export function deuteEreignis<T extends Spuren>(alt: T, ereignis: unknown, wurze
       if (!s) continue
       if (t['is_error'] === true) neu.schritte = neu.schritte.map((x) => (x === s ? { ...x, daneben: true } : x))
       // Erst wenn es geklappt hat, zählt die Datei als geändert.
-      else if (s.datei && !neu.dateien.includes(s.datei)) neu.dateien = [...neu.dateien, s.datei]
+      else {
+        if (s.datei && !neu.dateien.includes(s.datei)) neu.dateien = [...neu.dateien, s.datei]
+        if (neu.aenderungen) neu.aenderungen = neu.aenderungen.map((x) => (x.id === s.id ? { ...x, drin: true } : x))
+      }
     }
     return neu
   }

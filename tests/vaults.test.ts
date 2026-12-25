@@ -54,14 +54,14 @@ it('nimmt nur echte Vaults auf, jeden einmal und nicht ineinander', () => {
   expect(l.aktiv!.id).toBe(HAUPT)
   l.waehle(neu.id)
   expect(liste().aktiv).toEqual({ id: neu.id, pfad: join(o, 'arbeit') })
-  expect(liste().liste().map((v) => [v.name, v.aktiv, v.fest, v.gefunden])).toEqual([['brain', false, true, true], ['arbeit', true, false, true]])
+  expect(liste().liste().map((v) => [v.name, v.aktiv, v.gefunden])).toEqual([['brain', false, true], ['arbeit', true, true]])
 })
 
-it('nimmt Vaults nur aus der Liste und nie den offenen oder ersten', () => {
+it('nimmt Vaults nur aus der Liste und nie den offenen', () => {
   const l = liste()
   const { id } = l.fuegeHinzu(join(o, 'arbeit')) as { id: string }
   l.waehle(id)
-  expect([l.entferne(id), l.entferne(HAUPT), l.entferne('quatsch')]).toEqual([false, false, false])
+  expect([l.entferne(id), l.entferne('quatsch')]).toEqual([false, false])
   l.waehle('quatsch')
   expect(l.aktiv!.id).toBe(id)
   l.waehle(HAUPT)
@@ -71,6 +71,21 @@ it('nimmt Vaults nur aus der Liste und nie den offenen oder ersten', () => {
   rmSync(join(o, 'arbeit'), { recursive: true })
   expect([l.kennt(id), l.kennt(HAUPT)]).toEqual([false, true])
   expect(l.liste()[1]!.gefunden).toBe(false)
+})
+
+it('nimmt auch den ersten Vault aus der Liste, seine Speicherorte bleiben für ihn frei', () => {
+  const l = liste()
+  const { id } = l.fuegeHinzu(join(o, 'arbeit')) as { id: string }
+  l.waehle(id)
+  expect(l.entferne(HAUPT)).toBe(true)
+  expect(liste().liste().map((v) => v.name)).toEqual(['arbeit'])
+  expect(liste().aktiv!.id).toBe(id)
+  // Ein neuer bekommt eigene Speicherorte, der alte wieder seine.
+  mkdirSync(join(o, 'dritter/.obsidian'), { recursive: true })
+  const neu = liste()
+  expect(neu.fuegeHinzu(join(o, 'dritter'))).not.toEqual({ id: HAUPT })
+  expect(neu.fuegeHinzu(join(o, 'brain'))).toEqual({ id: HAUPT })
+  expect(liste().liste().map((v) => v.name)).toEqual(['brain', 'arbeit', 'dritter'])
 })
 
 it('bietet Vaults aus Obsidian an, ohne sie von selbst aufzunehmen', () => {

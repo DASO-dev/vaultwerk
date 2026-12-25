@@ -13,7 +13,7 @@ Vaultwerk works with plain Markdown. You do not have to change your notes, but i
 
 Other characters between the brackets are shown as text.
 
-**Daily notes** need names like `2027-01-15.md`. All open tasks in them show up on *Today*, no matter which heading they are under. Tasks under *What happened*, *Decisions* or *Dates* are left out. Tasks under *Open* come first, and a task that starts with `**Pick up here:**` goes to the top of the page.
+**Daily notes** can have the name format you set in Obsidian under *Daily notes*, for example `15.01.2027.md`. Without a setting they are named `2027-01-15.md`. New daily notes use your template from Obsidian. Formats without year, month and day, such as calendar weeks, do not work. All open tasks in them show up on *Today*, no matter which heading they are under. Tasks under *What happened*, *Decisions* or *Dates* are left out. Tasks under *Open* come first, and a task that starts with `**Pick up here:**` goes to the top of the page.
 
 **Everything in your inbox folder** that is an open task shows up on *Today* too.
 
@@ -22,15 +22,16 @@ Other characters between the brackets are shown as text.
 | In your note | What you see |
 |---|---|
 | `- 2027-01-15 14:30 to 16:00 Dentist` under *Dates* or *Events* | An event with a time |
-| `- Due: 2027-03-01` under *Key facts* in a project | The deadline of the project |
+| `- 2027-01-15 to 2027-01-18 Vacation` under *Dates* or *Events* | An event over several days |
+| `- Due: 2027-03-01` under *Key facts* in a project | The deadline of the project. The property `deadline: 2027-03-01` works too |
 | `- [ ] Send invoice 📅 2027-01-20` | The task is listed on that day. This is the format of the Obsidian plugin *Tasks* |
 | `- [ ] Send invoice [due:: 2027-01-20]` | The same, in the format of *Dataview* |
 
-This works in daily notes, active projects and project journals. Dates are written as `2027-01-15` and times as `14:30`.
+This works in daily notes, active projects and project journals. Dates are written as `2027-01-15`, `15.01.2027` or `15.01.`, times as `14:30`, `2:30 pm` or `9 Uhr`. Entries under *Dates* with a date the app cannot read, such as `1/15/2027`, are listed below your events.
 
 ## Projects
 
-A project is a note in your projects folder, or a folder there with a note of the same name (`Projects/My app/My app.md`). You can also pick notes and folders from anywhere else: *Settings*, *Projects in this vault*.
+A project is a note in your projects folder, or a folder there with a note of the same name (`Projects/My app/My app.md`). You can also pick notes and folders from anywhere else: *Settings*, *This vault*, *Projects in this vault*.
 
 ```markdown
 ---

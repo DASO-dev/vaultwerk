@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
-import { dauer, geradeDran, type Lauf, type Schritt } from '../../../../shared/claudelauf'
+import { dauer, geradeDran, type Aenderung, type Lauf, type Schritt } from '../../../../shared/claudelauf'
 import { Antworttext } from '../../bausteine/Antworttext'
 import { Inline } from '../../bausteine/Inline'
 import { Karte } from '../../bausteine/Karte'
 import { Symbol } from '../../bausteine/Symbol'
+import { vergleicheZeilen, type Vergleichszeile } from '../../../../shared/vergleich'
+import { mitVertrauen } from '../../zustand/vertrauen'
 import type { NotizKontext } from '../../notiz/kontext'
 import { t } from '../../../../shared/sprache'
 
@@ -149,6 +151,7 @@ function Ansicht({ lauf, kontext, istOffen, hakeAb, melde, ohneTitel }: { lauf: 
           ))}
         </p>
       )}
+      {!laeuft && <Aenderungen liste={(lauf.aenderungen ?? []).filter((a) => a.drin)} />}
       {!laeuft && abgelehnt.length > 0 && (
         <details className="lauf-mehr">
           <summary>
@@ -181,8 +184,7 @@ function Ansicht({ lauf, kontext, istOffen, hakeAb, melde, ohneTitel }: { lauf: 
               <button
                 className="knopf"
                 onClick={() =>
-                  void window.dashboard
-                    .starteLauf(lauf.id)
+                  void mitVertrauen(() => window.dashboard.starteLauf(lauf.id))
                     .catch(() => ({ art: 'fehler' as const, text: t('claude.startFehler') }))
                     .then((e) => e.art === 'fehler' && melde(e.text))
                 }
@@ -210,12 +212,50 @@ function Ansicht({ lauf, kontext, istOffen, hakeAb, melde, ohneTitel }: { lauf: 
   )
 }
 
+function Stelle({ titel, zeilen }: { titel: string; zeilen: Vergleichszeile[] }) {
+  return (
+    <div className="fassung">
+      <div className="fassung-kopf">
+        <h3>{titel}</h3>
+      </div>
+      <div className="fassung-text" tabIndex={0} role="region" aria-label={titel}>
+        {zeilen.map((z, i) => (z.anders ? <mark key={i}>{z.text || ' '}</mark> : <div key={i}>{z.text || ' '}</div>))}
+      </div>
+    </div>
+  )
+}
+
+/** Vorher und nachher, damit sich ein Ergebnis prüfen lässt, bevor es abgehakt wird */
+function Aenderungen({ liste }: { liste: Aenderung[] }) {
+  if (!liste.length) return null
+  return (
+    <details className="lauf-mehr lauf-aenderungen">
+      <summary>{t('lauf.aenderungenAnsehen', { n: liste.length })}</summary>
+      {liste.map((a, i) => {
+        const [alt, neu] = vergleicheZeilen(a.vorher ?? '', a.nachher)
+        return (
+          <section key={i}>
+            <h4>{a.datei}</h4>
+            {a.vorher === null ? (
+              <Stelle titel={t('lauf.geschrieben')} zeilen={neu.map((z) => ({ ...z, anders: false }))} />
+            ) : (
+              <div className="fassungen">
+                <Stelle titel={t('lauf.vorher')} zeilen={alt} />
+                <Stelle titel={t('lauf.nachher')} zeilen={neu} />
+              </div>
+            )}
+          </section>
+        )
+      })}
+    </details>
+  )
+}
+
 function Antwort({ lauf, melde }: { lauf: Lauf; melde: (hinweis: string) => void }) {
   const [text, setText] = useState('')
   const sende = (): void => {
     if (!text.trim()) return
-    void window.dashboard
-      .antworteClaude(lauf.id, text)
+    void mitVertrauen(() => window.dashboard.antworteClaude(lauf.id, text))
       .catch(() => ({ art: 'fehler' as const, text: t('claude.startFehler') }))
       .then((e) => (e.art === 'fehler' ? melde(e.text) : setText('')))
   }
@@ -255,11 +295,15 @@ export function Schritte({ liste, kontext }: { liste: Schritt[]; kontext: NotizK
 
 /** Eine Zeile unter der Aufgabe, solange Claude daran arbeitet oder etwas zu sagen hat */
 export function Laufzeile({ lauf }: { lauf: Lauf }) {
-  if (lauf.stand === 'angehalten') return null
-  if (lauf.stand === 'wartet') return <p className="laufzeile">{t('lauf.kommtDran')}</p>
+  const text = lauf.stand === 'wartet' ? t('lauf.kommtDran') : `Claude: ${lauf.stand === 'laeuft' ? geradeDran(lauf) : STAND[lauf.stand]}`
   return (
-    <p className="laufzeile" data-stand={lauf.stand}>
-      {lauf.stand === 'laeuft' ? `Claude: ${geradeDran(lauf)}` : `Claude: ${STAND[lauf.stand]}`}
-    </p>
+    <button
+      className="laufzeile"
+      data-stand={lauf.stand}
+      title={t('lauf.zurKarte')}
+      onClick={() => void document.querySelector('.claudekarte')?.scrollIntoView({ block: 'start', behavior: 'smooth' })}
+    >
+      {text}
+    </button>
   )
 }

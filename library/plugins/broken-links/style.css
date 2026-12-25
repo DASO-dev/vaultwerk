@@ -1,0 +1,62 @@
+#app {
+  display: grid;
+  gap: 18px;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+}
+
+li + li {
+  border-top: 1px solid var(--vw-line);
+}
+
+li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+li > button {
+  flex: none;
+}
+
+li p {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.link {
+  height: auto;
+  padding: 3px 0;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+}
+
+.link:hover {
+  color: var(--vw-accent);
+}
+
+li .link {
+  display: inline;
+  padding: 0;
+  text-decoration: underline;
+}

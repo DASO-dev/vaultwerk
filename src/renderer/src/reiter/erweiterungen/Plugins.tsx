@@ -1,12 +1,14 @@
 import { useEffect, useId, useState } from 'react'
 import { istNeuer, uebersetzt } from '../../../../shared/fremdplugins'
 import type { Pluginangebot } from '../../../../shared/schnittstelle'
-import { istAn, istVergeben, passendePlugins, pluginstaende, pluginwert, setzePluginstaende, type Plugin, type Pluginfeld } from '../../../../shared/plugins'
+import { bibliotheksplugins, istAn, istVergeben, passendePlugins, pluginstaende, pluginwert, setzePluginstaende, type Plugin, type Pluginfeld } from '../../../../shared/plugins'
 import { t } from '../../../../shared/sprache'
 import { alsSymbol, Symbol } from '../../bausteine/Symbol'
 import { neuLaden } from '../../zustand/neuladen'
 import type { Vault } from '../../zustand/vault'
 import { useBibliothek } from './bibliothek'
+import { Bibliotheksliste } from './Bibliotheksliste'
+import { Eigene } from './Eigene'
 import { Pluginfenster } from './Pluginfenster'
 import { Loeschknopf } from './Themes'
 
@@ -18,13 +20,19 @@ interface Eigenschaften {
 export function Plugins({ vault, melde }: Eigenschaften) {
   const alle = passendePlugins((o) => vault.nachPfad.has(o))
   const bibliothek = useBibliothek()
+  const mitgeliefert = new Map(bibliotheksplugins().map((p) => [p.id, p]))
   const [angebot, setAngebot] = useState<Pluginangebot | null>(null)
   const zeige = (arbeit: Promise<{ angebot: Pluginangebot | null; fehler: string }>): void =>
     void arbeit.then((e) => (e.fehler ? melde(e.fehler) : e.angebot && setAngebot(e.angebot)), () => melde(t('fremd.fehler')))
-  const weitere = (bibliothek?.plugins ?? []).filter((p) => !istVergeben(p.manifest.id))
+  const [eigenes, setEigenes] = useState(false)
   return (
     <section aria-label={t('erweiterungen.plugins')}>
-      <p className="leise">{t('erweiterungen.pluginsText')}</p>
+      <div className="bibliothek-kopf">
+        <p className="leise">{t('erweiterungen.pluginsText')}</p>
+        <button className="nebenknopf" onClick={() => setEigenes(true)}>
+          {t('eigene.hinzufuegen')}
+        </button>
+      </div>
       {alle.length ? (
         <ul className="erweiterungsliste">
           {alle.map((p) => (
@@ -34,32 +42,57 @@ export function Plugins({ vault, melde }: Eigenschaften) {
       ) : (
         <p className="leise">{t('erweiterungen.keinePlugins')}</p>
       )}
-      <div className="bibliothek-kopf">
-        <h2>{t('bibliothek.titel')}</h2>
-        <button className="nebenknopf" onClick={() => zeige(window.dashboard.waehlePluginordner())}>
-          {t('fremd.ausOrdner')}
-        </button>
-      </div>
+      <h2 className="bibliothek-titel">{t('bibliothek.titel')}</h2>
       {bibliothek?.quelle === 'mitgeliefert' && <p className="leise">{t('bibliothek.mitgeliefert')}</p>}
-      {bibliothek && !weitere.length && <p className="leise">{t('bibliothek.alles')}</p>}
-      <ul className="erweiterungsliste">
-        {weitere.map(({ manifest: m }) => (
-          <li key={m.id} className="karte erweiterung">
-            <div className="erweiterung-kopf">
-              <Symbol name={alsSymbol(m.icon)} groesse={22} />
-              <span>
-                <strong>{uebersetzt(m.name)}</strong>
-                <span className="leise">{uebersetzt(m.description)}</span>
-              </span>
-              <button className="nebenknopf" onClick={() => zeige(window.dashboard.holePlugin(m.id))}>
-                {t('bibliothek.holen')}
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <Bibliotheksliste
+        alle={[...bibliotheksplugins().map((p) => ({ id: p.id, name: p.name(), text: p.beschreibung(), gruppe: p.bibliothek!, da: alle.includes(p), symbol: <Symbol name={alsSymbol(p.symbol)} /> })), ...(bibliothek?.plugins ?? []).filter(({ manifest: m }) => !mitgeliefert.has(m.id)).map(({ manifest: m }) => ({ id: m.id, name: uebersetzt(m.name), text: uebersetzt(m.description), gruppe: m.category, da: istVergeben(m.id), symbol: <Symbol name={alsSymbol(m.icon)} /> }))]}
+        hole={(id) => {
+          const p = mitgeliefert.get(id)
+          if (!p) return zeige(window.dashboard.holePlugin(id))
+          // Liegt schon in der App und ist Teil von ihr, es gibt nichts zu laden und nichts zu erlauben.
+          neuLaden(() => window.dashboard.schaltePlugin(id, true), t('erweiterungen.istGeholt', { name: p.name() })).catch(() => melde(t('erweiterungen.schaltFehler')))
+        }}
+      />
+      {eigenes && (
+        <Eigene
+          titel={t('eigene.pluginTitel')}
+          selbst={{ titel: t('eigene.pluginSelbst'), text: t('eigene.pluginSelbstText'), inhalt: <Pluginbauen /> }}
+          linkText={t('eigene.pluginLinkText')}
+          linkBeispiel="https://github.com/name/my-plugin"
+          ausLink={async (link, pfad) => {
+            const e = await window.dashboard.ladePluginVonLink(link, pfad)
+            if (e.angebot) {
+              setEigenes(false)
+              setAngebot(e.angebot)
+            }
+            return { gefunden: !!e.angebot, funde: e.funde, fehler: e.fehler }
+          }}
+          ordnerText={t('eigene.pluginOrdnerText')}
+          ausOrdner={() => {
+            setEigenes(false)
+            zeige(window.dashboard.waehlePluginordner())
+          }}
+          schliesse={() => setEigenes(false)}
+        />
+      )}
       {angebot && <Pluginfenster angebot={angebot} schliesse={() => setAngebot(null)} melde={melde} />}
     </section>
+  )
+}
+
+/** Wer nicht programmiert, lässt Claude bauen. Der Skill dafür liegt in der Bibliothek. */
+function Pluginbauen() {
+  return (
+    <div className="eigene-anleitung">
+      <ol>
+        <li>{t('eigene.bauenSkill')}</li>
+        <li>{t('eigene.bauenSagen')}</li>
+        <li>{t('eigene.bauenLaden')}</li>
+      </ol>
+      <button className="mehr" onClick={() => void window.dashboard.oeffneWebseite('https://github.com/DASO-dev/vaultwerk/blob/main/docs/plugins.md')}>
+        {t('eigene.bauenAnleitung')}
+      </button>
+    </div>
   )
 }
 
@@ -77,7 +110,7 @@ function Pluginkarte({ plugin, melde, neueste, hole }: Karteneigenschaften) {
   const an = gewaehlt ?? istAn(plugin)
   const schalte = (neu: boolean): void => {
     setGewaehlt(neu)
-    neuLaden(() => window.dashboard.schaltePlugin(plugin.id, neu)).catch(() => {
+    neuLaden(() => window.dashboard.schaltePlugin(plugin.id, neu), t(neu ? 'erweiterungen.istAn' : 'erweiterungen.istAus', { name: plugin.name() })).catch(() => {
       setGewaehlt(gewaehlt)
       melde(t('erweiterungen.schaltFehler'))
     })
@@ -92,12 +125,18 @@ function Pluginkarte({ plugin, melde, neueste, hole }: Karteneigenschaften) {
         </span>
         <input type="checkbox" role="switch" className="schalter" checked={an} onChange={(e) => schalte(e.target.checked)} />
       </label>
+      {plugin.bibliothek && (
+        <div className="themekachel-knoepfe erweiterung-fuss">
+          <span className="leise">{t('fremd.teilDerApp')}</span>
+          <Loeschknopf loesche={() => void neuLaden(() => window.dashboard.entfernePlugin(plugin.id), t('erweiterungen.istWeg', { name: plugin.name() })).catch(() => melde(t('erweiterungen.schaltFehler')))} />
+        </div>
+      )}
       {installiert && (
         <div className="themekachel-knoepfe erweiterung-fuss">
           <span className="leise">
             {[
               t('fremd.version', { version: installiert.manifest.version }),
-              installiert.quelle === 'ordner' ? t('fremd.selbst') : installiert.manifest.author && t('themes.von', { name: installiert.manifest.author })
+              installiert.quelle !== 'bibliothek' ? t(installiert.quelle === 'link' ? 'fremd.ueberLink' : 'fremd.selbst') : installiert.manifest.author && t('themes.von', { name: installiert.manifest.author })
             ]
               .filter(Boolean)
               .join(', ')}
@@ -107,7 +146,7 @@ function Pluginkarte({ plugin, melde, neueste, hole }: Karteneigenschaften) {
               {t('fremd.aktualisieren')}
             </button>
           )}
-          <Loeschknopf loesche={() => void neuLaden(() => window.dashboard.entfernePlugin(plugin.id)).catch(() => melde(t('fremd.fehler')))} />
+          <Loeschknopf loesche={() => void neuLaden(() => window.dashboard.entfernePlugin(plugin.id), t('erweiterungen.istWeg', { name: plugin.name() })).catch(() => melde(t('fremd.fehler')))} />
         </div>
       )}
       {an && !!plugin.felder?.length && (

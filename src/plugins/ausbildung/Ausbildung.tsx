@@ -13,6 +13,7 @@ import {
 } from './daten'
 import { ausIso, isoTag, liesNotiz } from '../../shared/heute'
 import { naechsterAuftrag, pruefung, pruefungsname } from './auftrag'
+import { aufbau } from '../../shared/aufbau'
 import { anzeigename, dateiname, ordnerVon } from '../../shared/pfad'
 import { tageBis } from '../../shared/zeit'
 import { Abhaken } from '../../renderer/src/bausteine/Abhaken'
@@ -103,7 +104,26 @@ export function Ausbildung({ vault, zeit, oeffne, beiLink, melde }: Reitereigens
 
       {!woche && (
         <Karte titel="Wochen">
-          <p className="leise">Es gibt noch keine Wochenpläne.</p>
+          {aufbau().bereiche ? (
+            <>
+              <p>Es gibt noch keine Wochenpläne. So findet die App sie:</p>
+              <ol className="ausbildung-hilfe">
+                <li>
+                  Lege im Vault den Ordner <code>{aufbau().bereiche}/Ausbildung/Arbeitsblätter/Wochen</code> an, darin einen Ordner pro Woche.
+                </li>
+                <li>
+                  In jede Woche kommt eine Notiz, die so beginnt:
+                  <pre>{'---\ntags: [ausbildung, wochenplan]\ntitel: Woche 1, Grundlagen\nwoche: 1\nzeitraum: 04.01.2027 bis 08.01.2027\n---'}</pre>
+                </li>
+                <li>
+                  Die Tage stehen unter der Überschrift „Wochenübersicht“ in einer Tabelle, mit Tag und Schwerpunkt in den ersten zwei Spalten.
+                </li>
+              </ol>
+              <p className="leise">PDFs im Ordner der Woche erscheinen als Druckpakete.</p>
+            </>
+          ) : (
+            <p>Dafür braucht es einen Ordner für Bereiche. Den wählst du in den Einstellungen unter „Dieser Vault“.</p>
+          )}
         </Karte>
       )}
       {woche && (
@@ -132,27 +152,29 @@ export function Ausbildung({ vault, zeit, oeffne, beiLink, melde }: Reitereigens
         </>
       )}
 
-      <Karte titel="Lernstand gesamt" zusatz="Lücken zuerst, das unsicherste Blatt zählt">
-        <Themen themen={daten.themen} oeffne={oeffne} setze={setzeWert} />
-        {daten.weitere.length > 0 && (
-          <details className="themenblock">
-            <summary>Themen ohne Arbeitsblatt ({daten.weitere.length})</summary>
-            <Bewertungen liste={daten.weitere} mitWoche oeffne={oeffne} setze={setzeWert} />
-          </details>
-        )}
-        {daten.punkte.length > 0 && (
-          <details className="themenblock">
-            <summary>Tests mit Punkten ({daten.punkte.length})</summary>
-            <Bewertungen liste={daten.punkte} mitWoche oeffne={oeffne} setze={setzeWert} />
-          </details>
-        )}
-        {daten.teil2.length > 0 && (
-          <details className="themenblock">
-            <summary>Erst für Teil 2</summary>
-            <Themen themen={daten.teil2} oeffne={oeffne} setze={setzeWert} />
-          </details>
-        )}
-      </Karte>
+      {daten.themen.length + daten.weitere.length + daten.punkte.length + daten.teil2.length > 0 && (
+        <Karte titel="Lernstand gesamt" zusatz="Lücken zuerst, das unsicherste Blatt zählt">
+          <Themen themen={daten.themen} oeffne={oeffne} setze={setzeWert} />
+          {daten.weitere.length > 0 && (
+            <details className="themenblock">
+              <summary>Themen ohne Arbeitsblatt ({daten.weitere.length})</summary>
+              <Bewertungen liste={daten.weitere} mitWoche oeffne={oeffne} setze={setzeWert} />
+            </details>
+          )}
+          {daten.punkte.length > 0 && (
+            <details className="themenblock">
+              <summary>Tests mit Punkten ({daten.punkte.length})</summary>
+              <Bewertungen liste={daten.punkte} mitWoche oeffne={oeffne} setze={setzeWert} />
+            </details>
+          )}
+          {daten.teil2.length > 0 && (
+            <details className="themenblock">
+              <summary>Erst für Teil 2</summary>
+              <Themen themen={daten.teil2} oeffne={oeffne} setze={setzeWert} />
+            </details>
+          )}
+        </Karte>
+      )}
 
       {vorschau && <Pdf pfad={vorschau} vault={vault} schliesse={() => setVorschau(null)} melde={melde} />}
     </div>

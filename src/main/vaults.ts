@@ -23,6 +23,8 @@ export class Vaultliste {
   private aktivId = HAUPT
   /** Leer, solange noch keiner gewählt ist */
   private haupt = ''
+  /** Der erste Vault, nachdem er aus der Liste genommen wurde. Seine Speicherorte gehören weiter nur ihm. */
+  private frueher = ''
 
   constructor(
     private readonly datei: string,
@@ -33,8 +35,9 @@ export class Vaultliste {
   ) {
     this.haupt = vorgabe
     try {
-      const roh = (liesJsonDatei(datei) ?? {}) as { haupt?: unknown; aktiv?: unknown; weitere?: unknown }
+      const roh = (liesJsonDatei(datei) ?? {}) as { haupt?: unknown; frueher?: unknown; aktiv?: unknown; weitere?: unknown }
       if (typeof roh.haupt === 'string' && isAbsolute(roh.haupt)) this.haupt = roh.haupt
+      if (typeof roh.frueher === 'string' && isAbsolute(roh.frueher)) [this.haupt, this.frueher] = ['', roh.frueher]
       if (Array.isArray(roh.weitere)) {
         this.weitere = roh.weitere.filter((v: Partial<Gemerkt> | null): v is Gemerkt => /^[0-9a-f]{12}$/.test(String(v?.id)) && typeof v?.pfad === 'string')
       }
@@ -64,7 +67,6 @@ export class Vaultliste {
       name: basename(pfad),
       ort: dirname(pfad).replace(homedir(), '~'),
       aktiv: id === this.aktivId,
-      fest: id === HAUPT,
       gefunden: existsSync(pfad),
       neu
     })
@@ -106,8 +108,8 @@ export class Vaultliste {
   fuegeHinzu(ordner: string): { id: string } | { fehler: string } {
     const neu = this.pruefe(ordner)
     if ('fehler' in neu) return neu
-    // Der allererste nutzt die normalen Speicherorte.
-    if (!this.haupt) this.haupt = neu.pfad
+    // Der allererste nutzt die normalen Speicherorte, auch wenn er zwischendurch nicht in der Liste stand.
+    if (!this.haupt && (!this.frueher || this.frueher === neu.pfad)) [this.haupt, this.frueher] = [neu.pfad, '']
     else this.weitere = [...this.weitere, neu]
     this.sichere()
     return { id: this.haupt === neu.pfad ? HAUPT : neu.id }
@@ -122,7 +124,8 @@ export class Vaultliste {
 
   /** Nimmt einen Vault nur aus der Liste. Seine Dateien bleiben, wo sie sind. */
   entferne(id: string): boolean {
-    if (id === this.aktivId || !this.weitere.some((v) => v.id === id)) return false
+    if (id === this.aktivId || !this.alle.some((v) => v.id === id)) return false
+    if (id === HAUPT) [this.haupt, this.frueher] = ['', this.haupt]
     this.weitere = this.weitere.filter((v) => v.id !== id)
     this.sichere()
     return true
@@ -141,7 +144,7 @@ export class Vaultliste {
 
   private sichere(): void {
     mkdirSync(dirname(this.datei), { recursive: true })
-    writeFileSync(`${this.datei}.tmp`, JSON.stringify({ haupt: this.haupt, aktiv: this.aktivId, weitere: this.weitere }, null, 2), { flush: true })
+    writeFileSync(`${this.datei}.tmp`, JSON.stringify({ haupt: this.haupt, ...(this.frueher ? { frueher: this.frueher } : {}), aktiv: this.aktivId, weitere: this.weitere }, null, 2), { flush: true })
     renameSync(`${this.datei}.tmp`, this.datei)
   }
 }

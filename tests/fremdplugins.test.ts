@@ -5,18 +5,19 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import '../src/plugins'
-import { baueVerzeichnis } from '../bibliothek/baue.mts'
+import { buildIndex, buildReadme } from '../library/build.mts'
 import { BIBLIOTHEK, Bibliotheksdienst } from '../src/main/bibliothek'
 import { Fremdplugins, liesPluginordner, pruefePaket } from '../src/main/fremdplugins'
 import { liesBibliothek } from '../src/shared/bibliothek'
 import { alsPlugin, istNeuer, istPluginpfad, liesManifest, neueRechte, type Plugindatei } from '../src/shared/fremdplugins'
 import { findePlugin, istAn, istVergeben, meldeAb, setzePluginstaende } from '../src/shared/plugins'
-import { setzeSprache } from '../src/shared/sprache'
+import { gehtAlsSkillname } from '../src/shared/skills'
+import { alleTexte, setzeSprache } from '../src/shared/sprache'
 
 const M = { id: 'probe', name: { de: 'Probe', en: 'Sample' }, description: 'Text', version: '1.0.0', permissions: ['notes.read'], settings: [] }
 const datei = (pfad: string, inhalt: string): Plugindatei => ({ pfad, inhalt: Buffer.from(inhalt).toString('base64') })
 const paket = (m: object = {}, mehr: Plugindatei[] = []) => pruefePaket([datei('plugin.json', JSON.stringify({ ...M, ...m })), datei('main.js', '1'), ...mehr], '1.26.0')
-const BIB = join(__dirname, '../bibliothek')
+const BIB = join(__dirname, '../library')
 
 let o = ''
 beforeEach(() => (o = mkdtempSync(join(tmpdir(), 'fremd-test-'))))
@@ -100,8 +101,9 @@ describe('Installieren', () => {
 })
 
 describe('Bibliothek', () => {
-  it('ist auf dem neuesten Stand. Sonst: npm run bibliothek', () => {
-    expect(readFileSync(join(BIB, 'index.json'), 'utf8')).toBe(baueVerzeichnis())
+  it('ist auf dem neuesten Stand. Sonst: npm run library', () => {
+    expect(readFileSync(join(BIB, 'index.json'), 'utf8')).toBe(buildIndex())
+    expect(readFileSync(join(BIB, 'README.md'), 'utf8')).toBe(buildReadme())
   })
 
   it('liest alle eigenen Einträge ohne Verlust', () => {
@@ -109,6 +111,23 @@ describe('Bibliothek', () => {
     const b = liesBibliothek(roh)!
     expect([b.plugins.length, b.themes.length, b.skills.length]).toEqual([roh['plugins']!.length, roh['themes']!.length, roh['skills']!.length])
     expect(b.skills.every((s) => s.beschreibung && s.autor)).toBe(true)
+  })
+
+  it('ist vollständig: Gruppe, zwei Sprachen, sparsame Rechte und gültige Namen', () => {
+    const b = liesBibliothek(JSON.parse(readFileSync(join(BIB, 'index.json'), 'utf8')))!
+    const gruppen = new Set(alleTexte().filter((x) => x.startsWith('gruppe.')).map((x) => x.slice(7)))
+    for (const p of b.plugins) {
+      const { id, name, description, category, permissions } = p.manifest
+      expect([gruppen.has(category), ...['en', 'de'].flatMap((s) => [!!(name as Record<string, string>)[s], !!(description as Record<string, string>)[s]])], id).toEqual([true, true, true, true, true])
+      const code = readFileSync(join(BIB, 'plugins', id, 'main.js'), 'utf8')
+      // Was ein Plugin verlangt, benutzt es auch, und umgekehrt.
+      expect([/notes\.(?:list|read|open|onChange)/.test(code), /notes\.(?:write|create)/.test(code)], id).toEqual([permissions.includes('notes.read'), permissions.includes('notes.write')])
+      expect(code, id).not.toMatch(/innerHTML|\beval\b|new Function|https?:\/\//)
+    }
+    for (const s of b.skills) {
+      const kopf = /^---\n([^]*?)\n---\n/.exec(readFileSync(join(BIB, 'skills', s.name, 'SKILL.md'), 'utf8'))![1]!
+      expect([/^name: (.+)$/m.exec(kopf)?.[1], gruppen.has(s.gruppe), gehtAlsSkillname(s.name), !!(s.kurz as Record<string, string>)['de'], s.beschreibung.length < 1024 && !s.beschreibung.includes(': ')], s.name).toEqual([s.name, true, true, true, true])
+    }
   })
 
   it('übergeht Einträge mit falschen Pfaden oder Prüfsummen', () => {

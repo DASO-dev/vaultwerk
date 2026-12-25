@@ -1,5 +1,6 @@
 import { muster, setzeNotizsprache, wort } from './notizwoerter'
 import { anzeigename, dateiname, normal, ordnerVon } from './pfad'
+import { tagesformat } from './tagesformat'
 
 /** Ein Projekt, das von Hand ausgewählt wurde. */
 export interface Projektwahl {
@@ -52,9 +53,46 @@ export const inInbox = (pfad: string): boolean => !!unter(pfad, aktuell.inbox)
 /** JJJJ-MM-TT aus dem Namen einer Tagesnotiz, sonst leer */
 export const tagesdatum = (pfad: string): string => {
   const teile = unter(pfad, aktuell.tagesnotizen)
-  return (teile?.length === 1 && /^(\d{4}-\d{2}-\d{2})\.md$/.exec(teile[0]!)?.[1]) || ''
+  // Viele sortieren nach Jahr und Monat, zum Beispiel Daily/2026/12/2026-12-25.md
+  if (!teile || teile.length > 4 || !/\.md$/i.test(pfad)) return ''
+  const f = tagesformat()
+  return (f && teile.length >= f.teile && f.lies(teile.slice(-f.teile).join('/').slice(0, -3))) || /^(\d{4}-\d{2}-\d{2})\.md$/.exec(teile.at(-1)!)?.[1] || ''
 }
-export const tagesnotizPfad = (iso: string): string => (aktuell.tagesnotizen ? `${aktuell.tagesnotizen}/${iso}.md` : '')
+
+const monatsnamen = ['de', 'en'].flatMap((s) => (['long', 'short'] as const).map((l) => Array.from({ length: 12 }, (_, m) => new Intl.DateTimeFormat(s, { month: l }).format(new Date(2026, m, 1)))))
+/** "2026/12-Dezember" wird zu "{J}/{M}-{0}" */
+const alsMuster = (ordner: string, iso: string): string => {
+  const [jahr = '', monat = ''] = iso.split('-')
+  let m = ordner.replaceAll(jahr, '{J}')
+  const art = monatsnamen.findIndex((namen) => m.includes(namen[Number(monat) - 1]!))
+  if (art >= 0) m = m.replaceAll(monatsnamen[art]![Number(monat) - 1]!, `{${art}}`)
+  return m.replace(new RegExp(`(?<!\\d)${monat}(?!\\d)`, 'g'), '{M}')
+}
+const fuelleMuster = (m: string, iso: string): string => {
+  const [jahr = '', monat = ''] = iso.split('-')
+  return m.replaceAll('{J}', jahr).replaceAll('{M}', monat).replace(/\{(\d)\}/g, (_, art: string) => monatsnamen[Number(art)]![Number(monat) - 1]!)
+}
+let tagesmuster = ''
+/** Sprache der Monatsnamen in den Dateinamen. Leer, solange keine Notiz sie verrät */
+let namenssprache = ''
+let vorhanden = new Map<string, string>()
+const nameFuer = (iso: string): string => tagesformat()?.schreibe(iso, namenssprache || aktuell.sprache) ?? iso
+/** Neue Tagesnotizen kommen dorthin, wo die letzten liegen. Passen die beiden neuesten nicht zusammen, gilt der Ordner selbst. */
+export function merkeTagesmuster(pfade: Iterable<string>): void {
+  const tief = tagesformat()?.teile ?? 1
+  const tage = [...pfade]
+    .flatMap((p) => (tagesdatum(p) ? [{ iso: tagesdatum(p), pfad: p, teile: unter(p, aktuell.tagesnotizen)! }] : []))
+    .sort((a, b) => b.iso.localeCompare(a.iso))
+  vorhanden = new Map(tage.map((x) => [x.iso, x.pfad]))
+  // Steht der Unterordner schon im Format, gibt es daran nichts abzuschauen.
+  const [neu, davor] = tief > 1 ? [] : tage.map((x) => ({ iso: x.iso, ordner: x.teile.slice(0, -1).join('/') }))
+  const m = neu ? alsMuster(neu.ordner, neu.iso) : ''
+  tagesmuster = !davor || fuelleMuster(m, davor.iso) === davor.ordner ? m : ''
+  namenssprache = ['de', 'en'].find((s) => tage.some((x) => x.teile.slice(-tief).join('/').normalize('NFC') === `${tagesformat()?.schreibe(x.iso, s)}.md`)) ?? ''
+}
+/** Gibt es für den Tag schon eine Notiz, ist es immer diese. */
+export const tagesnotizPfad = (iso: string): string =>
+  aktuell.tagesnotizen ? (vorhanden.get(iso) ?? [aktuell.tagesnotizen, fuelleMuster(tagesmuster, iso), `${nameFuer(iso)}.md`].filter(Boolean).join('/')) : ''
 
 /** Notiz direkt im Projektordner oder in einem gleichnamigen Unterordner */
 export function istVonSelbstProjekt(pfad: string, a = aktuell): boolean {

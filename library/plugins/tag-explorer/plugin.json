@@ -1,0 +1,20 @@
+{
+  "id": "tag-explorer",
+  "name": {
+    "en": "Tags",
+    "de": "Tags"
+  },
+  "description": {
+    "en": "Shows all your tags by size and the notes behind them.",
+    "de": "Zeigt alle deine Tags nach Größe und die Notizen dahinter."
+  },
+  "version": "1.0.0",
+  "author": "DASO",
+  "icon": "marke",
+  "category": "overview",
+  "minApp": "1.26.0",
+  "permissions": [
+    "notes.read"
+  ],
+  "settings": []
+}

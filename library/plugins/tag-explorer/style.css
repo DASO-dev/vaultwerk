@@ -1,0 +1,66 @@
+#app {
+  display: grid;
+  gap: 18px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tools input {
+  flex: 0 1 280px;
+}
+
+.cloud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cloud button {
+  height: auto;
+  padding: 4px 12px;
+}
+
+.cloud .muted {
+  font-size: 12px;
+}
+
+button[aria-pressed='true'] {
+  background: var(--vw-accent);
+  color: var(--vw-on-accent);
+}
+
+button[aria-pressed='true'] .muted {
+  color: inherit;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.link {
+  height: auto;
+  padding: 3px 0;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+}
+
+.link:hover {
+  color: var(--vw-accent);
+}

@@ -50,6 +50,7 @@ export function Einstellungsfenster({ vault, richteEin, zeigeWillkommen, zeigeSi
   const [push, setPush] = useState<Pushstand | null>(null)
   const [mitteilungen, setMitteilungen] = useState<Mitteilungsstand>('an')
   const [neuheit, setNeuheit] = useState(true)
+  const [vertraute, setVertraute] = useState<string[]>([])
   const kalender = useKalender(heute)
   const ordnung = useOrdnung()
   const { moeglich, sichtbar } = useReiter(vault)
@@ -59,6 +60,7 @@ export function Einstellungsfenster({ vault, richteEin, zeigeWillkommen, zeigeSi
     dialog.current?.showModal()
     lies()
     void window.dashboard.liesWetter().then(setWetter)
+    void window.dashboard.liesVertraute().then(setVertraute)
     void window.dashboard.istHandyAn().then((an) => setHandy(an ? 'an' : 'aus'))
     void window.dashboard.liesPush().then(setPush)
     void window.dashboard.istNeuheitAn().then(setNeuheit)
@@ -140,6 +142,22 @@ export function Einstellungsfenster({ vault, richteEin, zeigeWillkommen, zeigeSi
               {t('allgemein.ansehen')}
             </button>
           </Zeile>
+          {vertraute.length > 0 && (
+            <section className="einstellung-block vertraute">
+              <strong>{t('vertrauen.liste')}</strong>
+              <p className="leise">{t('vertrauen.listeText')}</p>
+              <ul>
+                {vertraute.map((o) => (
+                  <li key={o}>
+                    <span>{o}</span>
+                    <button className="mehr" aria-label={t('vertrauen.entziehenName', { ordner: o })} onClick={() => void window.dashboard.vergissOrdner(o).then(setVertraute)}>
+                      {t('vertrauen.entziehen')}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           </>
         )}
         {bereich === 'vault' && (

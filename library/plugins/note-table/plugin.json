@@ -1,0 +1,20 @@
+{
+  "id": "note-table",
+  "name": {
+    "en": "Note table",
+    "de": "Notiztabelle"
+  },
+  "description": {
+    "en": "Shows notes with their properties as a table you can sort and filter.",
+    "de": "Zeigt Notizen mit ihren Eigenschaften als Tabelle zum Sortieren und Filtern."
+  },
+  "version": "1.0.0",
+  "author": "DASO",
+  "icon": "tabelle",
+  "category": "overview",
+  "minApp": "1.26.0",
+  "permissions": [
+    "notes.read"
+  ],
+  "settings": []
+}

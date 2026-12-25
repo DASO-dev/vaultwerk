@@ -74,6 +74,19 @@ export function Seitenleiste({ reiter, sichtbar, melde, waehle, suche, einstellu
     return () => cancelAnimationFrame(uhr)
   }, [ordnung])
 
+  /** Nur wenn wirklich etwas fehlt, darf die Liste rollen. Sonst würde beim Ziehen am Rand abgeschnitten. */
+  const reiterliste = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const el = reiterliste.current
+    if (!el) return
+    const miss = (): void => void el.toggleAttribute('data-voll', el.scrollHeight > el.clientHeight + 1)
+    const beobachter = new ResizeObserver(miss)
+    beobachter.observe(el)
+    miss()
+    return () => beobachter.disconnect()
+  }, [ordnung, menu])
+  useEffect(() => void reiterliste.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' }), [reiter])
+
   const runter = (e: PointerEvent, id: Leisteneintrag): void => {
     // Ein Druck, der nie zum Ziehen wurde, zählt nicht mehr.
     // Oben und im Dock stehen die Einträge nebeneinander. Gezogen wird nur untereinander, sonst geht es mit den Pfeiltasten.
@@ -184,7 +197,9 @@ export function Seitenleiste({ reiter, sichtbar, melde, waehle, suche, einstellu
   return (
     <aside className="leiste">
       <Vaultwahl melde={melde} />
-      <nav aria-label={t('leiste.reiter')}>{ordnung.oben.map(zeichne)}</nav>
+      <nav ref={reiterliste} aria-label={t('leiste.reiter')}>
+        {ordnung.oben.map(zeichne)}
+      </nav>
       <div className="leiste-unten">
         {ordnung.unten.map(zeichne)}
         {children}

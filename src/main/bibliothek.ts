@@ -5,8 +5,8 @@ import { liesBibliothek, type Bibliothek, type Bibliotheksstand, type Pruefliste
 import { PLUGINGROESSE, type Plugindatei } from '../shared/fremdplugins'
 import { t } from '../shared/sprache'
 
-/** Hier liegt die Bibliothek, sobald das Repository öffentlich ist. */
-export const BIBLIOTHEK = 'https://raw.githubusercontent.com/DASO-dev/vaultwerk/main/bibliothek'
+/** Hier liegt die Bibliothek im öffentlichen Repository. */
+export const BIBLIOTHEK = 'https://raw.githubusercontent.com/DASO-dev/vaultwerk/main/library'
 const VERZEICHNIS = 2_000_000
 /** So lange gilt ein geladenes Verzeichnis */
 const FRISCH = 10 * 60_000

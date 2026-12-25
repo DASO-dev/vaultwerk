@@ -62,7 +62,7 @@ describe('Projekte lesen', () => {
   it('liest Ziel, Eckdaten, Typ und Entscheidungen mit den neuesten zuerst', () => {
     expect(p('Neu')).toMatchObject({
       typ: 'App',
-      ziel: 'Erste Zeile zweite Zeile',
+      ziel: 'Erste Zeile\nzweite Zeile',
       eckdaten: ['Geräte: iOS'],
       entscheidungen: ['C (2026-12-20)', 'B (2026-12-20)', 'A (2026-12-01)', 'ohne Datum']
     })
@@ -157,5 +157,13 @@ describe('Code-Ordner', () => {
     const ordner = join(heim, "it's $(hier)")
     const wechsel = claudeSkript(ordner).split('\n')[1]!
     expect(execFileSync('/bin/zsh', ['-fc', `${wechsel}; pwd`], { encoding: 'utf8' }).trim()).toBe(ordner)
+  })
+
+  it('findet Claude Code im Terminal auch, wenn die Shell seinen Ordner noch nicht kennt', () => {
+    mkdirSync(join(heim, '.local/bin'), { recursive: true })
+    writeFileSync(join(heim, '.local/bin/claude'), '#!/bin/sh\necho Claude läuft\n', { mode: 0o700 })
+    // Ohne die letzte Zeile, die eine neue Shell offen hält
+    const skript = claudeSkript(heim).split('\n').filter((z) => !z.startsWith('exec ') && z !== 'clear').join('\n')
+    expect(execFileSync('/bin/zsh', ['-fc', skript], { encoding: 'utf8', env: { HOME: heim, PATH: '/usr/bin:/bin' } }).trim()).toBe('Claude läuft')
   })
 })

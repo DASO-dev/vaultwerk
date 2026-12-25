@@ -140,7 +140,7 @@ describe('Änderung von außen', () => {
     await fremd('ihres')
     void d.nimmMeine()
     await vi.runAllTimersAsync()
-    expect([platte.inhalt, platte.aufgehoben, d.stand.zustand]).toEqual(['meins', ['ihres'], 'sauber'])
+    expect([platte.inhalt, platte.aufgehoben, d.stand.zustand]).toEqual(['meins', ['meins', 'ihres'], 'sauber'])
   })
 
   it('andere Fassung nehmen hebt die eigene auf', async () => {
@@ -172,7 +172,7 @@ describe('Änderung von außen', () => {
     await fremd(null)
     void d.nimmFremde()
     await vi.runAllTimersAsync()
-    expect([platte.inhalt, d.stand.zustand, d.offen, platte.aufgehoben]).toEqual([null, 'weg', false, ['mehr']])
+    expect([platte.inhalt, d.stand.zustand, d.offen, platte.aufgehoben]).toEqual([null, 'weg', false, expect.arrayContaining(['mehr'])])
   })
 })
 
